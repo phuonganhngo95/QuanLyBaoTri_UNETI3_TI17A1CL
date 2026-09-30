@@ -1,0 +1,23 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Build
+[Bb]in/
+[Oo]bj/
+
+# Visual Studio Code
+.vscode/
+
+# User-specific files
+*.csproj.user
+
+# ASP.NET Core
+appsettings.Development.json
+
+# Local service dependencies
+Properties/serviceDependencies.local.json
+Properties/serviceDependencies.local.json.user
