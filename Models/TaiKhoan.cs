@@ -37,7 +37,9 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Models
             ErrorMessage = "Vai trò không được vượt quá 50 ký tự")]
         public string VaiTro { get; set; } = string.Empty;
 
-        public bool TrangThai { get; set; } = true;
+        [Required(ErrorMessage = "Trạng thái không được để trống")]
+        [StringLength(20)]
+        public string TrangThai { get; set; } = "Hoạt động";
 
         // Quan hệ: TaiKhoan (1) - (0..1) NguoiYeuCau
         public NguoiYeuCau? NguoiYeuCau { get; set; }
