@@ -1,3 +1,6 @@
+//Họ và tên: Phạm Văn Tuấn
+//Mã SV: 23103100250
+//Nội dung: làm NguoiYeuCau
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
