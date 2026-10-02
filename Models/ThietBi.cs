@@ -1,6 +1,6 @@
 ﻿//Họ và tên : Đinh Xuân Hoàng
 //Mã sinh viên : 23103100297
-//Nội dung thực hiện : Module 2 
+//Nội dung thực hiện : Module 2 - Model quản lý thiết bị
 
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
