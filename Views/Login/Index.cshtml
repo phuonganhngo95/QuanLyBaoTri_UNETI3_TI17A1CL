@@ -1,0 +1,136 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "Đăng nhập";
+}
+
+<div class="login-page">
+    <div class="login-box">
+
+        <div class="login-header">
+            <h2>ĐĂNG NHẬP</h2>
+            <p>Hệ thống quản lý bảo trì và sửa chữa thiết bị</p>
+        </div>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="login-error">
+                @ViewBag.Error
+            </div>
+        }
+
+        <form method="post">
+
+            <div class="form-group">
+                <label>Tên đăng nhập</label>
+                <input type="text"
+                       name="tenDangNhap"
+                       class="form-control"
+                       placeholder="Nhập tên đăng nhập"
+                       required />
+            </div>
+
+            <div class="form-group">
+                <label>Mật khẩu</label>
+                <input type="password"
+                       name="matKhau"
+                       class="form-control"
+                       placeholder="Nhập mật khẩu"
+                       required />
+            </div>
+
+            <button type="submit" class="btn-login">
+                Đăng nhập
+            </button>
+
+        </form>
+
+    </div>
+</div>
+
+<style>
+    body {
+        margin: 0;
+        background: #f4f6f9;
+    }
+
+    .login-page {
+        min-height: 85vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .login-box {
+        width: 400px;
+        background: white;
+        padding: 35px 40px;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .login-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+        .login-header h2 {
+            margin-bottom: 10px;
+            color: #1f3c88;
+            font-weight: 700;
+        }
+
+        .login-header p {
+            color: #777;
+            font-size: 14px;
+        }
+
+    .login-error {
+        background: #ffe5e5;
+        color: #c62828;
+        padding: 10px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 600;
+            color: #333;
+        }
+
+    .form-control {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 11px 12px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 14px;
+    }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #1f3c88;
+        }
+
+    .btn-login {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 6px;
+        background: #1f3c88;
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+        .btn-login:hover {
+            background: #162d68;
+        }
+</style>

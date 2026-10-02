@@ -1,3 +1,6 @@
+//Họ và tên: Phạm Văn Tuấn
+//Mã SV: 23103100250
+//Nội dung: làm YeuCauSuaChua
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -31,8 +34,8 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Models
 
         public virtual NguoiYeuCau NguoiYeuCau { get; set; }
         
-        // public virtual ThietBi ThietBi { get; set; }
-        // public virtual ICollection<LichSuaChua> LichSuaChuas { get; set; }
-        // public virtual KetQuaSuaChua KetQuaSuaChua { get; set; }
+        public virtual ThietBi ThietBi { get; set; }
+        public virtual ICollection<LichSuaChua> LichSuaChuas { get; set; }
+        public virtual KetQuaSuaChua KetQuaSuaChua { get; set; }
     }
 }
