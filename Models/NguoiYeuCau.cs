@@ -1,6 +1,6 @@
-//Họ và tên: Phạm Văn Tuấn
-//Mã SV: 23103100250
-//Nội dung: làm NguoiYeuCau
+// Họ và tên: Phạm Văn Tuấn
+// Mã sinh viên: 23103100250
+// Nội dung thực hiện: làm NguoiYeuCau
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -15,23 +15,32 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Models
         public int MaTaiKhoan { get; set; }
 
         [Required(ErrorMessage = "Họ tên là bắt buộc")]
-        public string HoTen { get; set; }
+        [StringLength(100, ErrorMessage = "Họ tên tối đa 100 ký tự")]
+        [Display(Name = "Họ và tên")]
+        public string HoTen { get; set; } = null!;
 
         [Required(ErrorMessage = "Đơn vị là bắt buộc")]
-        public string DonVi { get; set; }
+        [StringLength(150, ErrorMessage = "Đơn vị tối đa 150 ký tự")]
+        [Display(Name = "Đơn vị trực thuộc")]
+        public string DonVi { get; set; } = null!;
 
-        public string ChucVu { get; set; }
+        [Display(Name = "Chức vụ")]
+        public string? ChucVu { get; set; } 
 
         [Phone(ErrorMessage = "Số điện thoại không hợp lệ")]
-        public string SoDienThoai { get; set; }
+        [Display(Name = "Số điện thoại")]
+        public string? SoDienThoai { get; set; }
 
         [EmailAddress(ErrorMessage = "Email không đúng định dạng")]
-        public string Email { get; set; }
+        [Display(Name = "Địa chỉ Email")]
+        public string? Email { get; set; }
 
-        public string ViTriLamViec { get; set; }
+        [Display(Name = "Vị trí làm việc")]
+        public string? ViTriLamViec { get; set; }
         
-        public string TrangThai { get; set; }
-
-        public virtual ICollection<YeuCauSuaChua> YeuCauSuaChuas { get; set; }
+        [Display(Name = "Trạng thái hoạt động")]
+        public string TrangThai { get; set; } = "Hoạt động"; 
+        public virtual TaiKhoan TaiKhoan { get; set; } = null!;
+        public virtual ICollection<YeuCauSuaChua> YeuCauSuaChuas { get; set; } = new List<YeuCauSuaChua>();
     }
 }
