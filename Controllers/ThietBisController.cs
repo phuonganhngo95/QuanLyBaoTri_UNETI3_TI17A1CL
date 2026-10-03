@@ -1,0 +1,149 @@
+
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
+
+public class ThietBisController : Controller
+{
+    private readonly AppDbContext _context;
+
+    public ThietBisController(AppDbContext context)
+    {
+        _context = context;
+    }
+
+    // GET: THIETBIS
+    public async Task<IActionResult> Index()    
+    {
+        return View(await _context.ThietBi.ToListAsync());
+    }
+
+    // GET: THIETBIS/Details/5
+    public async Task<IActionResult> Details(int? mathietbi)
+    {
+        if (mathietbi == null)
+        {
+            return NotFound();
+        }
+
+        var thietbi = await _context.ThietBi
+            .FirstOrDefaultAsync(m => m.MaThietBi == mathietbi);
+        if (thietbi == null)
+        {
+            return NotFound();
+        }
+
+        return View(thietbi);
+    }
+
+    // GET: THIETBIS/Create
+    public IActionResult Create()
+    {
+        return View();
+    }
+
+    // POST: THIETBIS/Create
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create([Bind("MaThietBi,TenThietBi,MaLoaiThietBi,SoSeri,NhaSanXuat,NgayMua,HanBaoHanh,DonViQuanLy,ViTriLapDat,GhiChu,TrangThai,LoaiThietBi")] ThietBi thietbi)
+    {
+        if (ModelState.IsValid)
+        {
+            _context.Add(thietbi);
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
+        }
+        return View(thietbi);
+    }
+
+    // GET: THIETBIS/Edit/5
+    public async Task<IActionResult> Edit(int? mathietbi)
+    {
+        if (mathietbi == null)
+        {
+            return NotFound();
+        }
+
+        var thietbi = await _context.ThietBi.FindAsync(mathietbi);
+        if (thietbi == null)
+        {
+            return NotFound();
+        }
+        return View(thietbi);
+    }
+
+    // POST: THIETBIS/Edit/5
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int? mathietbi, [Bind("MaThietBi,TenThietBi,MaLoaiThietBi,SoSeri,NhaSanXuat,NgayMua,HanBaoHanh,DonViQuanLy,ViTriLapDat,GhiChu,TrangThai,LoaiThietBi")] ThietBi thietbi)
+    {
+        if (mathietbi != thietbi.MaThietBi)
+        {
+            return NotFound();
+        }
+
+        if (ModelState.IsValid)
+        {
+            try
+            {
+                _context.Update(thietbi);
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!ThietBiExists(thietbi.MaThietBi))
+                {
+                    return NotFound();
+                }
+                else
+                {
+                    throw;
+                }
+            }
+            return RedirectToAction(nameof(Index));
+        }
+        return View(thietbi);
+    }
+
+    // GET: THIETBIS/Delete/5
+    public async Task<IActionResult> Delete(int? mathietbi)
+    {
+        if (mathietbi == null)
+        {
+            return NotFound();
+        }
+
+        var thietbi = await _context.ThietBi
+            .FirstOrDefaultAsync(m => m.MaThietBi == mathietbi);
+        if (thietbi == null)
+        {
+            return NotFound();
+        }
+
+        return View(thietbi);
+    }
+
+    // POST: THIETBIS/Delete/5
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int? mathietbi)
+    {
+        var thietbi = await _context.ThietBi.FindAsync(mathietbi);
+        if (thietbi != null)
+        {
+            _context.ThietBi.Remove(thietbi);
+        }
+
+        await _context.SaveChangesAsync();
+        return RedirectToAction(nameof(Index));
+    }
+
+    private bool ThietBiExists(int? mathietbi)
+    {
+        return _context.ThietBi.Any(e => e.MaThietBi == mathietbi);
+    }
+}

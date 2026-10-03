@@ -67,5 +67,6 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Models
         [ForeignKey(nameof(MaLoaiThietBi))]
         [ValidateNever]
         public LoaiThietBi LoaiThietBi { get; set; } = null!;
+        public ICollection<YeuCauSuaChua> YeuCauSuaChuas { get; set; } = new List<YeuCauSuaChua>();
     }
 }

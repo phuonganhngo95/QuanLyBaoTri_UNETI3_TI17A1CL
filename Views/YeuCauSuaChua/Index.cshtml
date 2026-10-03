@@ -1,0 +1,107 @@
+@model IEnumerable<QuanLyBaoTri_UNETI3_TI17A1CL.Models.YeuCauSuaChua>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.MaNguoiYeuCau)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.MaThietBi)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.LoaiYeuCau)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.MoTaSuCo)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.MucDoUuTien)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.NgayGui)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.TrangThai)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.NgayXuLy)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.NhanXetTiepNhan)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.NguoiYeuCau)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ThietBi)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.LichSuaChuas)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.KetQuaSuaChua)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(model => item.MaNguoiYeuCau)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.MaThietBi)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.LoaiYeuCau)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.MoTaSuCo)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.MucDoUuTien)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.NgayGui)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.TrangThai)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.NgayXuLy)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.NhanXetTiepNhan)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.NguoiYeuCau)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.ThietBi)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.LichSuaChuas)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.KetQuaSuaChua)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.MaYeuCau">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.MaYeuCau">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.MaYeuCau">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

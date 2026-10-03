@@ -36,7 +36,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
                 return View();
             }
 
-            if (!taiKhoan.TrangThai)
+            if (taiKhoan.TrangThai != "Hoạt động")
             {
                 ViewBag.Error = "Tài khoản đã bị khóa.";
                 return View();
