@@ -1,4 +1,8 @@
+// Họ và tên: Hà Đức Anh
+// Mã sinh viên: 23103100113
+// Nội dung thực hiện: sua chuoi ket noi va them session va filter yeu cau dang nhap
 using Microsoft.EntityFrameworkCore;
+using QuanLyBaoTri_UNETI3_TI17A1CL.Filters;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -15,8 +19,10 @@ builder.Services.AddDbContext<AppDbContext>(
 
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession();
-builder.Services.AddControllersWithViews();
-
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.Add<YeuCauDangNhapAttribute>();
+});
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())

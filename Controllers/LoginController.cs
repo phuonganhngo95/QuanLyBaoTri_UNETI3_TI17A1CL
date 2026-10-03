@@ -1,4 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿// Họ và tên: Hà Đức Anh
+// Mã sinh viên: 23103100113
+// Nội dung thực hiện: Tạo controller LoginController.cs
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers

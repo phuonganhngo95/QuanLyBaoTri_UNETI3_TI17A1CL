@@ -1,7 +1,11 @@
-using Microsoft.AspNetCore.Mvc;
+// Họ và tên: Hà Đức Anh
+// Mã sinh viên: 23103100113
+// Nội dung thực hiện: Tạo controller LoaiThietBisController.cs
 using Microsoft.EntityFrameworkCore;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
-
+using QuanLyBaoTri_UNETI3_TI17A1CL.Filters;
+using Microsoft.AspNetCore.Mvc;
+[PhanQuyen("Admin")]
 public class LoaiThietBisController : Controller
 {
     private readonly AppDbContext _context;

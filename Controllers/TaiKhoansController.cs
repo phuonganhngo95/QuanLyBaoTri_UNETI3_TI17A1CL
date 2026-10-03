@@ -1,8 +1,11 @@
-
+// Họ và tên: Hà Đức Anh
+// Mã sinh viên: 23103100113
+// Nội dung thực hiện: Tạo controller TaiKhoansController.cs
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using QuanLyBaoTri_UNETI3_TI17A1CL.Filters;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
-
+[PhanQuyen("Admin")]
 public class TaiKhoansController : Controller
 {
     private readonly AppDbContext _context;
