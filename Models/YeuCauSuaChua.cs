@@ -43,8 +43,11 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Models
 
         [Display(Name = "Nhận xét tiếp nhận")]
         public string? NhanXetTiepNhan { get; set; } 
+
+        [ForeignKey("MaNguoiYeuCau")]
         public virtual NguoiYeuCau NguoiYeuCau { get; set; } = null!;
         
+        [ForeignKey("MaThietBi")]
         public virtual ThietBi ThietBi { get; set; } = null!;
         public virtual ICollection<LichSuaChua> LichSuaChuas { get; set; } = new List<LichSuaChua>();
         public virtual KetQuaSuaChua? KetQuaSuaChua { get; set; }
