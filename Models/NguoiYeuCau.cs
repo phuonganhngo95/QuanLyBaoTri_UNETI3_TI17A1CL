@@ -12,6 +12,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Models
         [Key]
         public int MaNguoiYeuCau { get; set; }
         
+        [Required(ErrorMessage = "Mã tài khoản là bắt buộc")]
         public int MaTaiKhoan { get; set; }
 
         [Required(ErrorMessage = "Họ tên là bắt buộc")]
@@ -40,7 +41,11 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Models
         
         [Display(Name = "Trạng thái hoạt động")]
         public string TrangThai { get; set; } = "Hoạt động"; 
+       
+        [ForeignKey("MaTaiKhoan")]
         public virtual TaiKhoan TaiKhoan { get; set; } = null!;
+        
         public virtual ICollection<YeuCauSuaChua> YeuCauSuaChuas { get; set; } = new List<YeuCauSuaChua>();
+    }
     }
 }
