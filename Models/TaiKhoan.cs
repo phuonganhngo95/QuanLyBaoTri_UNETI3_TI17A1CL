@@ -1,7 +1,6 @@
 // Họ và tên: Hà Đức Anh
 // Mã sinh viên: 23103100113
 // Nội dung thực hiện: Tạo model TaiKhoan.cs
-
 using System.ComponentModel.DataAnnotations;
 
 namespace QuanLyBaoTri_UNETI3_TI17A1CL.Models
@@ -37,11 +36,8 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Models
             ErrorMessage = "Vai trò không được vượt quá 50 ký tự")]
         public string VaiTro { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Trạng thái không được để trống")]
-        [StringLength(20)]
-        public string TrangThai { get; set; } = "Hoạt động";
+        public bool TrangThai { get; set; } = true;
 
-        // Quan hệ: TaiKhoan (1) - (0..1) NguoiYeuCau
         public NguoiYeuCau? NguoiYeuCau { get; set; }
     }
 }
