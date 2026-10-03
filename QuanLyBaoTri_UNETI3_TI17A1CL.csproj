@@ -21,4 +21,9 @@
     <PackageReference Include="NuGet.Protocol" Version="[6.12.5, )" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="ViewModels\" />
+    <Folder Include="Services\" />
+  </ItemGroup>
+
 </Project>
