@@ -1,5 +1,5 @@
-﻿// Họ và tên: [Điền họ tên]
-// Mã sinh viên: [Điền mã SV]
+﻿// Họ và tên: Nguyễn Trung Kiên
+// Mã sinh viên: 23103100022
 // Nội dung thực hiện: Seed dữ liệu mẫu 
 
 

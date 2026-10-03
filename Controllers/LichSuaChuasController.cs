@@ -1,4 +1,6 @@
-
+// Họ và tên: Nguyễn Trung Kiên
+// Mã sinh viên: 23103100022
+// Nội dung thực hiện: làm LichSuaChua Controller
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Models;

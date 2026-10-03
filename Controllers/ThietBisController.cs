@@ -1,4 +1,6 @@
-
+//Họ và tên : Đinh Xuân Hoàng
+//Mã sinh viên : 23103100297
+//Nội dung thực hiện : Module 2 - Controller thiết bị
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Models;

@@ -1,4 +1,6 @@
-
+// Họ và tên: Phạm Văn Tuấn
+// Mã sinh viên: 23103100250
+// Nội dung thực hiện: làm NguoiYeuCau Controller 
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
