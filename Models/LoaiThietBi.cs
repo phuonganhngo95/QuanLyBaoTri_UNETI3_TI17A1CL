@@ -21,8 +21,9 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Models
         [Range(1, 120, ErrorMessage = "Chu kỳ bảo trì phải lớn hơn 0")]
         public int? ChuKyBaoTriThang { get; set; }
 
-        public bool TrangThai { get; set; } = true;
-
+        [Required(ErrorMessage = "Trạng thái không được để trống")]
+        [StringLength(30)]
+        public string TrangThai { get; set; } = "Đang sử dụng";
         // Quan hệ: 1 LoaiThietBi có nhiều ThietBi
         public ICollection<ThietBi> ThietBis { get; set; } = new List<ThietBi>();
     }
