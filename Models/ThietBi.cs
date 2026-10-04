@@ -1,15 +1,17 @@
 ﻿//Họ và tên : Đinh Xuân Hoàng
 //Mã sinh viên : 23103100297
-//Nội dung thực hiện : Module 2 - Model quản lý thiết bị
+//Nội dung thực hiện : Module 2 - quản lý thiết bị
 
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
+using Microsoft.EntityFrameworkCore;
 
 namespace QuanLyBaoTri_UNETI3_TI17A1CL.Models
 {
-    public class ThietBi
+    [Index(nameof(SoSeri), IsUnique = true)]
+    public class ThietBi : IValidatableObject
     {
         [Key]
         [Display(Name = "Mã thiết bị")]
@@ -67,5 +69,18 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Models
         [ForeignKey(nameof(MaLoaiThietBi))]
         [ValidateNever]
         public LoaiThietBi LoaiThietBi { get; set; } = null!;
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (NgayMua.HasValue && NgayMua.Value.Date > DateTime.Today)
+            {
+                yield return new ValidationResult("Ngay mua không được sau ngày hiện tại.",
+                    new[] { nameof(NgayMua) });
+            }
+            if (NgayMua.HasValue && HanBaoHanh.HasValue && HanBaoHanh.Value.Date < NgayMua.Value.Date)
+            {
+                yield return new ValidationResult("Hạn bảo hành phải sau hoặc bằng ngày mua.", new[] { nameof(HanBaoHanh) });
+            }
+        }
     }
 }
