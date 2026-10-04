@@ -10,18 +10,22 @@ public class TaiKhoansController : Controller
 {
     private readonly AppDbContext _context;
 
+    // Giá trị hợp lệ của Vai trò / Trạng thái (khớp với SeedData và LoginController)
+    private static readonly string[] VaiTroHopLe = { "Admin", "Điều phối kỹ thuật", "Người dùng" };
+    private static readonly string[] TrangThaiHopLe = { "Hoạt động", "Bị khóa" };
+
     public TaiKhoansController(AppDbContext context)
     {
         _context = context;
     }
 
     // GET: TAIKHOANS
-    public async Task<IActionResult> Index()    
+    public async Task<IActionResult> Index()
     {
         return View(await _context.TaiKhoan.ToListAsync());
     }
 
-    // GET: TAIKHOANS/Details/5
+    // GET: TAIKHOANS/Details?mataikhoan=5
     public async Task<IActionResult> Details(int? mataikhoan)
     {
         if (mataikhoan == null)
@@ -42,7 +46,7 @@ public class TaiKhoansController : Controller
     // GET: TAIKHOANS/Create
     public IActionResult Create()
     {
-        return View();
+        return View(new TaiKhoan { VaiTro = string.Empty, TrangThai = "Hoạt động" });
     }
 
     // POST: TAIKHOANS/Create
@@ -52,16 +56,43 @@ public class TaiKhoansController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("MaTaiKhoan,TenDangNhap,MatKhau,HoTen,Email,VaiTro,TrangThai")] TaiKhoan taikhoan)
     {
+        taikhoan.TenDangNhap = taikhoan.TenDangNhap?.Trim() ?? string.Empty;
+        KiemTraVaiTroVaTrangThai(taikhoan);
+
+        // Tên đăng nhập không được trùng (EF Core + LINQ)
+        if (!string.IsNullOrEmpty(taikhoan.TenDangNhap))
+        {
+            var daTonTai = await _context.TaiKhoan
+                .AnyAsync(x => x.TenDangNhap == taikhoan.TenDangNhap);
+
+            if (daTonTai)
+            {
+                ModelState.AddModelError(
+                    "TenDangNhap",
+                    "Tên đăng nhập đã tồn tại."
+                );
+            }
+        }
+
         if (ModelState.IsValid)
         {
-            _context.Add(taikhoan);
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+            try
+            {
+                _context.Add(taikhoan);
+                await _context.SaveChangesAsync();
+                TempData["Success"] = $"Đã thêm tài khoản \"{taikhoan.TenDangNhap}\".";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (DbUpdateException)
+            {
+                // Trường hợp hiếm: hai người cùng thêm một tên đăng nhập cùng lúc (Unique Index chặn lại)
+                ModelState.AddModelError("TenDangNhap", "Tên đăng nhập đã tồn tại.");
+            }
         }
         return View(taikhoan);
     }
 
-    // GET: TAIKHOANS/Edit/5
+    // GET: TAIKHOANS/Edit?mataikhoan=5
     public async Task<IActionResult> Edit(int? mataikhoan)
     {
         if (mataikhoan == null)
@@ -77,7 +108,7 @@ public class TaiKhoansController : Controller
         return View(taikhoan);
     }
 
-    // POST: TAIKHOANS/Edit/5
+    // POST: TAIKHOANS/Edit
     // To protect from overposting attacks, enable the specific properties you want to bind to.
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
@@ -87,6 +118,36 @@ public class TaiKhoansController : Controller
         if (mataikhoan != taikhoan.MaTaiKhoan)
         {
             return NotFound();
+        }
+
+        taikhoan.TenDangNhap = taikhoan.TenDangNhap?.Trim() ?? string.Empty;
+        KiemTraVaiTroVaTrangThai(taikhoan);
+
+        // Tên đăng nhập không được trùng, loại trừ chính tài khoản đang sửa
+        if (!string.IsNullOrEmpty(taikhoan.TenDangNhap))
+        {
+            var daTonTai = await _context.TaiKhoan
+                .AnyAsync(x =>
+                    x.TenDangNhap == taikhoan.TenDangNhap &&
+                    x.MaTaiKhoan != taikhoan.MaTaiKhoan);
+
+            if (daTonTai)
+            {
+                ModelState.AddModelError(
+                    "TenDangNhap",
+                    "Tên đăng nhập đã tồn tại."
+                );
+            }
+        }
+
+        // Admin không được tự khóa / tự hạ quyền chính mình (tránh mất quyền quản trị)
+        if (HttpContext.Session.GetInt32("MaTaiKhoan") == taikhoan.MaTaiKhoan &&
+            (taikhoan.VaiTro != "Admin" || taikhoan.TrangThai != "Hoạt động"))
+        {
+            ModelState.AddModelError(
+                string.Empty,
+                "Bạn không thể tự khóa hoặc tự hạ quyền tài khoản đang đăng nhập."
+            );
         }
 
         if (ModelState.IsValid)
@@ -107,12 +168,18 @@ public class TaiKhoansController : Controller
                     throw;
                 }
             }
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError("TenDangNhap", "Tên đăng nhập đã tồn tại.");
+                return View(taikhoan);
+            }
+            TempData["Success"] = $"Đã cập nhật tài khoản \"{taikhoan.TenDangNhap}\".";
             return RedirectToAction(nameof(Index));
         }
         return View(taikhoan);
     }
 
-    // GET: TAIKHOANS/Delete/5
+    // GET: TAIKHOANS/Delete?mataikhoan=5
     public async Task<IActionResult> Delete(int? mataikhoan)
     {
         if (mataikhoan == null)
@@ -130,23 +197,57 @@ public class TaiKhoansController : Controller
         return View(taikhoan);
     }
 
-    // POST: TAIKHOANS/Delete/5
+    // POST: TAIKHOANS/Delete
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int? mataikhoan)
     {
+        if (mataikhoan == null)
+        {
+            return NotFound();
+        }
+
+        // Không cho xóa tài khoản đang đăng nhập
+        if (HttpContext.Session.GetInt32("MaTaiKhoan") == mataikhoan)
+        {
+            TempData["Error"] = "Bạn không thể xóa tài khoản đang đăng nhập.";
+            return RedirectToAction(nameof(Index));
+        }
+
         var taikhoan = await _context.TaiKhoan.FindAsync(mataikhoan);
         if (taikhoan != null)
         {
-            _context.TaiKhoan.Remove(taikhoan);
+            try
+            {
+                _context.TaiKhoan.Remove(taikhoan);
+                await _context.SaveChangesAsync();
+                TempData["Success"] = $"Đã xóa tài khoản \"{taikhoan.TenDangNhap}\".";
+            }
+            catch (DbUpdateException)
+            {
+                // Tài khoản đã gắn với Người yêu cầu (khóa ngoại Restrict) nên không xóa được
+                TempData["Error"] = "Không thể xóa tài khoản vì đã có dữ liệu liên quan. Hãy chuyển trạng thái sang \"Bị khóa\" thay vì xóa.";
+            }
         }
 
-        await _context.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
     }
 
     private bool TaiKhoanExists(int? mataikhoan)
     {
         return _context.TaiKhoan.Any(e => e.MaTaiKhoan == mataikhoan);
+    }
+
+    // Không cho nhập Vai trò / Trạng thái tùy ý (nếu sai vai trò thì phân quyền sẽ hỏng)
+    private void KiemTraVaiTroVaTrangThai(TaiKhoan taikhoan)
+    {
+        if (!string.IsNullOrEmpty(taikhoan.VaiTro) && !VaiTroHopLe.Contains(taikhoan.VaiTro))
+        {
+            ModelState.AddModelError("VaiTro", "Vai trò không hợp lệ.");
+        }
+        if (!TrangThaiHopLe.Contains(taikhoan.TrangThai))
+        {
+            ModelState.AddModelError("TrangThai", "Trạng thái không hợp lệ.");
+        }
     }
 }

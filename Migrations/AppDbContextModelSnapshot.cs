@@ -61,7 +61,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                     b.HasIndex("MaYeuCau")
                         .IsUnique();
 
-                    b.ToTable("KetQuaSuaChua", t =>
+                    b.ToTable("KetQuaSuaChua", null, t =>
                         {
                             t.HasCheckConstraint("CK_KetQuaSuaChua_ChiPhi", "[ChiPhiLinhKien] >= 0 AND [ChiPhiNhanCong] >= 0");
 
@@ -224,7 +224,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
 
                     b.HasIndex("KyThuatVien", "ThoiGianBatDau", "ThoiGianKetThuc");
 
-                    b.ToTable("LichSuaChua", t =>
+                    b.ToTable("LichSuaChua", null, t =>
                         {
                             t.HasCheckConstraint("CK_LichSuaChua_ThoiGian", "[ThoiGianKetThuc] > [ThoiGianBatDau]");
 
@@ -484,7 +484,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                     b.HasIndex("TenLoaiThietBi")
                         .IsUnique();
 
-                    b.ToTable("LoaiThietBi");
+                    b.ToTable("LoaiThietBi", (string)null);
 
                     b.HasData(
                         new
@@ -571,7 +571,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                     b.HasIndex("MaTaiKhoan")
                         .IsUnique();
 
-                    b.ToTable("NguoiYeuCau");
+                    b.ToTable("NguoiYeuCau", (string)null);
 
                     b.HasData(
                         new
@@ -859,7 +859,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                     b.HasIndex("TenDangNhap")
                         .IsUnique();
 
-                    b.ToTable("TaiKhoan");
+                    b.ToTable("TaiKhoan", (string)null);
 
                     b.HasData(
                         new
@@ -1150,7 +1150,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                     b.HasIndex("SoSeri")
                         .IsUnique();
 
-                    b.ToTable("ThietBi");
+                    b.ToTable("ThietBi", (string)null);
 
                     b.HasData(
                         new
@@ -1620,7 +1620,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
 
                     b.HasIndex("MaThietBi", "TrangThai");
 
-                    b.ToTable("YeuCauSuaChua");
+                    b.ToTable("YeuCauSuaChua", (string)null);
 
                     b.HasData(
                         new

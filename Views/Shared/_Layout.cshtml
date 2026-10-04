@@ -1,47 +1,126 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@inject Microsoft.AspNetCore.Mvc.Infrastructure.IActionDescriptorCollectionProvider ActionProvider
+@{
+    // Đọc thông tin đăng nhập từ Session hiện có (không tạo cơ chế xác thực mới)
+    var hoTen = Context.Session.GetString("HoTen");
+    var vaiTro = Context.Session.GetString("VaiTro");
+    var daDangNhap = !string.IsNullOrEmpty(vaiTro);
+    var controllerHienTai = ViewContext.RouteData.Values["controller"]?.ToString();
+    var chuCai = !string.IsNullOrWhiteSpace(hoTen) ? hoTen.Trim().Split(' ').Last().Substring(0, 1).ToUpper() : "?";
+
+    // Danh sách menu: (Tên hiển thị, Icon Bootstrap Icons, Controller)
+    var menu = new List<(string Ten, string Icon, string Controller)>
+    {
+        ("Trang chủ", "bi-house-door", "Home")
+    };
+
+    // Menu theo vai trò. Đây CHỈ là phần giao diện; quyền thật vẫn do PhanQuyenAttribute kiểm tra trong Controller.
+    if (vaiTro == "Admin")
+    {
+        menu.Add(("Quản lý tài khoản", "bi-people", "TaiKhoans"));
+        menu.Add(("Quản lý loại thiết bị", "bi-boxes", "LoaiThietBis"));
+    }
+    else if (vaiTro == "Điều phối kỹ thuật")
+    {
+        menu.Add(("Quản lý thiết bị", "bi-pc-display", "ThietBis"));
+        menu.Add(("Yêu cầu sửa chữa", "bi-clipboard-check", "YeuCauSuaChuas"));
+        menu.Add(("Lịch sửa chữa", "bi-calendar-week", "LichSuaChuas"));
+        menu.Add(("Thống kê", "bi-bar-chart-line", "ThongKe"));
+    }
+    else if (vaiTro == "Người dùng")
+    {
+        menu.Add(("Yêu cầu sửa chữa của tôi", "bi-clipboard-check", "YeuCauSuaChuas"));
+        menu.Add(("Thiết bị của tôi", "bi-pc-display", "ThietBis"));
+    }
+
+    // Chỉ hiện mục menu nếu Controller tương ứng đã tồn tại trong project
+    // (ví dụ "Thống kê" sẽ tự xuất hiện khi nhóm thêm ThongKeController, tránh link bị lỗi 404).
+    var cacController = ActionProvider.ActionDescriptors.Items
+        .Select(a => a.RouteValues.TryGetValue("controller", out var c) ? c : null)
+        .Where(c => c != null)
+        .ToHashSet();
+    menu = menu.Where(m => m.Controller == "Home" || cacController.Contains(m.Controller)).ToList();
+}
+<!DOCTYPE html>
+<html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - QuanLyBaoTri_UNETI3_TI17A1CL</title>
+    <title>@ViewData["Title"] - Quản lý bảo trì thiết bị</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/app-theme.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/QuanLyBaoTri_UNETI3_TI17A1CL.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">QuanLyBaoTri_UNETI3_TI17A1CL</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
+<body class="qt-app">
+    @if (daDangNhap)
+    {
+        <aside class="qt-sidebar" aria-label="Menu chính">
+            <a class="qt-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                <span class="qt-brand-icon"><i class="bi bi-tools"></i></span>
+                <span class="qt-label">QUẢN LÝ BẢO TRÌ</span>
+            </a>
+
+            <nav class="qt-menu">
+                @foreach (var m in menu)
+                {
+                    <a class="qt-item @(controllerHienTai == m.Controller ? "active" : "")"
+                       asp-area="" asp-controller="@m.Controller" asp-action="Index" title="@m.Ten">
+                        <i class="bi @m.Icon"></i>
+                        <span class="qt-label">@m.Ten</span>
+                    </a>
+                }
+            </nav>
+
+            <div class="qt-sidebar-bottom">
+                <form asp-controller="Login" asp-action="Logout" method="post">
+                    <button type="submit" class="qt-item" title="Đăng xuất">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span class="qt-label">Đăng xuất</span>
+                    </button>
+                </form>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+        </aside>
+    }
+
+    <div class="qt-main @(daDangNhap ? "" : "qt-no-sidebar")">
+        <header class="qt-header">
+            <div class="qt-crumb">
+                <span class="qt-system">Hệ thống quản lý bảo trì</span>
+                <span class="qt-page">@ViewData["Title"]</span>
+            </div>
+
+            @if (daDangNhap)
+            {
+                <div class="qt-user">
+                    <div class="qt-user-info">
+                        <div class="qt-user-name">@hoTen</div>
+                        <span class="qt-role">@vaiTro</span>
+                    </div>
+                    <span class="qt-avatar">@chuCai</span>
+                    <form asp-controller="Login" asp-action="Logout" method="post">
+                        <button type="submit" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                        </button>
+                    </form>
+                </div>
+            }
+            else
+            {
+                <a class="btn btn-sm btn-primary" asp-controller="Login" asp-action="Index">Đăng nhập</a>
+            }
+        </header>
+
+        <main role="main" class="qt-content">
             @RenderBody()
         </main>
+
+        <footer class="qt-footer">
+            &copy; 2026 - Hệ thống quản lý bảo trì và sửa chữa thiết bị
+        </footer>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - QuanLyBaoTri_UNETI3_TI17A1CL - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

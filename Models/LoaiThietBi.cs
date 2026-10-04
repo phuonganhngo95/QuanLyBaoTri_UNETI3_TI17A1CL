@@ -23,7 +23,8 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Models
             ErrorMessage = "Chu kỳ bảo trì phải từ 1 đến 120 tháng")]
         public int? ChuKyBaoTriThang { get; set; }
 
-        public string TrangThai { get; set; } = "Hoạt động";
+        [MaxLength(30)]
+        public string TrangThai { get; set; }
 
         public ICollection<ThietBi> ThietBis { get; set; }= new List<ThietBi>();
     }

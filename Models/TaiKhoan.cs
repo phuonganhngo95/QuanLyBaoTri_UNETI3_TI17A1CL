@@ -36,7 +36,8 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Models
             ErrorMessage = "Vai trò không được vượt quá 50 ký tự")]
         public string VaiTro { get; set; } = string.Empty;
 
-        public string TrangThai { get; set; } = "Hoạt động";
+        [MaxLength(20)]
+        public string TrangThai { get; set; }
 
         public NguoiYeuCau? NguoiYeuCau { get; set; }
     }
