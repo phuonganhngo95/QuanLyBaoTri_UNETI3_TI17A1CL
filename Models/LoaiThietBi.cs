@@ -24,7 +24,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Models
         public int? ChuKyBaoTriThang { get; set; }
 
         [MaxLength(30)]
-        public string TrangThai { get; set; }
+        public string TrangThai { get; set; } = "Hoạt động";
 
         public ICollection<ThietBi> ThietBis { get; set; }= new List<ThietBi>();
     }
