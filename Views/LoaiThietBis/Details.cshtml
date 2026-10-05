@@ -1,0 +1,31 @@
+@* Họ và tên: Hà Đức Anh *@
+@* Mã sinh viên: 23103100113 *@
+@* Nội dung thực hiện: Module 1 - Quản lý loại thiết bị *@
+@model QuanLyBaoTri_UNETI3_TI17A1CL.Models.LoaiThietBi
+
+@{
+    ViewData["Title"] = "Chi tiết loại thiết bị";
+}
+
+<h1>Chi tiết loại thiết bị</h1>
+
+<div>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">Tên loại thiết bị</dt>
+        <dd class="col-sm-9">@Model.TenLoaiThietBi</dd>
+
+        <dt class="col-sm-3">Mô tả</dt>
+        <dd class="col-sm-9" style="white-space: pre-line;">@Model.MoTa</dd>
+
+        <dt class="col-sm-3">Chu kỳ bảo trì (tháng)</dt>
+        <dd class="col-sm-9">@(Model.ChuKyBaoTriThang.HasValue ? Model.ChuKyBaoTriThang.ToString() : "Chưa đặt")</dd>
+
+        <dt class="col-sm-3">Trạng thái</dt>
+        <dd class="col-sm-9">@Model.TrangThai</dd>
+    </dl>
+</div>
+<div>
+    <a asp-action="Edit" asp-route-maloaithietbi="@Model?.MaLoaiThietBi">Sửa</a> |
+    <a asp-action="Index">Quay lại danh sách</a>
+</div>

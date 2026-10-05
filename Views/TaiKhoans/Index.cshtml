@@ -1,0 +1,54 @@
+@* Họ và tên: Hà Đức Anh *@
+@* Mã sinh viên: 23103100113 *@
+@* Nội dung thực hiện: Module 1 - Quản lý tài khoản *@
+@model IEnumerable<QuanLyBaoTri_UNETI3_TI17A1CL.Models.TaiKhoan>
+
+@{
+    ViewData["Title"] = "Quản lý tài khoản";
+}
+
+<h1>Quản lý tài khoản</h1>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Thêm tài khoản</a>
+</p>
+<table class="table table-hover align-middle">
+    <thead>
+        <tr>
+            <th>Tên đăng nhập</th>
+            <th>Họ tên</th>
+            <th>Email</th>
+            <th>Vai trò</th>
+            <th>Trạng thái</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.TenDangNhap</td>
+                <td>@item.HoTen</td>
+                <td>@item.Email</td>
+                <td>@item.VaiTro</td>
+                <td>
+                    <span class="badge @(item.TrangThai == "Hoạt động" ? "text-bg-success" : "text-bg-danger")">@item.TrangThai</span>
+                </td>
+                <td class="text-end">
+                    <a asp-action="Details" asp-route-mataikhoan="@item.MaTaiKhoan" class="btn btn-sm btn-outline-primary">Chi tiết</a>
+                    <a asp-action="Edit" asp-route-mataikhoan="@item.MaTaiKhoan" class="btn btn-sm btn-outline-secondary">Sửa</a>
+                    <a asp-action="Delete" asp-route-mataikhoan="@item.MaTaiKhoan" class="btn btn-sm btn-outline-danger">Xóa</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

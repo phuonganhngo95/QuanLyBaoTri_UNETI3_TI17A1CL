@@ -25,25 +25,42 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
                 string.IsNullOrWhiteSpace(matKhau))
             {
                 ViewBag.Error = "Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.";
-                return View();
+                return View("Index");
             }
 
+            tenDangNhap = tenDangNhap.Trim();
+
+            // Bước 1: tìm tài khoản theo tên đăng nhập (EF Core + LINQ)
             var taiKhoan = await _context.TaiKhoan
-                .FirstOrDefaultAsync(x =>
-                    x.TenDangNhap == tenDangNhap &&
-                    x.MatKhau == matKhau);
+                .FirstOrDefaultAsync(x => x.TenDangNhap == tenDangNhap);
 
             if (taiKhoan == null)
             {
-                ViewBag.Error = "Tên đăng nhập hoặc mật khẩu không đúng.";
-                return View();
+                ViewBag.Error = "Tài khoản không tồn tại.";
+                return View("Index");
             }
 
+            // Bước 2: so sánh mật khẩu trong C# (phân biệt hoa/thường)
+            if (taiKhoan.MatKhau != matKhau)
+            {
+                ViewBag.Error = "Sai mật khẩu.";
+                return View("Index");
+            }
+
+            // Bước 3: tài khoản bị khóa không được đăng nhập
             if (taiKhoan.TrangThai != "Hoạt động")
             {
                 ViewBag.Error = "Tài khoản đã bị khóa.";
-                return View();
+                return View("Index");
             }
+
+            // Đăng nhập thành công: xóa Session cũ (nếu có) rồi lưu thông tin mới
+            HttpContext.Session.Clear();
+
+            HttpContext.Session.SetInt32(
+                "MaTaiKhoan",
+                taiKhoan.MaTaiKhoan
+            );
 
             HttpContext.Session.SetString(
                 "TenDangNhap",
@@ -68,7 +85,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
         {
             HttpContext.Session.Clear();
 
-            return RedirectToAction("Login", "Login");
+            return RedirectToAction("Index", "Login");
         }
     }
 }

@@ -1,8 +1,207 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@using Microsoft.EntityFrameworkCore
+@inject AppDbContext Db
+@{
+    ViewData["Title"] = "Trang chủ";
+
+    var hoTen = Context.Session.GetString("HoTen") ?? "bạn";
+    var vaiTro = Context.Session.GetString("VaiTro") ?? "";
+    var maTaiKhoan = Context.Session.GetInt32("MaTaiKhoan");
+
+    bool laAdmin = vaiTro == "Admin";
+    bool laDieuPhoi = vaiTro == "Điều phối kỹ thuật";
+
+    string moTaVaiTro =
+        laAdmin ? "Quản lý tài khoản, loại thiết bị và các chức năng quản trị hệ thống."
+        : laDieuPhoi ? "Quản lý thiết bị, tiếp nhận yêu cầu, lập lịch và theo dõi thống kê sửa chữa."
+        : "Gửi yêu cầu sửa chữa và theo dõi tiến độ xử lý thiết bị của bạn.";
+
+    // ---- Lối tắt chức năng (khớp với menu sidebar của từng vai trò) ----
+    var loiTat = new List<(string Ten, string MoTa, string Controller, string Icon)>();
+    if (laAdmin)
+    {
+        loiTat.Add(("Quản lý tài khoản", "Thêm, sửa, khóa tài khoản và phân vai trò người dùng.", "TaiKhoans", "bi-people"));
+        loiTat.Add(("Quản lý loại thiết bị", "Danh mục loại thiết bị và chu kỳ bảo trì.", "LoaiThietBis", "bi-boxes"));
+    }
+    else if (laDieuPhoi)
+    {
+        loiTat.Add(("Quản lý thiết bị", "Danh sách thiết bị, bảo hành, vị trí lắp đặt, trạng thái.", "ThietBis", "bi-pc-display"));
+        loiTat.Add(("Yêu cầu sửa chữa", "Tiếp nhận hoặc từ chối yêu cầu đang chờ xử lý.", "YeuCauSuaChuas", "bi-clipboard-check"));
+        loiTat.Add(("Lịch sửa chữa", "Phân công kỹ thuật viên, tránh trùng lịch.", "LichSuaChuas", "bi-calendar-week"));
+        loiTat.Add(("Kết quả sửa chữa", "Nguyên nhân, cách khắc phục và chi phí sau khi sửa.", "KetQuaSuaChuas", "bi-check2-circle"));
+    }
+    else
+    {
+        loiTat.Add(("Yêu cầu sửa chữa của tôi", "Gửi yêu cầu mới và theo dõi trạng thái xử lý.", "YeuCauSuaChuas", "bi-clipboard-check"));
+        loiTat.Add(("Thiết bị của tôi", "Xem thiết bị để chọn khi gửi yêu cầu sửa chữa.", "ThietBis", "bi-pc-display"));
+        loiTat.Add(("Lịch sửa chữa", "Xem lịch kỹ thuật viên đến sửa.", "LichSuaChuas", "bi-calendar-week"));
+        loiTat.Add(("Kết quả sửa chữa", "Xem kết quả sau khi thiết bị được sửa.", "KetQuaSuaChuas", "bi-check2-circle"));
+    }
+
+    // ---- Số liệu thật từ database (đọc trực tiếp, không cần sửa HomeController) ----
+    var thongKe = new List<(string Ten, int SoLuong, string Icon, string Mau)>();
+    var yeuCauGanDay = new List<(int Ma, string ThietBi, string UuTien, DateTime NgayGui, string TrangThai)>();
+    bool loiDuLieu = false;
+
+    try
+    {
+        if (laAdmin)
+        {
+            thongKe.Add(("Tài khoản", Db.TaiKhoan.Count(), "bi-people", "blue"));
+            thongKe.Add(("Tài khoản bị khóa", Db.TaiKhoan.Count(t => t.TrangThai == "Bị khóa"), "bi-lock", "red"));
+            thongKe.Add(("Loại thiết bị", Db.LoaiThietBi.Count(), "bi-boxes", "violet"));
+            thongKe.Add(("Thiết bị", Db.ThietBi.Count(), "bi-pc-display", "green"));
+        }
+        else if (laDieuPhoi)
+        {
+            thongKe.Add(("Thiết bị", Db.ThietBi.Count(), "bi-pc-display", "blue"));
+            thongKe.Add(("Thiết bị đang sửa chữa", Db.ThietBi.Count(t => t.TrangThai == "Đang sửa chữa"), "bi-wrench-adjustable", "amber"));
+            thongKe.Add(("Yêu cầu chờ tiếp nhận", Db.YeuCauSuaChua.Count(y => y.TrangThai == "Chờ tiếp nhận"), "bi-hourglass-split", "red"));
+            thongKe.Add(("Lịch đã lên lịch", Db.LichSuaChua.Count(l => l.TrangThai == "Đã lên lịch"), "bi-calendar-check", "green"));
+        }
+        else
+        {
+            thongKe.Add(("Yêu cầu của tôi", Db.YeuCauSuaChua.Count(y => y.NguoiYeuCau.MaTaiKhoan == maTaiKhoan), "bi-clipboard-check", "blue"));
+            thongKe.Add(("Đang chờ tiếp nhận", Db.YeuCauSuaChua.Count(y => y.NguoiYeuCau.MaTaiKhoan == maTaiKhoan && y.TrangThai == "Chờ tiếp nhận"), "bi-hourglass-split", "amber"));
+            thongKe.Add(("Thiết bị đang sử dụng", Db.ThietBi.Count(t => t.TrangThai == "Đang sử dụng"), "bi-pc-display", "green"));
+        }
+
+        // 5 yêu cầu gần nhất (Người dùng chỉ thấy yêu cầu của chính mình)
+        var truyVan = Db.YeuCauSuaChua.AsNoTracking();
+        if (!laAdmin && !laDieuPhoi)
+        {
+            truyVan = truyVan.Where(y => y.NguoiYeuCau.MaTaiKhoan == maTaiKhoan);
+        }
+
+        var ds = truyVan
+            .OrderByDescending(y => y.NgayGui)
+            .Take(5)
+            .Select(y => new { y.MaYeuCau, TenThietBi = y.ThietBi.TenThietBi, y.MucDoUuTien, y.NgayGui, y.TrangThai })
+            .ToList();
+
+        foreach (var y in ds)
+        {
+            yeuCauGanDay.Add((y.MaYeuCau, y.TenThietBi, y.MucDoUuTien, y.NgayGui, y.TrangThai));
+        }
+    }
+    catch (Exception)
+    {
+        // Database chưa sẵn sàng (chưa update-database...) thì vẫn hiển thị trang, chỉ không có số liệu
+        loiDuLieu = true;
+    }
+
+    Func<string, string> lopTrangThai = s =>
+        s == "Chờ tiếp nhận" ? "cho"
+        : s == "Đã tiếp nhận" ? "tiep-nhan"
+        : s.Contains("hoàn thành", StringComparison.OrdinalIgnoreCase) ? "xong"
+        : s.Contains("từ chối", StringComparison.OrdinalIgnoreCase) ? "tu-choi"
+        : s.Contains("hủy", StringComparison.OrdinalIgnoreCase) ? "huy"
+        : s.Contains("chờ sửa", StringComparison.OrdinalIgnoreCase) ? "cho-sua"
+        : "tiep-nhan";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<section class="qt-hero">
+    <span class="qt-role">@vaiTro</span>
+    <h1 class="mt-3 mb-2">Xin chào, @hoTen!</h1>
+    <p class="mb-2">@moTaVaiTro</p>
+    <div class="qt-date">Hôm nay: @DateTime.Now.ToString("dd/MM/yyyy")</div>
+</section>
+
+@if (loiDuLieu)
+{
+    <div class="alert alert-warning mt-3 mb-0">Chưa đọc được số liệu từ cơ sở dữ liệu. Hãy kiểm tra kết nối và đã chạy <code>dotnet ef database update</code> chưa.</div>
+}
+else
+{
+    <div class="qt-stats">
+        @foreach (var s in thongKe)
+        {
+            <div class="qt-stat">
+                <div class="qt-stat-icon @s.Mau"><i class="bi @s.Icon"></i></div>
+                <div>
+                    <div class="qt-stat-num">@s.SoLuong</div>
+                    <div class="qt-stat-label">@s.Ten</div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<h2 class="qt-section-title">Chức năng chính</h2>
+<div class="qt-grid">
+    @foreach (var m in loiTat)
+    {
+        <a class="qt-card" asp-controller="@m.Controller" asp-action="Index">
+            <div class="qt-icon"><i class="bi @m.Icon"></i></div>
+            <h3>@m.Ten</h3>
+            <p>@m.MoTa</p>
+        </a>
+    }
+</div>
+
+@if (!loiDuLieu)
+{
+    <div class="qt-panel-head">
+        <h2 class="qt-section-title">@(laAdmin || laDieuPhoi ? "Yêu cầu sửa chữa gần đây" : "Yêu cầu gần đây của tôi")</h2>
+        <a asp-controller="YeuCauSuaChuas" asp-action="Index" class="btn btn-sm btn-outline-primary">
+            Xem tất cả <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+    <div class="qt-panel">
+        @if (yeuCauGanDay.Count == 0)
+        {
+            <p class="text-muted text-center my-4">Chưa có yêu cầu sửa chữa nào.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Mã</th>
+                            <th>Thiết bị</th>
+                            <th>Mức độ ưu tiên</th>
+                            <th>Ngày gửi</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var y in yeuCauGanDay)
+                        {
+                            <tr>
+                                <td>#@y.Ma</td>
+                                <td>@y.ThietBi</td>
+                                <td>@y.UuTien</td>
+                                <td>@y.NgayGui.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td><span class="qt-pill @lopTrangThai(y.TrangThai)">@y.TrangThai</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}
+
+<h2 class="qt-section-title">Quy trình xử lý một yêu cầu sửa chữa</h2>
+<div class="qt-steps">
+    <div class="qt-step">
+        <h4>Gửi yêu cầu</h4>
+        <p>Người dùng chọn thiết bị và mô tả sự cố.</p>
+    </div>
+    <div class="qt-step">
+        <h4>Tiếp nhận / Từ chối</h4>
+        <p>Điều phối kỹ thuật xét yêu cầu đang chờ tiếp nhận.</p>
+    </div>
+    <div class="qt-step">
+        <h4>Lập lịch</h4>
+        <p>Phân công kỹ thuật viên và thời gian, kiểm tra trùng lịch.</p>
+    </div>
+    <div class="qt-step">
+        <h4>Sửa chữa</h4>
+        <p>Kỹ thuật viên thực hiện, lịch được đánh dấu hoàn thành.</p>
+    </div>
+    <div class="qt-step">
+        <h4>Ghi kết quả</h4>
+        <p>Cập nhật nguyên nhân, cách khắc phục, chi phí và trạng thái thiết bị.</p>
+    </div>
 </div>
