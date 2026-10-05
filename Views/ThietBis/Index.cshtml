@@ -1,13 +1,13 @@
 @model IEnumerable<QuanLyBaoTri_UNETI3_TI17A1CL.Models.ThietBi>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Danh sách thiết bị";
 }
 
-<h1>Index</h1>
+<h1>Danh sách thiết bị</h1>
 
 <p>
-    <a asp-action="Create">Create New</a>
+    <a asp-action="Create" class="btn btn-primary">Thêm thiết bị</a>
 </p>
 <table class="table">
     <thead>
@@ -16,7 +16,7 @@
                 @Html.DisplayNameFor(model => model.TenThietBi)
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.MaLoaiThietBi)
+                Loại thiết bị
             </th>
             <th>
                 @Html.DisplayNameFor(model => model.SoSeri)
@@ -42,10 +42,8 @@
             <th>
                 @Html.DisplayNameFor(model => model.TrangThai)
             </th>
-            <th>
-                @Html.DisplayNameFor(model => model.LoaiThietBi)
-            </th>
-            <th></th>
+            
+            <th>Thao tác</th>
         </tr>
     </thead>
     <tbody>
@@ -55,7 +53,7 @@
                 @Html.DisplayFor(model => item.TenThietBi)
             </td>
             <td>
-                @Html.DisplayFor(model => item.MaLoaiThietBi)
+                @(item.LoaiThietBi?.TenLoaiThietBi ?? "Chưa có thông tin")
             </td>
             <td>
                 @Html.DisplayFor(model => item.SoSeri)
@@ -81,13 +79,11 @@
             <td>
                 @Html.DisplayFor(model => item.TrangThai)
             </td>
+            
             <td>
-                @Html.DisplayFor(model => item.LoaiThietBi)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.MaThietBi">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.MaThietBi">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.MaThietBi">Delete</a>
+                <a asp-action="Edit" asp-route-mathietbi="@item.MaThietBi">Sửa</a> |
+                <a asp-action="Details" asp-route-mathietbi="@item.MaThietBi">Chi tiết</a> |
+                <a asp-action="Delete" asp-route-mathietbi="@item.MaThietBi">Xóa</a>
             </td>
         </tr>
 }

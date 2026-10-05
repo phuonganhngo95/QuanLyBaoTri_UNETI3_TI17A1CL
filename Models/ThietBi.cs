@@ -70,6 +70,10 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Models
         [ValidateNever]
         public LoaiThietBi LoaiThietBi { get; set; } = null!;
 
+        [ValidateNever]
+        public ICollection<YeuCauSuaChua> YeuCauSuaChuas { get; set; }
+            = new List<YeuCauSuaChua>();
+
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             if (NgayMua.HasValue && NgayMua.Value.Date > DateTime.Today)

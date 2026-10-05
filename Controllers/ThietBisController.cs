@@ -17,7 +17,13 @@ public class ThietBisController : Controller
     // GET: THIETBIS
     public async Task<IActionResult> Index()    
     {
-        return View(await _context.ThietBi.ToListAsync());
+        var danhSachThietBi = await _context.ThietBi
+            .AsNoTracking()
+            .Include(t => t.LoaiThietBi)
+            .OrderBy(t => t.MaThietBi)
+            .ToListAsync();
+
+        return View(danhSachThietBi);
     }
 
     // GET: THIETBIS/Details/5
@@ -29,7 +35,10 @@ public class ThietBisController : Controller
         }
 
         var thietbi = await _context.ThietBi
-            .FirstOrDefaultAsync(m => m.MaThietBi == mathietbi);
+            .AsNoTracking()
+            .Include(t => t.LoaiThietBi)
+            .FirstOrDefaultAsync(t => t.MaThietBi == mathietbi);
+
         if (thietbi == null)
         {
             return NotFound();
