@@ -3,6 +3,8 @@
 // Nội dung thực hiện: sua chuoi ket noi va them session va filter yeu cau dang nhap
 using Microsoft.EntityFrameworkCore;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Filters;
+using QuanLyBaoTri_UNETI3_TI17A1CL.Repositories;
+using QuanLyBaoTri_UNETI3_TI17A1CL.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -23,6 +25,9 @@ builder.Services.AddControllersWithViews(options =>
 {
     options.Filters.Add<YeuCauDangNhapAttribute>();
 });
+
+builder.Services.AddScoped<ITiepNhanYeuCauRepository, TiepNhanYeuCauRepository>();
+builder.Services.AddScoped<ITiepNhanYeuCauService, TiepNhanYeuCauService>();
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
