@@ -1,0 +1,230 @@
+// Họ và tên: Phạm Văn Tuấn
+// Mã sinh viên: 23103100250
+// Nội dung thực hiện: Module 3 _ Quản lý người yêu cầu và hồ sơ cá nhân
+
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
+
+namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
+{
+    public class NguoiYeuCauController : Controller
+    {
+        private readonly AppDbContext _context;
+
+        public NguoiYeuCauController(AppDbContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<IActionResult> Index()
+        {
+            if (!DaDangNhap())
+                return ChuyenDenDangNhap();
+
+            if (!LaQuanTriHoacDieuPhoi())
+                return RedirectToAction(nameof(HoSoCuaToi));
+
+            var danhSach = await _context.NguoiYeuCau
+                .AsNoTracking()
+                .Include(x => x.TaiKhoan)
+                .OrderBy(x => x.HoTen)
+                .ToListAsync();
+
+            return View(danhSach);
+        }
+
+        
+        public async Task<IActionResult> Details(int id)
+        {
+            if (!DaDangNhap())
+                return ChuyenDenDangNhap();
+
+            var nguoiYeuCau = await _context.NguoiYeuCau
+                .AsNoTracking()
+                .Include(x => x.TaiKhoan)
+                .FirstOrDefaultAsync(x => x.MaNguoiYeuCau == id);
+
+            if (nguoiYeuCau == null)
+                return NotFound();
+
+            var maTaiKhoan = MaTaiKhoanDangNhap();
+
+            if (!LaQuanTriHoacDieuPhoi() &&
+                nguoiYeuCau.MaTaiKhoan != maTaiKhoan)
+            {
+                return Forbid();
+            }
+
+            return View(nguoiYeuCau);
+        }
+
+        public async Task<IActionResult> HoSoCuaToi()
+        {
+            var maTaiKhoan = MaTaiKhoanDangNhap();
+            if (maTaiKhoan == null)
+                return ChuyenDenDangNhap();
+
+            var nguoiYeuCau = await _context.NguoiYeuCau
+                .AsNoTracking()
+                .Include(x => x.TaiKhoan)
+                .FirstOrDefaultAsync(x => x.MaTaiKhoan == maTaiKhoan.Value);
+
+            if (nguoiYeuCau == null)
+            {
+                TempData["ThongBao"] = "Bạn chưa có hồ sơ người yêu cầu. Hãy khai báo hồ sơ trước.";
+                return RedirectToAction(nameof(TaoHoSo));
+            }
+
+            return View(nguoiYeuCau);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> TaoHoSo()
+        {
+            var maTaiKhoan = MaTaiKhoanDangNhap();
+            if (maTaiKhoan == null)
+                return ChuyenDenDangNhap();
+
+            var daCoHoSo = await _context.NguoiYeuCau
+                .AnyAsync(x => x.MaTaiKhoan == maTaiKhoan.Value);
+
+            if (daCoHoSo)
+                return RedirectToAction(nameof(HoSoCuaToi));
+
+            var taiKhoan = await _context.TaiKhoan
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.MaTaiKhoan == maTaiKhoan.Value);
+
+            if (taiKhoan == null)
+            {
+                HttpContext.Session.Clear();
+                return ChuyenDenDangNhap();
+            }
+
+            var model = new NguoiYeuCau
+            {
+                HoTen = taiKhoan.HoTen,
+                Email = taiKhoan.Email
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> TaoHoSo(
+            [Bind("HoTen,DonVi,ChucVu,SoDienThoai,Email,ViTriLamViec")] NguoiYeuCau model)
+        {
+            var maTaiKhoan = MaTaiKhoanDangNhap();
+            if (maTaiKhoan == null)
+                return ChuyenDenDangNhap();
+
+            var daCoHoSo = await _context.NguoiYeuCau
+                .AnyAsync(x => x.MaTaiKhoan == maTaiKhoan.Value);
+
+            if (daCoHoSo)
+            {
+                TempData["Loi"] = "Tài khoản này đã có hồ sơ người yêu cầu.";
+                return RedirectToAction(nameof(HoSoCuaToi));
+            }
+
+            if (!ModelState.IsValid)
+                return View(model);
+
+            model.MaTaiKhoan = maTaiKhoan.Value;
+            model.TrangThai = "Hoạt động";
+
+            model.HoTen = model.HoTen.Trim();
+            model.DonVi = model.DonVi.Trim();
+            model.ChucVu = model.ChucVu?.Trim();
+            model.SoDienThoai = model.SoDienThoai?.Trim();
+            model.Email = model.Email?.Trim();
+            model.ViTriLamViec = model.ViTriLamViec?.Trim();
+
+            _context.NguoiYeuCau.Add(model);
+            await _context.SaveChangesAsync();
+
+            TempData["ThongBao"] = "Tạo hồ sơ cá nhân thành công.";
+            return RedirectToAction(nameof(HoSoCuaToi));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ChinhSuaHoSo()
+        {
+            var maTaiKhoan = MaTaiKhoanDangNhap();
+            if (maTaiKhoan == null)
+                return ChuyenDenDangNhap();
+
+            var nguoiYeuCau = await _context.NguoiYeuCau
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.MaTaiKhoan == maTaiKhoan.Value);
+
+            if (nguoiYeuCau == null)
+                return RedirectToAction(nameof(TaoHoSo));
+
+            return View(nguoiYeuCau);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChinhSuaHoSo(
+            [Bind("HoTen,DonVi,ChucVu,SoDienThoai,Email,ViTriLamViec")] NguoiYeuCau model)
+        {
+            var maTaiKhoan = MaTaiKhoanDangNhap();
+            if (maTaiKhoan == null)
+                return ChuyenDenDangNhap();
+
+            var nguoiYeuCau = await _context.NguoiYeuCau
+                .FirstOrDefaultAsync(x => x.MaTaiKhoan == maTaiKhoan.Value);
+
+            if (nguoiYeuCau == null)
+                return NotFound();
+
+            if (!ModelState.IsValid)
+            {
+                model.MaNguoiYeuCau = nguoiYeuCau.MaNguoiYeuCau;
+                model.MaTaiKhoan = nguoiYeuCau.MaTaiKhoan;
+                model.TrangThai = nguoiYeuCau.TrangThai;
+                return View(model);
+            }
+
+            nguoiYeuCau.HoTen = model.HoTen.Trim();
+            nguoiYeuCau.DonVi = model.DonVi.Trim();
+            nguoiYeuCau.ChucVu = model.ChucVu?.Trim();
+            nguoiYeuCau.SoDienThoai = model.SoDienThoai?.Trim();
+            nguoiYeuCau.Email = model.Email?.Trim();
+            nguoiYeuCau.ViTriLamViec = model.ViTriLamViec?.Trim();
+
+            await _context.SaveChangesAsync();
+
+            TempData["ThongBao"] = "Cập nhật hồ sơ cá nhân thành công.";
+            return RedirectToAction(nameof(HoSoCuaToi));
+        }
+
+        private int? MaTaiKhoanDangNhap()
+        {
+            return HttpContext.Session.GetInt32("MaTaiKhoan");
+        }
+
+        private bool DaDangNhap()
+        {
+            return MaTaiKhoanDangNhap().HasValue;
+        }
+
+        private bool LaQuanTriHoacDieuPhoi()
+        {
+            var vaiTro = HttpContext.Session.GetString("VaiTro");
+
+            return vaiTro == "Admin" ||
+                   vaiTro == "Điều phối kỹ thuật";
+        }
+
+        private IActionResult ChuyenDenDangNhap()
+        {
+            TempData["Loi"] = "Vui lòng đăng nhập để sử dụng chức năng này.";
+            return RedirectToAction("Index", "Login");
+        }
+    }
+}
