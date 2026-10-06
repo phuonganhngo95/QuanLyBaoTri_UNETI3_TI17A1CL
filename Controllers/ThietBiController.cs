@@ -2,14 +2,15 @@
 //Mã sinh viên : 23103100297
 //Nội dung thực hiện : Module 2 - Controller thiết bị
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
 
-public class ThietBisController : Controller
+public class ThietBiController : Controller
 {
     private readonly AppDbContext _context;
 
-    public ThietBisController(AppDbContext context)
+    public ThietBiController(AppDbContext context)
     {
         _context = context;
     }
@@ -48,9 +49,11 @@ public class ThietBisController : Controller
     }
 
     // GET: THIETBIS/Create
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
-        return View();
+        await NapDanhSachLoaiThietBi();
+
+        return View(new ThietBi());
     }
 
     // POST: THIETBIS/Create
@@ -66,6 +69,7 @@ public class ThietBisController : Controller
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+        await NapDanhSachLoaiThietBi(thietbi.MaLoaiThietBi);
         return View(thietbi);
     }
 
@@ -153,6 +157,14 @@ public class ThietBisController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    private async Task NapDanhSachLoaiThietBi(int? maLoaiDaChon = null)
+    {
+        var danhSachLoai = await _context.LoaiThietBi
+            .AsNoTracking()
+            .OrderBy(loai => loai.TenLoaiThietBi)
+            .ToListAsync();
+        ViewBag.DanhSachLoaiThietBi = new SelectList(danhSachLoai, "MaLoaiThietBi", "TenLoaiThietBi", maLoaiDaChon);
+    }
     private bool ThietBiExists(int? mathietbi)
     {
         return _context.ThietBi.Any(e => e.MaThietBi == mathietbi);
