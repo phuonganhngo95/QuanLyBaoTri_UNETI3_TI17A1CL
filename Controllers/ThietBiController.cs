@@ -5,11 +5,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
 
-public class ThietBisController : Controller
+public class ThietBiController : Controller
 {
     private readonly AppDbContext _context;
 
-    public ThietBisController(AppDbContext context)
+    public ThietBiController(AppDbContext context)
     {
         _context = context;
     }

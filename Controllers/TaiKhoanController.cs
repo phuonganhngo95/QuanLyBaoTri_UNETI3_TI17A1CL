@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Filters;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
 [PhanQuyen("Admin")]
-public class TaiKhoansController : Controller
+public class TaiKhoanController : Controller
 {
     private readonly AppDbContext _context;
 
@@ -14,7 +14,7 @@ public class TaiKhoansController : Controller
     private static readonly string[] VaiTroHopLe = { "Admin", "Điều phối kỹ thuật", "Người dùng" };
     private static readonly string[] TrangThaiHopLe = { "Hoạt động", "Bị khóa" };
 
-    public TaiKhoansController(AppDbContext context)
+    public TaiKhoanController(AppDbContext context)
     {
         _context = context;
     }

@@ -6,14 +6,14 @@ using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Filters;
 using Microsoft.AspNetCore.Mvc;
 [PhanQuyen("Admin")]
-public class LoaiThietBisController : Controller
+public class LoaiThietBiController : Controller
 {
     private readonly AppDbContext _context;
 
     // Trạng thái hợp lệ của loại thiết bị (khớp với SeedData: "Đang sử dụng")
     private static readonly string[] TrangThaiHopLe = { "Đang sử dụng", "Ngừng sử dụng" };
 
-    public LoaiThietBisController(AppDbContext context)
+    public LoaiThietBiController(AppDbContext context)
     {
         _context = context;
     }
