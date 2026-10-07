@@ -61,7 +61,10 @@ public class ThietBiController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("MaThietBi,TenThietBi,MaLoaiThietBi,SoSeri,NhaSanXuat,NgayMua,HanBaoHanh,DonViQuanLy,ViTriLapDat,GhiChu,TrangThai,LoaiThietBi")] ThietBi thietbi)
+    public async Task<IActionResult> Create(
+    [Bind("TenThietBi,MaLoaiThietBi,SoSeri,NhaSanXuat,NgayMua," +
+        "HanBaoHanh,DonViQuanLy,ViTriLapDat,MoTaThongSo,GhiChu,TrangThai")]
+    ThietBi thietbi)
     {
         if (ModelState.IsValid)
         {
@@ -94,7 +97,7 @@ public class ThietBiController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? mathietbi, [Bind("MaThietBi,TenThietBi,MaLoaiThietBi,SoSeri,NhaSanXuat,NgayMua,HanBaoHanh,DonViQuanLy,ViTriLapDat,GhiChu,TrangThai,LoaiThietBi")] ThietBi thietbi)
+    public async Task<IActionResult> Edit(int? mathietbi, [Bind("MaThietBi,TenThietBi, MaLoaiThietBi,SoSeri,NhaSanXuat,NgayMua,HanBaoHanh,DonViQuanLy,ViTriLapDat,GhiChu,TrangThai,LoaiThietBi")] ThietBi thietbi)
     {
         if (mathietbi != thietbi.MaThietBi)
         {
