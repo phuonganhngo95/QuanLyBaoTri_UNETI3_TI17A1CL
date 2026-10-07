@@ -5,11 +5,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
 
-public class KetQuaSuaChuasController : Controller
+public class KetQuaSuaChuaController : Controller
 {
     private readonly AppDbContext _context;
 
-    public KetQuaSuaChuasController(AppDbContext context)
+    public KetQuaSuaChuaController(AppDbContext context)
     {
         _context = context;
     }

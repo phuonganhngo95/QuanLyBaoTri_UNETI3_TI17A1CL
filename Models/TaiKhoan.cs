@@ -37,7 +37,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Models
         public string VaiTro { get; set; } = string.Empty;
 
         [MaxLength(20)]
-        public string TrangThai { get; set; }
+        public string TrangThai { get; set; } = "Hoạt động";
 
         public NguoiYeuCau? NguoiYeuCau { get; set; }
     }
