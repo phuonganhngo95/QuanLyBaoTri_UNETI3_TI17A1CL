@@ -1,104 +1,115 @@
-﻿@{
-    ViewData["Title"] = "Tiếp nhận & Xét duyệt yêu cầu sửa chữa";
+﻿@* Họ và tên: Ngô Phương Anh *@
+@* Mã sinh viên: 23103100014 *@
+@* Nội dung thực hiện: Module 4 - Danh sách yêu cầu cần xử lý (tìm kiếm, lọc, sắp xếp, phân trang). *@
+@using QuanLyBaoTri_UNETI3_TI17A1CL.Services
+@using QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels
+@model DanhSachYeuCauXuLyViewModel
+@{
+    ViewData["Title"] = "Tiếp nhận yêu cầu sửa chữa";
+    int tu = Model.TotalItems == 0 ? 0 : (Model.PageIndex - 1) * Model.PageSize + 1;
+    int den = Math.Min(Model.PageIndex * Model.PageSize, Model.TotalItems);
 }
 
-<div class="container-fluid py-3">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3 class="text-primary fw-bold"><i class="bi bi-inbox-fill"></i> Tiếp nhận & Xét duyệt yêu cầu</h3>
-        <a asp-action="TaiCongViec" class="btn btn-outline-info">
-            <i class="bi bi-speedometer2"></i> Kiểm tra tải công việc kỹ thuật viên
-        </a>
+<h2>Tiếp nhận &amp; xét duyệt yêu cầu sửa chữa</h2>
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+        <i class="bi bi-check-circle-fill"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
-
-    @if (TempData["SuccessMessage"] != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="bi bi-check-circle-fill"></i> @TempData["SuccessMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    }
-    @if (TempData["ErrorMessage"] != null)
-    {
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="bi bi-exclamation-triangle-fill"></i> @TempData["ErrorMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    }
-
-    <!-- BỘ LỌC VÀ TÌM KIẾM -->
-    <div class="card shadow-sm mb-4">
-        <div class="card-header bg-light fw-bold">
-            <i class="bi bi-funnel"></i> Bộ lọc & Tìm kiếm yêu cầu
-        </div>
-        <div class="card-body">
-            <form method="get" asp-action="Index">
-                <div class="row g-3">
-                    <div class="col-md-3">
-                        <label class="form-label">Từ khóa tìm kiếm</label>
-                        <input type="text" name="SearchKeyword" value="@Model.SearchKeyword" class="form-control" placeholder="Tên người yêu cầu, thiết bị..." />
-                    </div>
-                    <div class="col-md-2">
-                        <label class="form-label">Loại thiết bị</label>
-                        <select name="MaLoaiThietBi" class="form-select">
-                            <option value="">-- Tất cả --</option>
-                            @foreach (var loai in Model.DanhSachLoaiThietBi)
-                            {
-                                <option value="@loai.MaLoaiThietBi" selected="@(Model.MaLoaiThietBi == loai.MaLoaiThietBi)">@loai.TenLoaiThietBi</option>
-                            }
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <label class="form-label">Trạng thái</label>
-                        <select name="TrangThai" class="form-select">
-                            <option value="">-- Tất cả --</option>
-                            <option value="Chờ tiếp nhận" selected="@(Model.TrangThai == "Chờ tiếp nhận")">Chờ tiếp nhận</option>
-                            <option value="Đã tiếp nhận" selected="@(Model.TrangThai == "Đã tiếp nhận")">Đã tiếp nhận</option>
-                            <option value="Từ chối" selected="@(Model.TrangThai == "Từ chối")">Từ chối</option>
-                            <option value="Chờ sửa chữa" selected="@(Model.TrangThai == "Chờ sửa chữa")">Chờ sửa chữa</option>
-                            <option value="Hoàn thành" selected="@(Model.TrangThai == "Hoàn thành")">Hoàn thành</option>
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <label class="form-label">Ưu tiên</label>
-                        <select name="MucDoUuTien" class="form-select">
-                            <option value="">-- Tất cả --</option>
-                            <option value="Khẩn cấp" selected="@(Model.MucDoUuTien == "Khẩn cấp")">Khẩn cấp</option>
-                            <option value="Cao" selected="@(Model.MucDoUuTien == "Cao")">Cao</option>
-                            <option value="Trung bình" selected="@(Model.MucDoUuTien == "Trung bình")">Trung bình</option>
-                            <option value="Thấp" selected="@(Model.MucDoUuTien == "Thấp")">Thấp</option>
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label">Sắp xếp</label>
-                        <select name="SortOrder" class="form-select">
-                            <option value="ngaygui_desc" selected="@(Model.SortOrder == "ngaygui_desc")">Ngày gửi mới nhất</option>
-                            <option value="ngaygui_asc" selected="@(Model.SortOrder == "ngaygui_asc")">Ngày gửi cũ nhất</option>
-                            <option value="uutien_desc" selected="@(Model.SortOrder == "uutien_desc")">Ưu tiên cao nhất</option>
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label">Từ ngày</label>
-                        <input type="date" name="NgayGuiTu" value="@(Model.NgayGuiTu?.ToString("yyyy-MM-dd"))" class="form-control" />
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label">Đến ngày</label>
-                        <input type="date" name="NgayGuiDen" value="@(Model.NgayGuiDen?.ToString("yyyy-MM-dd"))" class="form-control" />
-                    </div>
-                    <div class="col-md-6 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary me-2"><i class="bi bi-search"></i> Tìm kiếm & Lọc</button>
-                        <a asp-action="Index" class="btn btn-secondary"><i class="bi bi-arrow-counterclockwise"></i> Làm mới</a>
-                    </div>
-                </div>
-            </form>
-        </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+        <i class="bi bi-exclamation-triangle-fill"></i> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
+}
 
-    <!-- BẢNG DỮ LIỆU -->
-    <div class="table-responsive shadow-sm bg-white rounded">
-        <table class="table table-hover table-bordered align-middle mb-0">
-            <thead class="table-dark">
+<div class="qt-panel-head">
+    <h2 class="qt-section-title">Tìm kiếm &amp; bộ lọc</h2>
+    <div class="d-flex gap-2">
+        <a asp-action="TaiCongViec" class="btn btn-sm btn-outline-primary"><i class="bi bi-speedometer2"></i> Tải công việc KTV</a>
+        <a asp-action="ThietBiHongLap" class="btn btn-sm btn-outline-primary"><i class="bi bi-exclamation-triangle"></i> Thiết bị hỏng lặp lại</a>
+    </div>
+</div>
+<div class="qt-panel pt-3">
+    <form method="get" asp-action="Index">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Họ tên người yêu cầu</label>
+                <input type="text" name="TenNguoiYeuCau" value="@Model.TenNguoiYeuCau" class="form-control" placeholder="Nhập họ tên..." />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Tên thiết bị</label>
+                <input type="text" name="TenThietBi" value="@Model.TenThietBi" class="form-control" placeholder="Nhập tên thiết bị..." />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Loại thiết bị</label>
+                <select name="MaLoaiThietBi" class="form-select">
+                    <option value="">-- Tất cả --</option>
+                    @foreach (var loai in Model.DanhSachLoaiThietBi)
+                    {
+                        <option value="@loai.MaLoaiThietBi" selected="@(Model.MaLoaiThietBi == loai.MaLoaiThietBi)">@loai.TenLoaiThietBi</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Trạng thái</label>
+                <select name="TrangThai" class="form-select">
+                    <option value="">-- Tất cả --</option>
+                    @foreach (var tt in HangSo.TrangThaiYeuCau.TatCa)
+                    {
+                        <option value="@tt" selected="@(Model.TrangThai == tt)">@tt</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Mức ưu tiên</label>
+                <select name="MucDoUuTien" class="form-select">
+                    <option value="">-- Tất cả --</option>
+                    @foreach (var m in HangSo.MucUuTien.TatCa)
+                    {
+                        <option value="@m" selected="@(Model.MucDoUuTien == m)">@m</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Gửi từ ngày</label>
+                <input type="date" name="NgayGuiTu" value="@(Model.NgayGuiTu?.ToString("yyyy-MM-dd"))" class="form-control" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Gửi đến ngày</label>
+                <input type="date" name="NgayGuiDen" value="@(Model.NgayGuiDen?.ToString("yyyy-MM-dd"))" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Sắp xếp</label>
+                <select name="SortOrder" class="form-select">
+                    <option value="ngaygui_desc" selected="@(Model.SortOrder == "ngaygui_desc")">Ngày gửi: mới nhất</option>
+                    <option value="ngaygui_asc" selected="@(Model.SortOrder == "ngaygui_asc")">Ngày gửi: cũ nhất</option>
+                    <option value="uutien_desc" selected="@(Model.SortOrder == "uutien_desc")">Mức ưu tiên: Khẩn cấp → Thấp</option>
+                    <option value="uutien_asc" selected="@(Model.SortOrder == "uutien_asc")">Mức ưu tiên: Thấp → Khẩn cấp</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Tìm kiếm</button>
+                <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-counterclockwise"></i> Làm mới</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="qt-panel-head">
+    <h2 class="qt-section-title">Danh sách yêu cầu</h2>
+    <span class="text-muted small">Hiển thị @tu - @den / @Model.TotalItems yêu cầu (trang @Model.PageIndex / @Model.TotalPages)</span>
+</div>
+<div class="qt-panel">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
                 <tr>
-                    <th>Mã YC</th>
+                    <th>Mã</th>
                     <th>Người yêu cầu</th>
                     <th>Thiết bị</th>
                     <th>Loại yêu cầu</th>
@@ -106,143 +117,80 @@
                     <th>Ngày gửi</th>
                     <th>Trạng thái</th>
                     <th>Cảnh báo thiết bị</th>
-                    <th class="text-center">Thao tác</th>
+                    <th class="text-end">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
-                @if (Model.DanhSachYeuCau != null && Model.DanhSachYeuCau.Count > 0)
+                @foreach (var item in Model.DanhSachYeuCau)
                 {
-                    foreach (var item in Model.DanhSachYeuCau)
-                    {
-                        <tr>
-                            <td><strong>#@item.MaYeuCau</strong></td>
-                            <td>@item.HoTenNguoiYeuCau</td>
-                            <td>
-                                <div>@item.TenThietBi</div>
-                                <small class="text-muted">(@item.TenLoaiThietBi)</small>
-                            </td>
-                            <td>
-                                @if (item.LoaiYeuCau == "Bảo hành" && !item.IsBaoHanhHopLe)
-                                {
-                                    <span class="text-danger fw-bold"><i class="bi bi-shield-x"></i> Hết BH</span>
-                                }
-                                else
-                                {
-                                    <span>@item.LoaiYeuCau</span>
-                                }
-                            </td>
-                            <td>
-                                @if (item.MucDoUuTien == "Khẩn cấp")
-                                {
-                                    <span class="badge bg-danger text-uppercase px-2 py-1">Khẩn cấp</span>
-                                }
-                                else if (item.MucDoUuTien == "Cao")
-                                {
-                                    <span class="badge bg-warning text-dark">Cao</span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-secondary">@item.MucDoUuTien</span>
-                                }
-                            </td>
-                            <td>@item.NgayGui.ToString("dd/MM/yyyy HH:mm")</td>
-                            <td>
-                                @if (item.TrangThai == "Chờ tiếp nhận")
-                                {
-                                    <span class="badge bg-info text-dark">Chờ tiếp nhận</span>
-                                }
-                                else if (item.TrangThai == "Đã tiếp nhận")
-                                {
-                                    <span class="badge bg-primary">Đã tiếp nhận</span>
-                                }
-                                else if (item.TrangThai == "Từ chối")
-                                {
-                                    <span class="badge bg-danger">Từ chối</span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-success">@item.TrangThai</span>
-                                }
-                            </td>
-                            <td>
-                                @if (item.SoLanSuaTrong12Thang >= 3)
-                                {
-                                    <span class="badge bg-warning text-dark" title="Đã sửa @item.SoLanSuaTrong12Thang lần trong 12 tháng qua">
-                                        <i class="bi bi-exclamation-triangle"></i> Hỏng @item.SoLanSuaTrong12Thang lần/năm (Xem xét thanh lý)
-                                    </span>
-                                }
-                                else
-                                {
-                                    <span class="text-muted small"><i class="bi bi-check2"></i> Bình thường</span>
-                                }
-                            </td>
-                            <td class="text-center">
-                                @if (item.TrangThai == "Chờ tiếp nhận")
-                                {
-                                    <a asp-action="XetDuyet" asp-route-id="@item.MaYeuCau" class="btn btn-sm btn-success">
-                                        <i class="bi bi-pencil-square"></i> Xét duyệt
-                                    </a>
-                                }
-                                else
-                                {
-                                    <span class="text-muted small">Đã xử lý</span>
-                                }
-                            </td>
-                        </tr>
-                    }
-                }
-                else
-                {
-                    <tr>
-                        <td colspan="9" class="text-center text-muted py-4">Không tìm thấy yêu cầu sửa chữa nào.</td>
+                    bool khanCap = YeuCauHienThi.LaKhanCap(item.MucDoUuTien) && HangSo.TrangThaiYeuCau.DangXuLy.Contains(item.TrangThai);
+                    <tr class="@(khanCap ? "table-danger" : "")">
+                        <td class="fw-semibold">#@item.MaYeuCau</td>
+                        <td>@item.HoTenNguoiYeuCau</td>
+                        <td>
+                            @item.TenThietBi
+                            <div class="small text-muted">@item.TenLoaiThietBi</div>
+                        </td>
+                        <td>
+                            @item.LoaiYeuCau
+                            @if (item.LoaiYeuCau == HangSo.LoaiYeuCau.BaoHanh && !item.IsBaoHanhHopLe)
+                            {
+                                <div class="small text-danger"><i class="bi bi-shield-x"></i> Hết bảo hành</div>
+                            }
+                        </td>
+                        <td><span class="qt-pill @YeuCauHienThi.PillUuTien(item.MucDoUuTien)">@item.MucDoUuTien</span></td>
+                        <td>@item.NgayGui.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td><span class="qt-pill @YeuCauHienThi.PillTrangThai(item.TrangThai)">@item.TrangThai</span></td>
+                        <td>
+                            @if (item.SoLanSuaTrong12Thang >= HangSo.QuyDinh.SoLanHongDeCanhBao)
+                            {
+                                <span class="qt-pill cho" title="Đã sửa @item.SoLanSuaTrong12Thang lần trong 12 tháng qua">
+                                    Hỏng @item.SoLanSuaTrong12Thang lần/năm
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="ChiTiet" asp-route-id="@item.MaYeuCau" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i> Chi tiết
+                            </a>
+                            @if (LuongTrangThaiYeuCau.CoTheXetTiepNhan(item.TrangThai))
+                            {
+                                <a asp-action="XetDuyet" asp-route-id="@item.MaYeuCau" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-pencil-square"></i> Xét duyệt
+                                </a>
+                            }
+                        </td>
                     </tr>
+                }
+                @if (Model.DanhSachYeuCau.Count == 0)
+                {
+                    <tr><td colspan="9" class="text-center text-muted py-4">Không tìm thấy yêu cầu sửa chữa nào.</td></tr>
                 }
             </tbody>
         </table>
     </div>
-
-    <!-- PHÂN TRANG -->
-    @if (Model.TotalPages > 1)
-    {
-        <nav class="mt-3">
-            <ul class="pagination justify-content-center">
-                <li class="page-item @(Model.PageIndex == 1 ? "disabled" : "")">
-                    <a class="page-link" asp-action="Index"
-                       asp-route-PageIndex="@(Model.PageIndex - 1)"
-                       asp-route-SearchKeyword="@Model.SearchKeyword"
-                       asp-route-MaLoaiThietBi="@Model.MaLoaiThietBi"
-                       asp-route-TrangThai="@Model.TrangThai"
-                       asp-route-MucDoUuTien="@Model.MucDoUuTien"
-                       asp-route-SortOrder="@Model.SortOrder"
-                       asp-route-NgayGuiTu="@Model.NgayGuiTu"
-                       asp-route-NgayGuiDen="@Model.NgayGuiDen">Trước</a>
-                </li>
-                @for (int i = 1; i <= Model.TotalPages; i++)
-                {
-                    <li class="page-item @(i == Model.PageIndex ? "active" : "")">
-                        <a class="page-link" asp-action="Index"
-                           asp-route-PageIndex="@i"
-                           asp-route-SearchKeyword="@Model.SearchKeyword"
-                           asp-route-MaLoaiThietBi="@Model.MaLoaiThietBi"
-                           asp-route-TrangThai="@Model.TrangThai"
-                           asp-route-MucDoUuTien="@Model.MucDoUuTien"
-                           asp-route-SortOrder="@Model.SortOrder"
-                           asp-route-NgayGuiTu="@Model.NgayGuiTu"
-                           asp-route-NgayGuiDen="@Model.NgayGuiDen">@i</a>
-                    </li>
-                }
-                <li class="page-item @(Model.PageIndex == Model.TotalPages ? "disabled" : "")">
-                    <a class="page-link" asp-action="Index"
-                       asp-route-PageIndex="@(Model.PageIndex + 1)"
-                       asp-route-SearchKeyword="@Model.SearchKeyword"
-                       asp-route-MaLoaiThietBi="@Model.MaLoaiThietBi"
-                       asp-route-TrangThai="@Model.TrangThai"
-                       asp-route-MucDoUuTien="@Model.MucDoUuTien"
-                       asp-route-SortOrder="@Model.SortOrder"
-                       asp-route-NgayGuiTu="@Model.NgayGuiTu"
-                       asp-route-NgayGuiDen="@Model.NgayGuiDen">Sau</a>
-                </li>
-            </ul>
-        </nav>
-    }
 </div>
+
+@if (Model.TotalPages > 1)
+{
+    <nav class="mt-3">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(Model.PageIndex == 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-all-route-data="Model.ToRouteValues(Model.PageIndex - 1)">&laquo; Trước</a>
+            </li>
+            @for (int i = Math.Max(1, Model.PageIndex - 2); i <= Math.Min(Model.TotalPages, Model.PageIndex + 2); i++)
+            {
+                <li class="page-item @(i == Model.PageIndex ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-all-route-data="Model.ToRouteValues(i)">@i</a>
+                </li>
+            }
+            <li class="page-item @(Model.PageIndex == Model.TotalPages ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-all-route-data="Model.ToRouteValues(Model.PageIndex + 1)">Sau &raquo;</a>
+            </li>
+        </ul>
+    </nav>
+}

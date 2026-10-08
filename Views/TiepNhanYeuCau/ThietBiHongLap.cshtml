@@ -1,0 +1,79 @@
+﻿@* Họ và tên: Ngô Phương Anh *@
+@* Mã sinh viên: 23103100014 *@
+@* Nội dung thực hiện: Module 4 - Trang thiết bị hỏng lặp lại trong 12 tháng gần nhất. *@
+@using QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels
+@model ThietBiHongLapViewModel
+@{
+    ViewData["Title"] = "Thiết bị hỏng lặp lại";
+}
+
+<h2>Thiết bị hỏng lặp lại</h2>
+<p class="text-muted mb-0">
+    Số lần sửa chữa <strong>Hoàn thành</strong> của từng thiết bị trong @Model.SoThangXet tháng gần nhất. Từ <strong>@Model.NguongSoLanHong</strong> lần trở lên,
+    Điều phối kỹ thuật cân nhắc thay thế hoặc thanh lý. Hệ thống chỉ cảnh báo, không tự động đổi trạng thái hay xóa thiết bị.
+</p>
+
+<div class="qt-stats">
+    <div class="qt-stat">
+        <div class="qt-stat-icon blue"><i class="bi bi-pc-display"></i></div>
+        <div><div class="qt-stat-num">@Model.ThietBis.Count</div><div class="qt-stat-label">Thiết bị đã sửa xong trong @Model.SoThangXet tháng</div></div>
+    </div>
+    <div class="qt-stat">
+        <div class="qt-stat-icon @(Model.SoThietBiCanhBao > 0 ? "amber" : "green")"><i class="bi bi-exclamation-triangle"></i></div>
+        <div><div class="qt-stat-num">@Model.SoThietBiCanhBao</div><div class="qt-stat-label">Thiết bị cần cân nhắc thay thế/thanh lý</div></div>
+    </div>
+    <div class="qt-stat">
+        <div class="qt-stat-icon violet"><i class="bi bi-arrow-repeat"></i></div>
+        <div><div class="qt-stat-num">@Model.SoLanNhieuNhat</div><div class="qt-stat-label">Số lần sửa nhiều nhất</div></div>
+    </div>
+</div>
+
+<div class="qt-panel-head">
+    <h2 class="qt-section-title">Danh sách thiết bị</h2>
+    <div class="d-flex gap-2">
+        <a asp-action="TaiCongViec" class="btn btn-sm btn-outline-primary"><i class="bi bi-speedometer2"></i> Tải công việc KTV</a>
+        <a asp-action="Index" class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-left"></i> Danh sách yêu cầu</a>
+    </div>
+</div>
+<div class="qt-panel">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Thiết bị</th>
+                    <th>Số seri</th>
+                    <th>Đơn vị quản lý</th>
+                    <th>Trạng thái</th>
+                    <th class="text-center">Số lần sửa</th>
+                    <th>Cảnh báo</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var t in Model.ThietBis)
+                {
+                    <tr>
+                        <td class="fw-semibold">@t.TenThietBi</td>
+                        <td>@t.SoSeri</td>
+                        <td>@t.DonViQuanLy</td>
+                        <td>@t.TrangThaiThietBi</td>
+                        <td class="text-center fw-semibold">@t.SoLanSuaChuaHoanThanh</td>
+                        <td>
+                            @if (t.CanhBao)
+                            {
+                                <span class="qt-pill cho">Cân nhắc thay thế/thanh lý</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.ThietBis.Any())
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-4">Chưa có thiết bị nào sửa chữa Hoàn thành trong @Model.SoThangXet tháng gần nhất.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,241 @@
+﻿@* Họ và tên: Ngô Phương Anh *@
+@* Mã sinh viên: 23103100014 *@
+@* Nội dung thực hiện: Module 4 - Xem chi tiết yêu cầu: thiết bị, bảo hành, lịch sửa chữa, kết quả và lịch sử thiết bị. *@
+@using QuanLyBaoTri_UNETI3_TI17A1CL.Services
+@using QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels
+@model ChiTietYeuCauViewModel
+@{
+    ViewData["Title"] = $"Yêu cầu #{Model.MaYeuCau}";
+    bool khanCap = YeuCauHienThi.LaKhanCap(Model.MucDoUuTien);
+}
+
+<h2>Yêu cầu sửa chữa #@Model.MaYeuCau</h2>
+<div class="d-flex flex-wrap gap-2 mt-2">
+    <span class="qt-pill @YeuCauHienThi.PillTrangThai(Model.TrangThai)">@Model.TrangThai</span>
+    <span class="qt-pill @YeuCauHienThi.PillUuTien(Model.MucDoUuTien)">Ưu tiên: @Model.MucDoUuTien</span>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success mt-3 mb-0"><i class="bi bi-check-circle-fill"></i> @TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger mt-3 mb-0"><i class="bi bi-exclamation-triangle-fill"></i> @TempData["ErrorMessage"]</div>
+}
+@if (khanCap && HangSo.TrangThaiYeuCau.DangXuLy.Contains(Model.TrangThai))
+{
+    <div class="alert alert-danger mt-3 mb-0"><i class="bi bi-exclamation-octagon-fill"></i> <strong>Yêu cầu KHẨN CẤP</strong> - cần ưu tiên xử lý.</div>
+}
+@if (Model.CanhBaoHongLap is { CanhBao: true } canhBao)
+{
+    <div class="alert alert-warning mt-3 mb-0"><i class="bi bi-exclamation-triangle-fill"></i> <strong>@canhBao.ThongBao</strong></div>
+}
+
+<div class="row g-3 mt-1">
+    <div class="col-lg-6">
+        <div class="qt-panel h-100">
+            <h3 class="qt-section-title fs-6 mt-3 mb-3">Thông tin yêu cầu</h3>
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Loại yêu cầu</dt>
+                <dd class="col-sm-8">@Model.LoaiYeuCau</dd>
+                <dt class="col-sm-4">Ngày gửi</dt>
+                <dd class="col-sm-8">@Model.NgayGui.ToString("dd/MM/yyyy HH:mm")</dd>
+                <dt class="col-sm-4">Mô tả sự cố</dt>
+                <dd class="col-sm-8" style="white-space: pre-wrap">@Model.MoTaSuCo</dd>
+                <dt class="col-sm-4">Ngày xử lý</dt>
+                <dd class="col-sm-8">@(Model.NgayXuLy?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa xử lý")</dd>
+                <dt class="col-sm-4">Nhận xét</dt>
+                <dd class="col-sm-8" style="white-space: pre-wrap">@(string.IsNullOrWhiteSpace(Model.NhanXetTiepNhan) ? "—" : Model.NhanXetTiepNhan)</dd>
+            </dl>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="qt-panel h-100">
+            <h3 class="qt-section-title fs-6 mt-3 mb-3">Người yêu cầu</h3>
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Họ tên</dt>
+                <dd class="col-sm-8">@Model.HoTenNguoiYeuCau</dd>
+                <dt class="col-sm-4">Đơn vị</dt>
+                <dd class="col-sm-8">@Model.DonVi</dd>
+                <dt class="col-sm-4">Chức vụ</dt>
+                <dd class="col-sm-8">@(Model.ChucVu ?? "—")</dd>
+                <dt class="col-sm-4">Điện thoại</dt>
+                <dd class="col-sm-8">@(Model.SoDienThoai ?? "—")</dd>
+                <dt class="col-sm-4">Email</dt>
+                <dd class="col-sm-8">@(Model.Email ?? "—")</dd>
+                <dt class="col-sm-4">Trạng thái</dt>
+                <dd class="col-sm-8">@Model.TrangThaiNguoiYeuCau</dd>
+            </dl>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="qt-panel">
+            <h3 class="qt-section-title fs-6 mt-3 mb-3">Thiết bị &amp; bảo hành</h3>
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Thiết bị</dt>
+                <dd class="col-sm-9">@Model.TenThietBi (@Model.TenLoaiThietBi) · Seri: @Model.SoSeri</dd>
+                <dt class="col-sm-3">Nhà sản xuất</dt>
+                <dd class="col-sm-9">@(Model.NhaSanXuat ?? "—")</dd>
+                <dt class="col-sm-3">Đơn vị quản lý</dt>
+                <dd class="col-sm-9">@Model.DonViQuanLy · @(Model.ViTriLapDat ?? "—")</dd>
+                <dt class="col-sm-3">Trạng thái thiết bị</dt>
+                <dd class="col-sm-9">@Model.TrangThaiThietBi</dd>
+                <dt class="col-sm-3">Ngày mua</dt>
+                <dd class="col-sm-9">@(Model.NgayMua?.ToString("dd/MM/yyyy") ?? "—")</dd>
+                <dt class="col-sm-3">Hạn bảo hành</dt>
+                <dd class="col-sm-9">
+                    @(Model.HanBaoHanh?.ToString("dd/MM/yyyy") ?? "—")
+                    @if (Model.HanBaoHanh.HasValue)
+                    {
+                        if (Model.ConBaoHanh)
+                        {
+                            <span class="qt-pill xong ms-2">Còn bảo hành (còn @Model.SoNgayBaoHanhConLai ngày)</span>
+                        }
+                        else
+                        {
+                            <span class="qt-pill huy ms-2">Hết bảo hành (quá @(-Model.SoNgayBaoHanhConLai) ngày)</span>
+                        }
+                    }
+                </dd>
+            </dl>
+        </div>
+    </div>
+</div>
+
+<div class="qt-panel-head">
+    <h2 class="qt-section-title">Thao tác</h2>
+</div>
+<div class="qt-panel py-3">
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+        @if (Model.CoTheXetDuyet)
+        {
+            <a class="btn btn-primary" asp-action="XetDuyet" asp-route-id="@Model.MaYeuCau"><i class="bi bi-pencil-square"></i> Xét tiếp nhận / từ chối</a>
+        }
+        @if (Model.CoTheLapLich)
+        {
+            <a class="btn btn-primary" asp-controller="LichSuaChua" asp-action="Create" asp-route-maYeuCau="@Model.MaYeuCau"><i class="bi bi-calendar-plus"></i> Lập lịch sửa chữa</a>
+        }
+        @if (Model.CoTheNhapKetQua)
+        {
+            <a class="btn btn-primary" asp-controller="KetQuaSuaChua" asp-action="Create" asp-route-maYeuCau="@Model.MaYeuCau"><i class="bi bi-clipboard-data"></i> Nhập kết quả sửa chữa</a>
+        }
+        @if (!Model.CoTheXetDuyet && !Model.CoTheLapLich && !Model.CoTheNhapKetQua)
+        {
+            <span class="text-muted">
+                @switch (Model.TrangThai)
+                {
+                    case HangSo.TrangThaiYeuCau.TuChoi:
+                        <text>Yêu cầu đã bị từ chối nên không thể lập lịch sửa chữa.</text>
+                        break;
+                    case HangSo.TrangThaiYeuCau.DaHuy:
+                        <text>Yêu cầu đã bị hủy.</text>
+                        break;
+                    case HangSo.TrangThaiYeuCau.ChoSuaChua:
+                        <text>Yêu cầu đang chờ sửa chữa theo lịch, chưa thể nhập kết quả.</text>
+                        break;
+                    case HangSo.TrangThaiYeuCau.HoanThanh:
+                    case HangSo.TrangThaiYeuCau.KhongSuaDuoc:
+                        <text>Yêu cầu đã có kết quả cuối cùng, không thể thay đổi.</text>
+                        break;
+                    default:
+                        <text>Không có thao tác nào khả dụng ở trạng thái này.</text>
+                        break;
+                }
+            </span>
+        }
+        <a class="btn btn-outline-secondary ms-auto" asp-action="Index"><i class="bi bi-arrow-left"></i> Danh sách yêu cầu</a>
+    </div>
+    <hr />
+    <div class="small text-muted">
+        Luồng: Chờ tiếp nhận → Đã tiếp nhận → Chờ sửa chữa → Đã sửa chữa → Hoàn thành / Không sửa được.
+        @if (Model.TrangThaiKeTiep.Count > 0)
+        {
+            <span>Từ "@Model.TrangThai" có thể chuyển sang: <strong>@string.Join(", ", Model.TrangThaiKeTiep)</strong>.</span>
+        }
+        else
+        {
+            <span>"@Model.TrangThai" là trạng thái cuối.</span>
+        }
+    </div>
+</div>
+
+@if (Model.CacLich.Count > 0)
+{
+    <div class="qt-panel-head"><h2 class="qt-section-title">Lịch sửa chữa của yêu cầu</h2></div>
+    <div class="qt-panel">
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th>Mã lịch</th><th>Bắt đầu</th><th>Kết thúc</th><th>Kỹ thuật viên</th><th>Địa điểm</th><th>Trạng thái</th></tr></thead>
+                <tbody>
+                    @foreach (var l in Model.CacLich)
+                    {
+                        <tr>
+                            <td>#@l.MaLich</td>
+                            <td>@l.ThoiGianBatDau.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@l.ThoiGianKetThuc.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@l.KyThuatVien</td>
+                            <td>@(l.DiaDiem ?? "—")</td>
+                            <td>@l.TrangThai</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@if (Model.KetQua != null)
+{
+    <div class="qt-panel-head"><h2 class="qt-section-title">Kết quả sửa chữa</h2></div>
+    <div class="qt-panel pt-3">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Kết quả</dt>
+            <dd class="col-sm-9">@Model.KetQua.KetQua</dd>
+            <dt class="col-sm-3">Nguyên nhân</dt>
+            <dd class="col-sm-9" style="white-space: pre-wrap">@Model.KetQua.NguyenNhan</dd>
+            <dt class="col-sm-3">Cách khắc phục</dt>
+            <dd class="col-sm-9" style="white-space: pre-wrap">@Model.KetQua.CachKhacPhuc</dd>
+            <dt class="col-sm-3">Chi phí</dt>
+            <dd class="col-sm-9">
+                Linh kiện @YeuCauHienThi.TienTe(Model.KetQua.ChiPhiLinhKien) + nhân công @YeuCauHienThi.TienTe(Model.KetQua.ChiPhiNhanCong)
+                = <strong>@YeuCauHienThi.TienTe(Model.KetQua.TongChiPhi)</strong>
+            </dd>
+            <dt class="col-sm-3">Ngày cập nhật</dt>
+            <dd class="col-sm-9">@Model.KetQua.NgayCapNhat.ToString("dd/MM/yyyy HH:mm")</dd>
+        </dl>
+    </div>
+}
+
+<div class="qt-panel-head">
+    <h2 class="qt-section-title">Lịch sử sửa chữa trước đó của thiết bị</h2>
+</div>
+<div class="qt-panel">
+    @if (Model.LichSuThietBi.Count == 0)
+    {
+        <p class="text-muted text-center my-4">Thiết bị chưa có yêu cầu sửa chữa nào khác.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr><th>Mã</th><th>Ngày gửi</th><th>Loại</th><th>Trạng thái</th><th>Nguyên nhân</th><th class="text-end">Tổng chi phí</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var h in Model.LichSuThietBi)
+                    {
+                        <tr>
+                            <td><a asp-action="ChiTiet" asp-route-id="@h.MaYeuCau">#@h.MaYeuCau</a></td>
+                            <td>@h.NgayGui.ToString("dd/MM/yyyy")</td>
+                            <td>@h.LoaiYeuCau</td>
+                            <td><span class="qt-pill @YeuCauHienThi.PillTrangThai(h.TrangThai)">@h.TrangThai</span></td>
+                            <td>@(h.NguyenNhan ?? "—")</td>
+                            <td class="text-end">@(h.TongChiPhi.HasValue ? YeuCauHienThi.TienTe(h.TongChiPhi.Value) : "—")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

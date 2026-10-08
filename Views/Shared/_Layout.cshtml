@@ -37,6 +37,10 @@
         menu.Add(("Nghiệp vụ", "Quản lý thiết bị", "bi-pc-display", "ThietBi"));
         menu.Add(("Nghiệp vụ", "Người yêu cầu", "bi-person-badge", "NguoiYeuCau"));
         menu.Add(("Nghiệp vụ", "Yêu cầu sửa chữa", "bi-clipboard-check", "YeuCauSuaChua"));
+        // Module 4 (Ngô Phương Anh - 23103100014): tiếp nhận yêu cầu, tải công việc KTV, thiết bị hỏng lặp lại
+        menu.Add(("Nghiệp vụ", "Tiếp nhận yêu cầu", "bi-inbox-fill", "TiepNhanYeuCau"));
+        menu.Add(("Nghiệp vụ", "Tải công việc KTV", "bi-speedometer2", "TiepNhanYeuCau"));
+        menu.Add(("Nghiệp vụ", "Thiết bị hỏng lặp lại", "bi-exclamation-triangle", "TiepNhanYeuCau"));
         menu.Add(("Nghiệp vụ", "Lịch sửa chữa", "bi-calendar-week", "LichSuaChua"));
         menu.Add(("Nghiệp vụ", "Kết quả sửa chữa", "bi-check2-circle", "KetQuaSuaChua"));
         menu.Add(("Báo cáo", "Thống kê", "bi-bar-chart-line", "ThongKe"));
@@ -91,8 +95,15 @@
                         nhomTruoc = m.Nhom;
                         <div class="qt-section"><span class="qt-label">@m.Nhom</span></div>
                     }
-                    <a class="qt-item @(controllerHienTai == m.Controller ? "active" : "")"
-                       asp-area="" asp-controller="@m.Controller" asp-action="Index" title="@m.Ten">
+                    @* Module 4 (Ngô Phương Anh - 23103100014): các mục của TiepNhanYeuCau trỏ đúng action riêng *@
+                    var actionHienTai = ViewContext.RouteData.Values["action"]?.ToString();
+                    var actionMenu = m.Ten == "Tải công việc KTV" ? "TaiCongViec"
+                                   : m.Ten == "Thiết bị hỏng lặp lại" ? "ThietBiHongLap" : "Index";
+                    var nhomHienTai = actionHienTai == "TaiCongViec" || actionHienTai == "ThietBiHongLap" ? actionHienTai : "Index";
+                    var dangMo = controllerHienTai == m.Controller
+                        && (m.Controller != "TiepNhanYeuCau" || nhomHienTai == actionMenu);
+                    <a class="qt-item @(dangMo ? "active" : "")"
+                       asp-area="" asp-controller="@m.Controller" asp-action="@actionMenu" title="@m.Ten">
                         <i class="bi @m.Icon"></i>
                         <span class="qt-label">@m.Ten</span>
                     </a>

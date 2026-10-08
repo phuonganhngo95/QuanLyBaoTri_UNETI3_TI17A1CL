@@ -1,4 +1,10 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿// Họ và tên: Ngô Phương Anh
+// Mã sinh viên: 23103100014
+// Nội dung thực hiện: Module 4 - Danh sách yêu cầu (tìm kiếm, lọc, sắp xếp, phân trang), chi tiết, kiểm tra điều kiện
+// tiếp nhận, xét tiếp nhận/từ chối, kiểm soát tải kỹ thuật viên và thiết bị hỏng lặp lại.
+using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
+using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Repositories;
 using QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels;
 
@@ -8,24 +14,43 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services
     {
         private readonly ITiepNhanYeuCauRepository _repository;
 
+        // Quy đổi mức ưu tiên (chuỗi) sang thứ hạng số để sắp xếp ngay trong câu SQL
+        private static readonly Expression<Func<YeuCauSuaChua, int>> ThuHangUuTien =
+            y => y.MucDoUuTien == HangSo.MucUuTien.KhanCap ? 4
+               : y.MucDoUuTien == HangSo.MucUuTien.Cao ? 3
+               : y.MucDoUuTien == HangSo.MucUuTien.TrungBinh ? 2 : 1;
+
         public TiepNhanYeuCauService(ITiepNhanYeuCauRepository repository)
         {
             _repository = repository;
         }
 
+        private static DateTime MocBaoCao12Thang()
+            => DateTime.Now.AddMonths(-HangSo.QuyDinh.SoThangXetHongLap);
+
+        private static bool ConBaoHanh(DateTime? hanBaoHanh)
+            => hanBaoHanh.HasValue && hanBaoHanh.Value.Date >= DateTime.Today;   // hết hạn sau hết ngày HanBaoHanh
+
+        // =====================================================================
+        // 8.1. DANH SÁCH: tìm kiếm -> lọc -> sắp xếp -> phân trang (tất cả chạy trong SQL)
+        // =====================================================================
         public async Task<DanhSachYeuCauXuLyViewModel> GetDanhSachYeuCauAsync(DanhSachYeuCauXuLyViewModel filter)
         {
             var query = _repository.GetQueryableYeuCau();
 
-            // 1. Tìm kiếm (LINQ)
-            if (!string.IsNullOrWhiteSpace(filter.SearchKeyword))
+            // 1. Tìm kiếm
+            if (!string.IsNullOrWhiteSpace(filter.TenNguoiYeuCau))
             {
-                var keyword = filter.SearchKeyword.Trim().ToLower();
-                query = query.Where(y => y.NguoiYeuCau.HoTen.ToLower().Contains(keyword)
-                                      || y.ThietBi.TenThietBi.ToLower().Contains(keyword));
+                var tuKhoa = filter.TenNguoiYeuCau.Trim();
+                query = query.Where(y => y.NguoiYeuCau.HoTen.Contains(tuKhoa));
+            }
+            if (!string.IsNullOrWhiteSpace(filter.TenThietBi))
+            {
+                var tuKhoa = filter.TenThietBi.Trim();
+                query = query.Where(y => y.ThietBi.TenThietBi.Contains(tuKhoa));
             }
 
-            // 2. Lọc (Filter)
+            // 2. Lọc (kết hợp được nhiều điều kiện)
             if (filter.MaLoaiThietBi.HasValue && filter.MaLoaiThietBi.Value > 0)
                 query = query.Where(y => y.ThietBi.MaLoaiThietBi == filter.MaLoaiThietBi.Value);
 
@@ -36,135 +61,370 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services
                 query = query.Where(y => y.MucDoUuTien == filter.MucDoUuTien);
 
             if (filter.NgayGuiTu.HasValue)
-                query = query.Where(y => y.NgayGui >= filter.NgayGuiTu.Value.Date);
-
+            {
+                var tu = filter.NgayGuiTu.Value.Date;
+                query = query.Where(y => y.NgayGui >= tu);
+            }
             if (filter.NgayGuiDen.HasValue)
-                query = query.Where(y => y.NgayGui < filter.NgayGuiDen.Value.Date.AddDays(1));
+            {
+                var den = filter.NgayGuiDen.Value.Date.AddDays(1);   // gồm cả trọn ngày "đến ngày"
+                query = query.Where(y => y.NgayGui < den);
+            }
 
-            // 3. Sắp xếp (Sort)
+            // 3. Sắp xếp (luôn có khóa phụ MaYeuCau để phân trang ổn định)
             query = filter.SortOrder switch
             {
-                "ngaygui_asc" => query.OrderBy(y => y.NgayGui),
-                "uutien_desc" => query.OrderByDescending(y => y.MucDoUuTien == "Khẩn cấp" ? 4 :
-                                                              y.MucDoUuTien == "Cao" ? 3 :
-                                                              y.MucDoUuTien == "Trung bình" ? 2 : 1)
-                                      .ThenByDescending(y => y.NgayGui),
-                _ => query.OrderByDescending(y => y.NgayGui)
+                DanhSachYeuCauXuLyViewModel.SapXepNgayCu
+                    => query.OrderBy(y => y.NgayGui).ThenBy(y => y.MaYeuCau),
+                DanhSachYeuCauXuLyViewModel.SapXepUuTienGiam
+                    => query.OrderByDescending(ThuHangUuTien).ThenBy(y => y.NgayGui).ThenBy(y => y.MaYeuCau),
+                DanhSachYeuCauXuLyViewModel.SapXepUuTienTang
+                    => query.OrderBy(ThuHangUuTien).ThenBy(y => y.NgayGui).ThenBy(y => y.MaYeuCau),
+                _ => query.OrderByDescending(y => y.NgayGui).ThenByDescending(y => y.MaYeuCau)
             };
 
-            // 4. Phân trang (Pagination)
+            // 4. Phân trang: kích thước trang cố định phía server, số trang được kẹp trong [1, tổng trang]
+            filter.PageSize = HangSo.QuyDinh.KichThuocTrang;
             filter.TotalItems = await query.CountAsync();
+            filter.PageIndex = Math.Clamp(filter.PageIndex, 1, filter.TotalPages);
 
             var pagedData = await query
                 .Skip((filter.PageIndex - 1) * filter.PageSize)
                 .Take(filter.PageSize)
                 .ToListAsync();
 
-            var oneYearAgo = DateTime.Now.AddYears(-1);
-            var now = DateTime.Now;
+            // Đếm số lần sửa của các thiết bị trong trang bằng MỘT truy vấn GroupBy
+            var soLanTheoThietBi = await _repository.CountSoLanSuaThanhCongTheoThietBiAsync(
+                pagedData.Select(y => y.MaThietBi), MocBaoCao12Thang());
 
-            filter.DanhSachYeuCau = new List<YeuCauSuaChuaItemViewModel>();
-            foreach (var item in pagedData)
+            filter.DanhSachYeuCau = pagedData.Select(item => new YeuCauSuaChuaItemViewModel
             {
-                var soLanSua = await _repository.CountSoLanSuaThanhCongAsync(item.MaThietBi, oneYearAgo);
-                bool isBaoHanhHopLe = item.LoaiYeuCau != "Bảo hành" || (item.ThietBi.HanBaoHanh.HasValue && item.ThietBi.HanBaoHanh.Value >= now);
-
-                filter.DanhSachYeuCau.Add(new YeuCauSuaChuaItemViewModel
-                {
-                    MaYeuCau = item.MaYeuCau,
-                    HoTenNguoiYeuCau = item.NguoiYeuCau.HoTen,
-                    TenThietBi = item.ThietBi.TenThietBi,
-                    TenLoaiThietBi = item.ThietBi.LoaiThietBi?.TenLoaiThietBi ?? "",
-                    LoaiYeuCau = item.LoaiYeuCau,
-                    MucDoUuTien = item.MucDoUuTien,
-                    NgayGui = item.NgayGui,
-                    TrangThai = item.TrangThai,
-                    IsBaoHanhHopLe = isBaoHanhHopLe,
-                    SoLanSuaTrong12Thang = soLanSua
-                });
-            }
+                MaYeuCau = item.MaYeuCau,
+                HoTenNguoiYeuCau = item.NguoiYeuCau.HoTen,
+                TenThietBi = item.ThietBi.TenThietBi,
+                TenLoaiThietBi = item.ThietBi.LoaiThietBi?.TenLoaiThietBi ?? string.Empty,
+                LoaiYeuCau = item.LoaiYeuCau,
+                MucDoUuTien = item.MucDoUuTien,
+                NgayGui = item.NgayGui,
+                TrangThai = item.TrangThai,
+                IsBaoHanhHopLe = item.LoaiYeuCau != HangSo.LoaiYeuCau.BaoHanh || ConBaoHanh(item.ThietBi.HanBaoHanh),
+                SoLanSuaTrong12Thang = soLanTheoThietBi.TryGetValue(item.MaThietBi, out var n) ? n : 0
+            }).ToList();
 
             filter.DanhSachLoaiThietBi = await _repository.GetDanhSachLoaiThietBiAsync();
             return filter;
         }
 
-        public async Task<XetDuyetYeuCauViewModel?> GetThongTinXetDuyetAsync(int maYeuCau)
+        // =====================================================================
+        // 8.1 (Xem chi tiết) + 8.2: thông tin thiết bị, sự cố, bảo hành, lịch sử, lịch, kết quả
+        // =====================================================================
+        public async Task<ChiTietYeuCauViewModel?> GetChiTietAsync(int maYeuCau)
         {
-            var yeuCau = await _repository.GetByIdWithDetailsAsync(maYeuCau);
-            if (yeuCau == null) return null;
+            var yc = await _repository.GetChiTietAsync(maYeuCau);
+            if (yc == null) return null;
 
-            var oneYearAgo = DateTime.Now.AddYears(-1);
-            var soLanSua = await _repository.CountSoLanSuaThanhCongAsync(yeuCau.MaThietBi, oneYearAgo);
-            var now = DateTime.Now;
+            var tb = yc.ThietBi;
+            bool conBh = ConBaoHanh(tb.HanBaoHanh);
+            bool coLichHieuLuc = yc.LichSuaChuas.Any(l => l.TrangThai != HangSo.TrangThaiLich.DaHuy);
 
-            return new XetDuyetYeuCauViewModel
+            return new ChiTietYeuCauViewModel
             {
-                MaYeuCau = yeuCau.MaYeuCau,
-                HoTenNguoiYeuCau = yeuCau.NguoiYeuCau.HoTen,
-                DonViNguoiYeuCau = yeuCau.NguoiYeuCau.DonVi,
-                TenThietBi = yeuCau.ThietBi.TenThietBi,
-                SoSeri = yeuCau.ThietBi.SoSeri,
-                TrangThaiThietBi = yeuCau.ThietBi.TrangThai,
-                HanBaoHanh = yeuCau.ThietBi.HanBaoHanh,
-                ConBaoHanh = yeuCau.ThietBi.HanBaoHanh.HasValue && yeuCau.ThietBi.HanBaoHanh.Value >= now,
-                LoaiYeuCau = yeuCau.LoaiYeuCau,
-                MucDoUuTien = yeuCau.MucDoUuTien,
-                MoTaSuCo = yeuCau.MoTaSuCo,
-                NgayGui = yeuCau.NgayGui,
-                TrangThaiHienTai = yeuCau.TrangThai,
-                SoLanSuaThanhCong12Thang = soLanSua,
-                CanhBaoThanhLy = soLanSua >= 3,
-                NhanXetTiepNhan = yeuCau.NhanXetTiepNhan ?? ""
+                MaYeuCau = yc.MaYeuCau,
+                LoaiYeuCau = yc.LoaiYeuCau,
+                MoTaSuCo = yc.MoTaSuCo,
+                MucDoUuTien = yc.MucDoUuTien,
+                NgayGui = yc.NgayGui,
+                TrangThai = yc.TrangThai,
+                NgayXuLy = yc.NgayXuLy,
+                NhanXetTiepNhan = yc.NhanXetTiepNhan,
+
+                HoTenNguoiYeuCau = yc.NguoiYeuCau.HoTen,
+                DonVi = yc.NguoiYeuCau.DonVi,
+                ChucVu = yc.NguoiYeuCau.ChucVu,
+                SoDienThoai = yc.NguoiYeuCau.SoDienThoai,
+                Email = yc.NguoiYeuCau.Email,
+                TrangThaiNguoiYeuCau = yc.NguoiYeuCau.TrangThai,
+
+                MaThietBi = tb.MaThietBi,
+                TenThietBi = tb.TenThietBi,
+                SoSeri = tb.SoSeri,
+                TenLoaiThietBi = tb.LoaiThietBi?.TenLoaiThietBi ?? string.Empty,
+                NhaSanXuat = tb.NhaSanXuat,
+                DonViQuanLy = tb.DonViQuanLy,
+                ViTriLapDat = tb.ViTriLapDat,
+                NgayMua = tb.NgayMua,
+                HanBaoHanh = tb.HanBaoHanh,
+                TrangThaiThietBi = tb.TrangThai,
+                ConBaoHanh = conBh,
+                SoNgayBaoHanhConLai = tb.HanBaoHanh.HasValue ? (int?)(tb.HanBaoHanh.Value.Date - DateTime.Today).Days : null,
+
+                CacLich = yc.LichSuaChuas
+                    .OrderByDescending(l => l.ThoiGianBatDau)
+                    .Select(l => new LichSuaChuaItem
+                    {
+                        MaLich = l.MaLich,
+                        ThoiGianBatDau = l.ThoiGianBatDau,
+                        ThoiGianKetThuc = l.ThoiGianKetThuc,
+                        KyThuatVien = l.KyThuatVien,
+                        DiaDiem = l.DiaDiem,
+                        TrangThai = l.TrangThai
+                    }).ToList(),
+
+                KetQua = yc.KetQuaSuaChua == null ? null : new KetQuaSuaChuaItem
+                {
+                    KetQua = yc.KetQuaSuaChua.KetQua,
+                    NguyenNhan = yc.KetQuaSuaChua.NguyenNhan,
+                    CachKhacPhuc = yc.KetQuaSuaChua.CachKhacPhuc,
+                    ChiPhiLinhKien = yc.KetQuaSuaChua.ChiPhiLinhKien,
+                    ChiPhiNhanCong = yc.KetQuaSuaChua.ChiPhiNhanCong,
+                    NgayCapNhat = yc.KetQuaSuaChua.NgayCapNhat
+                },
+
+                LichSuThietBi = await _repository.GetLichSuThietBiAsync(yc.MaThietBi, yc.MaYeuCau, 10),
+                CanhBaoHongLap = await KiemTraThietBiHongLapAsync(yc.MaThietBi),
+
+                TrangThaiKeTiep = LuongTrangThaiYeuCau.TrangThaiKeTiep(yc.TrangThai),
+                CoTheXetDuyet = LuongTrangThaiYeuCau.CoTheXetTiepNhan(yc.TrangThai),
+                CoTheLapLich = LuongTrangThaiYeuCau.CoTheLapLich(yc.TrangThai) && !coLichHieuLuc,
+                CoTheNhapKetQua = LuongTrangThaiYeuCau.CoTheNhapKetQua(yc.TrangThai) && yc.KetQuaSuaChua == null
             };
         }
 
+        public async Task<XetDuyetYeuCauViewModel?> GetThongTinXetDuyetAsync(int maYeuCau)
+        {
+            var yc = await _repository.GetByIdWithDetailsAsync(maYeuCau);
+            if (yc == null) return null;
+
+            int soLan = await _repository.CountSoLanSuaThanhCongAsync(yc.MaThietBi, MocBaoCao12Thang());
+
+            return new XetDuyetYeuCauViewModel
+            {
+                MaYeuCau = yc.MaYeuCau,
+                HoTenNguoiYeuCau = yc.NguoiYeuCau.HoTen,
+                DonViNguoiYeuCau = yc.NguoiYeuCau.DonVi,
+                TenThietBi = yc.ThietBi.TenThietBi,
+                SoSeri = yc.ThietBi.SoSeri,
+                TrangThaiThietBi = yc.ThietBi.TrangThai,
+                HanBaoHanh = yc.ThietBi.HanBaoHanh,
+                ConBaoHanh = ConBaoHanh(yc.ThietBi.HanBaoHanh),
+                SoNgayBaoHanhConLai = yc.ThietBi.HanBaoHanh.HasValue
+                    ? (int?)(yc.ThietBi.HanBaoHanh.Value.Date - DateTime.Today).Days : null,
+                LoaiYeuCau = yc.LoaiYeuCau,
+                MucDoUuTien = yc.MucDoUuTien,
+                MoTaSuCo = yc.MoTaSuCo,
+                NgayGui = yc.NgayGui,
+                TrangThaiHienTai = yc.TrangThai,
+                SoLanSuaThanhCong12Thang = soLan,
+                CanhBaoThanhLy = soLan >= HangSo.QuyDinh.SoLanHongDeCanhBao,
+                DieuKien = KiemTraDieuKienTiepNhan(yc),
+                LichSuThietBi = await _repository.GetLichSuThietBiAsync(yc.MaThietBi, yc.MaYeuCau, 5),
+                NhanXetTiepNhan = yc.NhanXetTiepNhan ?? string.Empty
+            };
+        }
+
+        // =====================================================================
+        // 8.3. KIỂM TRA ĐIỀU KIỆN TRƯỚC KHI TIẾP NHẬN
+        // =====================================================================
+        private static List<DieuKienTiepNhanItem> KiemTraDieuKienTiepNhan(YeuCauSuaChua yc)
+        {
+            var ds = new List<DieuKienTiepNhanItem>();
+
+            // 1. Yêu cầu tồn tại và chưa bị hủy
+            bool chuaHuy = yc.TrangThai != HangSo.TrangThaiYeuCau.DaHuy;
+            ds.Add(new DieuKienTiepNhanItem
+            {
+                MoTa = "Yêu cầu tồn tại và chưa bị hủy",
+                Dat = chuaHuy,
+                GhiChu = chuaHuy ? null : "Yêu cầu đã bị hủy."
+            });
+
+            // 2. Chưa có kết quả xét tiếp nhận trước đó (đúng luồng: chỉ "Chờ tiếp nhận" mới được xét)
+            bool chuaXet = yc.TrangThai == HangSo.TrangThaiYeuCau.ChoTiepNhan && yc.NgayXuLy == null;
+            ds.Add(new DieuKienTiepNhanItem
+            {
+                MoTa = "Yêu cầu chưa có kết quả xét tiếp nhận trước đó",
+                Dat = chuaXet,
+                GhiChu = chuaXet ? null : $"Yêu cầu đang ở trạng thái \"{yc.TrangThai}\"."
+            });
+
+            // 3. Thiết bị tồn tại và còn "Đang sử dụng"
+            bool thietBiOk = yc.ThietBi != null && yc.ThietBi.TrangThai == HangSo.TrangThaiThietBi.DangSuDung;
+            ds.Add(new DieuKienTiepNhanItem
+            {
+                MoTa = "Thiết bị đang ở trạng thái \"Đang sử dụng\"",
+                Dat = thietBiOk,
+                GhiChu = thietBiOk ? null : $"Thiết bị hiện ở trạng thái \"{yc.ThietBi?.TrangThai ?? "không tồn tại"}\"."
+            });
+
+            // 4. Người yêu cầu còn hoạt động (hồ sơ và tài khoản)
+            string ttNguoi = yc.NguoiYeuCau?.TrangThai ?? string.Empty;
+            string ttTaiKhoan = yc.NguoiYeuCau?.TaiKhoan?.TrangThai ?? HangSo.TrangThaiHoatDong.HoatDong;
+            bool nguoiOk = ttNguoi == HangSo.TrangThaiHoatDong.HoatDong && ttTaiKhoan == HangSo.TrangThaiHoatDong.HoatDong;
+            ds.Add(new DieuKienTiepNhanItem
+            {
+                MoTa = "Người yêu cầu còn hoạt động",
+                Dat = nguoiOk,
+                GhiChu = nguoiOk ? null : $"Hồ sơ: \"{ttNguoi}\", tài khoản: \"{ttTaiKhoan}\"."
+            });
+
+            // 5. Yêu cầu Bảo hành phải còn hạn bảo hành tại thời điểm tiếp nhận
+            if (yc.LoaiYeuCau == HangSo.LoaiYeuCau.BaoHanh)
+            {
+                var han = yc.ThietBi?.HanBaoHanh;
+                bool conHan = ConBaoHanh(han);
+                ds.Add(new DieuKienTiepNhanItem
+                {
+                    MoTa = "Yêu cầu Bảo hành còn trong hạn bảo hành tại thời điểm tiếp nhận",
+                    Dat = conHan,
+                    GhiChu = han.HasValue
+                        ? $"Hạn bảo hành: {han.Value:dd/MM/yyyy}" + (conHan ? "." : " (đã hết hạn).")
+                        : "Thiết bị không có thông tin hạn bảo hành."
+                });
+            }
+            else
+            {
+                ds.Add(new DieuKienTiepNhanItem
+                {
+                    MoTa = "Kiểm tra hạn bảo hành",
+                    Dat = true,
+                    GhiChu = $"Không áp dụng (loại yêu cầu: {yc.LoaiYeuCau})."
+                });
+            }
+
+            return ds;
+        }
+
+        // =====================================================================
+        // 8.2 + 8.4. TIẾP NHẬN / TỪ CHỐI theo luồng trạng thái hợp lệ
+        // =====================================================================
         public async Task<(bool Success, string Message)> XuLyTiepNhanAsync(XetDuyetYeuCauViewModel model)
         {
+            var nhanXet = (model.NhanXetTiepNhan ?? string.Empty).Trim();
+            if (nhanXet.Length == 0)
+                return (false, "Vui lòng nhập nhận xét tiếp nhận / lý do từ chối.");
+
             var yeuCau = await _repository.GetByIdWithDetailsAsync(model.MaYeuCau);
             if (yeuCau == null)
                 return (false, "Không tìm thấy yêu cầu sửa chữa.");
 
-            // Nghiệp vụ kiểm tra luồng trạng thái
-            if (yeuCau.TrangThai != "Chờ tiếp nhận")
-                return (false, $"Yêu cầu đang ở trạng thái '{yeuCau.TrangThai}', không thể xét duyệt tiếp nhận.");
-
-            if (model.QuyếtDinh == "Đã tiếp nhận")
+            // Chỉ nhận hai quyết định hợp lệ, không cho người dùng gửi trạng thái tùy ý
+            string trangThaiMoi = model.QuyetDinh switch
             {
-                if (yeuCau.ThietBi == null || yeuCau.ThietBi.TrangThai != "Đang sử dụng")
-                    return (false, "Thiết bị không tồn tại hoặc không ở trạng thái 'Đang sử dụng'.");
-
-                if (yeuCau.NguoiYeuCau == null || (yeuCau.NguoiYeuCau.TrangThai != "Hoạt động" && yeuCau.NguoiYeuCau.TrangThai != "Đang làm việc"))
-                    return (false, "Người gửi yêu cầu hiện không còn hoạt động.");
-
-                if (yeuCau.LoaiYeuCau == "Bảo hành" && (!yeuCau.ThietBi.HanBaoHanh.HasValue || yeuCau.ThietBi.HanBaoHanh.Value < DateTime.Now))
-                    return (false, "Yêu cầu loại 'Bảo hành' nhưng thiết bị đã hết hạn bảo hành. Vui lòng từ chối yêu cầu.");
-
-                yeuCau.TrangThai = "Đã tiếp nhận";
-            }
-            else if (model.QuyếtDinh == "Từ chối")
-            {
-                yeuCau.TrangThai = "Từ chối";
-            }
-            else
-            {
+                HangSo.TrangThaiYeuCau.DaTiepNhan => HangSo.TrangThaiYeuCau.DaTiepNhan,
+                HangSo.TrangThaiYeuCau.TuChoi => HangSo.TrangThaiYeuCau.TuChoi,
+                _ => string.Empty
+            };
+            if (trangThaiMoi.Length == 0)
                 return (false, "Quyết định xử lý không hợp lệ.");
+
+            // Luồng trạng thái: Chờ tiếp nhận chỉ được sang Đã tiếp nhận hoặc Từ chối
+            var loiLuong = LuongTrangThaiYeuCau.KiemTra(yeuCau.TrangThai, trangThaiMoi);
+            if (loiLuong != null)
+                return (false, loiLuong);
+
+            if (yeuCau.NgayXuLy != null)
+                return (false, "Yêu cầu đã có kết quả xét tiếp nhận trước đó.");
+
+            if (trangThaiMoi == HangSo.TrangThaiYeuCau.DaTiepNhan)
+            {
+                var loi = KiemTraDieuKienTiepNhan(yeuCau).Where(d => !d.Dat).ToList();
+                if (loi.Count > 0)
+                    return (false, "Chưa đủ điều kiện tiếp nhận: " + string.Join(" ", loi.Select(d => $"{d.MoTa} ({d.GhiChu})")));
             }
 
-            yeuCau.NgayXuLy = DateTime.Now;
-            yeuCau.NhanXetTiepNhan = model.NhanXetTiepNhan.Trim();
+            // Cập nhật nguyên tử: nếu có người khác vừa xử lý thì rows = 0
+            int rows = await _repository.CapNhatTrangThaiAsync(
+                yeuCau.MaYeuCau, HangSo.TrangThaiYeuCau.ChoTiepNhan, trangThaiMoi, nhanXet, DateTime.Now, chiKhiChuaXet: true);
 
-            await _repository.SaveChangesAsync();
-            return (true, $"Đã cập nhật yêu cầu thành công sang trạng thái '{yeuCau.TrangThai}'.");
+            return rows == 1
+                ? (true, $"Đã cập nhật yêu cầu #{yeuCau.MaYeuCau} sang trạng thái '{trangThaiMoi}'.")
+                : (false, "Yêu cầu vừa được xử lý bởi người khác. Vui lòng tải lại trang.");
         }
 
-        public async Task<List<TaiCongViecKyThuatVienViewModel>> GetBaoCaoTaiCongViecAsync()
+        // =====================================================================
+        // 8.5. TẢI CÔNG VIỆC KỸ THUẬT VIÊN VÀ THIẾT BỊ HỎNG LẶP LẠI
+        // =====================================================================
+        public async Task<TaiCongViecViewModel> GetTaiKyThuatVienAsync()
         {
-            var dict = await _repository.GetTaiCongViecKyThuatVienAsync();
-            return dict.Select(x => new TaiCongViecKyThuatVienViewModel
+            int nguong = HangSo.QuyDinh.SoCongViecToiDaMoiKyThuatVien;
+
+            var tatCa = await _repository.GetTatCaKyThuatVienAsync();
+            var dangXuLy = await _repository.GetTaiCongViecKyThuatVienAsync();
+            var daHoanThanh = await _repository.GetSoLichDaHoanThanhAsync();
+            var gan = await _repository.GetLichGanNhatAsync();
+
+            var ktvs = tatCa
+                .Select(ten =>
+                {
+                    int so = dangXuLy.TryGetValue(ten, out var a) ? a : 0;
+                    return new TaiKyThuatVienItem
+                    {
+                        KyThuatVien = ten,
+                        SoCongViecDangXuLy = so,
+                        SoLichDaHoanThanh = daHoanThanh.TryGetValue(ten, out var b) ? b : 0,
+                        LichGanNhat = gan.TryGetValue(ten, out var c) ? c : null,
+                        VuotMuc = so >= nguong
+                    };
+                })
+                .OrderByDescending(x => x.SoCongViecDangXuLy)
+                .ThenBy(x => x.KyThuatVien)
+                .ToList();
+
+            return new TaiCongViecViewModel { NguongCongViec = nguong, KyThuatViens = ktvs };
+        }
+
+        public async Task<ThietBiHongLapViewModel> GetThietBiHongLapAsync()
+        {
+            var thietBis = await _repository.GetThietBiHongLapAsync(MocBaoCao12Thang(), 20);
+            foreach (var t in thietBis)
+                t.CanhBao = t.SoLanSuaChuaHoanThanh >= HangSo.QuyDinh.SoLanHongDeCanhBao;
+
+            return new ThietBiHongLapViewModel
             {
-                TenKyThuatVien = x.Key,
-                SoCongViecDangXuLy = x.Value
-            }).ToList();
+                NguongSoLanHong = HangSo.QuyDinh.SoLanHongDeCanhBao,
+                SoThangXet = HangSo.QuyDinh.SoThangXetHongLap,
+                ThietBis = thietBis
+            };
+        }
+
+        public async Task<CanhBaoTaiKyThuatVien> KiemTraTaiKyThuatVienAsync(string kyThuatVien)
+        {
+            var ktv = (kyThuatVien ?? string.Empty).Trim();
+            int so = ktv.Length == 0 ? 0 : await _repository.CountCongViecDangXuLyAsync(ktv);
+            int nguong = HangSo.QuyDinh.SoCongViecToiDaMoiKyThuatVien;
+
+            var kq = new CanhBaoTaiKyThuatVien
+            {
+                KyThuatVien = ktv,
+                SoCongViecDangXuLy = so,
+                Nguong = nguong,
+                VuotMuc = so >= nguong      // đã đủ mức quy định => lập thêm sẽ vượt mức
+            };
+            if (kq.VuotMuc)
+                kq.ThongBao = $"Cảnh báo: kỹ thuật viên \"{ktv}\" đang xử lý {so} yêu cầu (mức quy định tối đa {nguong}). " +
+                              "Lập thêm lịch sẽ vượt mức, hãy cân nhắc phân công kỹ thuật viên khác.";
+            return kq;
+        }
+
+        public async Task<CanhBaoThietBiHongLap> KiemTraThietBiHongLapAsync(int maThietBi)
+        {
+            int soLan = await _repository.CountSoLanSuaThanhCongAsync(maThietBi, MocBaoCao12Thang());
+            int nguong = HangSo.QuyDinh.SoLanHongDeCanhBao;
+            int soThang = HangSo.QuyDinh.SoThangXetHongLap;
+
+            var kq = new CanhBaoThietBiHongLap
+            {
+                MaThietBi = maThietBi,
+                SoLanSuaChuaHoanThanh = soLan,
+                Nguong = nguong,
+                SoThang = soThang,
+                CanhBao = soLan >= nguong
+            };
+            if (kq.CanhBao)
+                kq.ThongBao = $"Cảnh báo: thiết bị đã sửa chữa Hoàn thành {soLan} lần trong {soThang} tháng gần nhất " +
+                              $"(từ {nguong} lần trở lên). Đề nghị cân nhắc thay thế hoặc thanh lý. " +
+                              "Hệ thống không tự động đổi trạng thái hay thanh lý thiết bị.";
+            return kq;
         }
     }
 }

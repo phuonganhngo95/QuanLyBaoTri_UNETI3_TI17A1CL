@@ -1,4 +1,7 @@
-﻿namespace QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels
+﻿// Họ và tên: Ngô Phương Anh
+// Mã sinh viên: 23103100014
+// Nội dung thực hiện: Module 4 - Một dòng trong danh sách yêu cầu cần xử lý.
+namespace QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels
 {
     public class YeuCauSuaChuaItemViewModel
     {
