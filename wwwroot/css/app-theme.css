@@ -4,24 +4,23 @@
    Chỉnh nhanh các biến bên dưới để đổi màu, kích thước.
    ===================================================================== */
 :root {
-    --qt-primary: #1d4ed8;          /* xanh dương chính */
-    --qt-primary-dark: #1e3a8a;     /* xanh đậm */
-    --qt-accent: #f59e0b;           /* màu nhấn (thanh active) */
-    --qt-bg: #f4f7fb;               /* nền nội dung */
+    --qt-primary: #1d4ed8; /* xanh dương chính */
+    --qt-primary-dark: #1e3a8a; /* xanh đậm */
+    --qt-accent: #f59e0b; /* màu nhấn (thanh active) */
+    --qt-bg: #f4f7fb; /* nền nội dung */
     --qt-text: #1f2937;
     --qt-muted: #6b7280;
-
     --qt-sidebar-bg-top: #0f2a5f;
     --qt-sidebar-bg-bottom: #1e3a8a;
-    --qt-sidebar-w: 72px;           /* sidebar thu gọn */
-    --qt-sidebar-w-open: 260px;     /* sidebar khi hover */
+    --qt-sidebar-w: 72px; /* sidebar thu gọn */
+    --qt-sidebar-w-open: 260px; /* sidebar khi hover */
     --qt-header-h: 64px;
 }
 
 body.qt-app {
     background: var(--qt-bg);
     color: var(--qt-text);
-    margin-bottom: 0;               /* ghi đè margin-bottom: 60px trong site.css */
+    margin-bottom: 0; /* ghi đè margin-bottom: 60px trong site.css */
 }
 
 /* ---------- Sidebar ---------- */
@@ -33,19 +32,19 @@ body.qt-app {
     width: var(--qt-sidebar-w);
     background: linear-gradient(180deg, var(--qt-sidebar-bg-top), var(--qt-sidebar-bg-bottom));
     color: #c7d2fe;
-    z-index: 1040;                  /* nằm trên header và nội dung */
+    z-index: 1040; /* nằm trên header và nội dung */
     overflow: hidden;
     display: flex;
     flex-direction: column;
     transition: width .25s ease, box-shadow .25s ease;
 }
 
-/* Mở rộng khi hover (hoặc khi dùng bàn phím tab vào menu) */
-.qt-sidebar:hover,
-.qt-sidebar:focus-within {
-    width: var(--qt-sidebar-w-open);
-    box-shadow: 8px 0 28px rgba(15, 42, 95, .28);
-}
+    /* Mở rộng khi hover (hoặc khi dùng bàn phím tab vào menu) */
+    .qt-sidebar:hover,
+    .qt-sidebar:focus-within {
+        width: var(--qt-sidebar-w-open);
+        box-shadow: 8px 0 28px rgba(15, 42, 95, .28);
+    }
 
 .qt-brand {
     display: flex;
@@ -59,7 +58,9 @@ body.qt-app {
     border-bottom: 1px solid rgba(255, 255, 255, .1);
 }
 
-.qt-brand:hover { color: #fff; }
+    .qt-brand:hover {
+        color: #fff;
+    }
 
 .qt-brand-icon {
     flex: 0 0 48px;
@@ -109,23 +110,59 @@ body.qt-app {
     transition: background .2s ease, color .2s ease;
 }
 
-.qt-item i {
-    flex: 0 0 48px;
-    text-align: center;
-    font-size: 1.25rem;
-    line-height: 1;
+    .qt-item i {
+        flex: 0 0 48px;
+        text-align: center;
+        font-size: 1.25rem;
+        line-height: 1;
+    }
+
+    .qt-item:hover {
+        background: rgba(255, 255, 255, .1);
+        color: #fff;
+    }
+
+    .qt-item.active {
+        background: rgba(255, 255, 255, .18);
+        color: #fff;
+        font-weight: 600;
+        box-shadow: inset 3px 0 0 var(--qt-accent);
+    }
+
+/* Tiêu đề nhóm menu: khi thu gọn chỉ hiện đường kẻ, khi mở rộng hiện chữ */
+.qt-section {
+    position: relative;
+    height: 30px;
+    margin: 10px 12px 2px;
+    padding-left: 12px;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .9px;
+    text-transform: uppercase;
+    color: #93a4d6;
 }
 
-.qt-item:hover {
-    background: rgba(255, 255, 255, .1);
-    color: #fff;
+    .qt-section::after {
+        content: "";
+        position: absolute;
+        left: 6px;
+        right: 6px;
+        top: 50%;
+        height: 1px;
+        background: rgba(255, 255, 255, .15);
+        transition: opacity .2s ease;
+    }
+
+.qt-sidebar:hover .qt-section::after,
+.qt-sidebar:focus-within .qt-section::after {
+    opacity: 0;
 }
 
-.qt-item.active {
-    background: rgba(255, 255, 255, .18);
-    color: #fff;
-    font-weight: 600;
-    box-shadow: inset 3px 0 0 var(--qt-accent);
+.qt-menu::-webkit-scrollbar {
+    width: 0;
 }
 
 /* Tên menu: ẩn khi thu gọn, hiện dần khi hover */
@@ -151,9 +188,19 @@ body.qt-app {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    transition: margin-left .25s ease; /* trượt cùng tốc độ với sidebar */
 }
 
-.qt-main.qt-no-sidebar { margin-left: 0; }
+/* Khi sidebar mở rộng (hover), nội dung được đẩy sang phải nên KHÔNG bị che.
+   Muốn sidebar đè lên nội dung (không đẩy) thì xóa khối 3 dòng này. */
+.qt-sidebar:hover ~ .qt-main,
+.qt-sidebar:focus-within ~ .qt-main {
+    margin-left: var(--qt-sidebar-w-open);
+}
+
+.qt-main.qt-no-sidebar {
+    margin-left: 0;
+}
 
 .qt-header {
     position: sticky;
@@ -175,19 +222,19 @@ body.qt-app {
     line-height: 1.2;
 }
 
-.qt-crumb .qt-system {
-    font-size: .75rem;
-    font-weight: 700;
-    letter-spacing: .6px;
-    color: var(--qt-primary);
-    text-transform: uppercase;
-}
+    .qt-crumb .qt-system {
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: .6px;
+        color: var(--qt-primary);
+        text-transform: uppercase;
+    }
 
-.qt-crumb .qt-page {
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: var(--qt-primary-dark);
-}
+    .qt-crumb .qt-page {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--qt-primary-dark);
+    }
 
 .qt-user {
     display: flex;
@@ -207,8 +254,15 @@ body.qt-app {
     justify-content: center;
 }
 
-.qt-user-info { line-height: 1.2; text-align: right; }
-.qt-user-name { font-weight: 600; color: var(--qt-text); }
+.qt-user-info {
+    line-height: 1.2;
+    text-align: right;
+}
+
+.qt-user-name {
+    font-weight: 600;
+    color: var(--qt-text);
+}
 
 .qt-role {
     display: inline-block;
@@ -225,30 +279,30 @@ body.qt-app {
     padding: 24px;
 }
 
-.qt-content > h1:first-child,
-.qt-content > h2:first-child {
-    font-weight: 700;
-    color: var(--qt-primary-dark);
-}
+    .qt-content > h1:first-child,
+    .qt-content > h2:first-child {
+        font-weight: 700;
+        color: var(--qt-primary-dark);
+    }
 
-/* Bảng của các trang scaffold: nền trắng, bo góc cho dễ nhìn */
-.qt-content .table {
-    background: #fff;
-    border-radius: 10px;
-    overflow: hidden;
-    box-shadow: 0 1px 4px rgba(15, 42, 95, .08);
-}
+    /* Bảng của các trang scaffold: nền trắng, bo góc cho dễ nhìn */
+    .qt-content .table {
+        background: #fff;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 1px 4px rgba(15, 42, 95, .08);
+    }
 
-.qt-content .table thead th {
-    background: #eef2ff;
-    color: var(--qt-primary-dark);
-    border-bottom: 0;
-}
+        .qt-content .table thead th {
+            background: #eef2ff;
+            color: var(--qt-primary-dark);
+            border-bottom: 0;
+        }
 
-.qt-content .btn-primary {
-    background-color: var(--qt-primary);
-    border-color: var(--qt-primary);
-}
+    .qt-content .btn-primary {
+        background-color: var(--qt-primary);
+        border-color: var(--qt-primary);
+    }
 
 .qt-footer {
     color: var(--qt-muted);
@@ -260,10 +314,27 @@ body.qt-app {
 
 /* ---------- Màn hình nhỏ: sidebar hẹp hơn, header gọn hơn ---------- */
 @media (max-width: 768px) {
-    :root { --qt-sidebar-w: 60px; --qt-sidebar-w-open: 230px; }
-    .qt-content { padding: 16px; }
-    .qt-header { padding: 0 12px; }
-    .qt-user-info { display: none; }
+    :root {
+        --qt-sidebar-w: 60px;
+        --qt-sidebar-w-open: 230px;
+    }
+
+    .qt-sidebar:hover ~ .qt-main,
+    .qt-sidebar:focus-within ~ .qt-main {
+        margin-left: var(--qt-sidebar-w);
+    }
+
+    .qt-content {
+        padding: 16px;
+    }
+
+    .qt-header {
+        padding: 0 12px;
+    }
+
+    .qt-user-info {
+        display: none;
+    }
 }
 
 /* ---------- Trang chủ ---------- */
@@ -277,29 +348,29 @@ body.qt-app {
     overflow: hidden;
 }
 
-.qt-hero::after {
-    content: "🛠️";
-    position: absolute;
-    right: 28px;
-    bottom: -18px;
-    font-size: 150px;
-    opacity: .12;
-}
+    .qt-hero::after {
+        content: "🛠️";
+        position: absolute;
+        right: 28px;
+        bottom: -18px;
+        font-size: 150px;
+        opacity: .12;
+    }
 
-.qt-hero h1 {
-    font-weight: 700;
-    font-size: 2rem;
-}
+    .qt-hero h1 {
+        font-weight: 700;
+        font-size: 2rem;
+    }
 
-.qt-hero p {
-    color: rgba(255, 255, 255, .85);
-    max-width: 640px;
-}
+    .qt-hero p {
+        color: rgba(255, 255, 255, .85);
+        max-width: 640px;
+    }
 
-.qt-hero .qt-role {
-    font-size: 13px;
-    background: rgba(255, 255, 255, .2);
-}
+    .qt-hero .qt-role {
+        font-size: 13px;
+        background: rgba(255, 255, 255, .2);
+    }
 
 .qt-section-title {
     font-weight: 700;
@@ -325,36 +396,36 @@ body.qt-app {
     height: 100%;
 }
 
-.qt-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 22px rgba(0, 0, 0, .09);
-    border-color: var(--qt-primary);
-    color: var(--qt-text);
-}
+    .qt-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 22px rgba(0, 0, 0, .09);
+        border-color: var(--qt-primary);
+        color: var(--qt-text);
+    }
 
-.qt-card .qt-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
-    background: #e8eefc;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    margin-bottom: 14px;
-}
+    .qt-card .qt-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: #e8eefc;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        margin-bottom: 14px;
+    }
 
-.qt-card h3 {
-    font-size: 1.05rem;
-    font-weight: 700;
-    margin-bottom: 6px;
-}
+    .qt-card h3 {
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
 
-.qt-card p {
-    color: var(--qt-muted);
-    font-size: .9rem;
-    margin: 0;
-}
+    .qt-card p {
+        color: var(--qt-muted);
+        font-size: .9rem;
+        margin: 0;
+    }
 
 .qt-steps {
     display: grid;
@@ -371,31 +442,31 @@ body.qt-app {
     position: relative;
 }
 
-.qt-step::before {
-    counter-increment: buoc;
-    content: counter(buoc);
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    background: var(--qt-primary);
-    color: #fff;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 10px;
-}
+    .qt-step::before {
+        counter-increment: buoc;
+        content: counter(buoc);
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--qt-primary);
+        color: #fff;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 10px;
+    }
 
-.qt-step h4 {
-    font-size: 1rem;
-    font-weight: 700;
-}
+    .qt-step h4 {
+        font-size: 1rem;
+        font-weight: 700;
+    }
 
-.qt-step p {
-    font-size: .85rem;
-    color: var(--qt-muted);
-    margin: 0;
-}
+    .qt-step p {
+        font-size: .85rem;
+        color: var(--qt-muted);
+        margin: 0;
+    }
 
 .qt-legend {
     display: flex;
@@ -414,14 +485,45 @@ body.qt-app {
     font-weight: 600;
 }
 
-.qt-pill.cho { background: #fef3c7; color: #92400e; }
-.qt-pill.tiep-nhan { background: #dbeafe; color: #1e40af; }
-.qt-pill.cho-sua { background: #ede9fe; color: #5b21b6; }
-.qt-pill.da-sua { background: #cffafe; color: #155e75; }
-.qt-pill.xong { background: #dcfce7; color: #166534; }
-.qt-pill.tu-choi { background: #fee2e2; color: #991b1b; }
-.qt-pill.khong-sua { background: #ffe4e6; color: #9f1239; }
-.qt-pill.huy { background: #e5e7eb; color: #374151; }
+    .qt-pill.cho {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .qt-pill.tiep-nhan {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .qt-pill.cho-sua {
+        background: #ede9fe;
+        color: #5b21b6;
+    }
+
+    .qt-pill.da-sua {
+        background: #cffafe;
+        color: #155e75;
+    }
+
+    .qt-pill.xong {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .qt-pill.tu-choi {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .qt-pill.khong-sua {
+        background: #ffe4e6;
+        color: #9f1239;
+    }
+
+    .qt-pill.huy {
+        background: #e5e7eb;
+        color: #374151;
+    }
 
 .qt-footer {
     color: var(--qt-muted);
@@ -431,9 +533,19 @@ body.qt-app {
 }
 
 /* ---------- Trang chủ: bổ sung dashboard ---------- */
-.qt-hero { padding: 30px 32px; }
-.qt-hero .qt-role { background: rgba(255, 255, 255, .22); color: #fff; }
-.qt-hero .qt-date { color: rgba(255, 255, 255, .75); font-size: .9rem; }
+.qt-hero {
+    padding: 30px 32px;
+}
+
+    .qt-hero .qt-role {
+        background: rgba(255, 255, 255, .22);
+        color: #fff;
+    }
+
+    .qt-hero .qt-date {
+        color: rgba(255, 255, 255, .75);
+        font-size: .9rem;
+    }
 
 .qt-stats {
     display: grid;
@@ -464,16 +576,47 @@ body.qt-app {
     font-size: 1.5rem;
 }
 
-.qt-stat-icon.blue   { background: #dbeafe; color: #1d4ed8; }
-.qt-stat-icon.amber  { background: #fef3c7; color: #b45309; }
-.qt-stat-icon.green  { background: #dcfce7; color: #15803d; }
-.qt-stat-icon.red    { background: #fee2e2; color: #b91c1c; }
-.qt-stat-icon.violet { background: #ede9fe; color: #6d28d9; }
+    .qt-stat-icon.blue {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
 
-.qt-stat-num { font-size: 1.8rem; font-weight: 700; line-height: 1; color: var(--qt-primary-dark); }
-.qt-stat-label { color: var(--qt-muted); font-size: .85rem; margin-top: 4px; }
+    .qt-stat-icon.amber {
+        background: #fef3c7;
+        color: #b45309;
+    }
 
-.qt-card .qt-icon { color: var(--qt-primary); }
+    .qt-stat-icon.green {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .qt-stat-icon.red {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .qt-stat-icon.violet {
+        background: #ede9fe;
+        color: #6d28d9;
+    }
+
+.qt-stat-num {
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--qt-primary-dark);
+}
+
+.qt-stat-label {
+    color: var(--qt-muted);
+    font-size: .85rem;
+    margin-top: 4px;
+}
+
+.qt-card .qt-icon {
+    color: var(--qt-primary);
+}
 
 .qt-panel {
     background: #fff;
@@ -483,8 +626,15 @@ body.qt-app {
     box-shadow: 0 1px 4px rgba(15, 42, 95, .06);
 }
 
-.qt-panel .table { box-shadow: none; margin-bottom: 0; }
-.qt-panel .table thead th { background: transparent; border-bottom: 1px solid #e5e7eb; }
+    .qt-panel .table {
+        box-shadow: none;
+        margin-bottom: 0;
+    }
+
+        .qt-panel .table thead th {
+            background: transparent;
+            border-bottom: 1px solid #e5e7eb;
+        }
 
 .qt-panel-head {
     display: flex;
@@ -493,4 +643,6 @@ body.qt-app {
     margin: 36px 0 12px;
 }
 
-.qt-panel-head .qt-section-title { margin: 0; }
+    .qt-panel-head .qt-section-title {
+        margin: 0;
+    }

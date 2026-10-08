@@ -1,4 +1,7 @@
-﻿@inject Microsoft.AspNetCore.Mvc.Infrastructure.IActionDescriptorCollectionProvider ActionProvider
+﻿@* Họ và tên: Hà Đức Anh *@
+@* Mã sinh viên: 23103100113 *@
+@* Nội dung thực hiện: tạo giao diện layout chính cho ứng dụng quản lý bảo trì thiết bị *@
+@inject Microsoft.AspNetCore.Mvc.Infrastructure.IActionDescriptorCollectionProvider ActionProvider
 @{
     // Đọc thông tin đăng nhập từ Session hiện có (không tạo cơ chế xác thực mới)
     var hoTen = Context.Session.GetString("HoTen");
@@ -7,13 +10,17 @@
     var controllerHienTai = ViewContext.RouteData.Values["controller"]?.ToString();
     var chuCai = !string.IsNullOrWhiteSpace(hoTen) ? hoTen.Trim().Split(' ').Last().Substring(0, 1).ToUpper() : "?";
 
-    // Danh sách menu: (Tên hiển thị, Icon Bootstrap Icons, Controller)
-    var menu = new List<(string Ten, string Icon, string Controller)>
+    // Mỗi mục menu: (Nhóm, Tên hiển thị, Icon Bootstrap Icons, Controller)
+    var menu = new List<(string Nhom, string Ten, string Icon, string Controller)>
     {
-        ("Trang chủ", "bi-house-door", "Home")
+        ("Tổng quan", "Trang chủ", "bi-house-door", "Home")
     };
 
-    // Menu theo vai trò. Đây CHỈ là phần giao diện; quyền thật vẫn do PhanQuyenAttribute kiểm tra trong Controller.
+    // Menu theo vai trò, bám theo đề tài (mục 1, 5.4 và 17):
+    //  - Admin: quản lý tài khoản, loại thiết bị, dữ liệu dùng chung và toàn bộ hệ thống
+    //  - Điều phối kỹ thuật: thiết bị, yêu cầu sửa chữa, lịch, kết quả, Dashboard và thống kê
+    //  - Người dùng: hồ sơ cá nhân, thiết bị của đơn vị, yêu cầu / lịch / kết quả của chính mình
+    // Đây CHỈ là phần giao diện; quyền thật vẫn do PhanQuyenAttribute kiểm tra trong Controller.
     if (vaiTro == "Admin")
     {
         menu.Add(("Quản lý tài khoản", "bi-people", "TaiKhoans"));
@@ -32,8 +39,11 @@
     }
     else if (vaiTro == "Người dùng")
     {
-        menu.Add(("Yêu cầu sửa chữa của tôi", "bi-clipboard-check", "YeuCauSuaChuas"));
-        menu.Add(("Thiết bị của tôi", "bi-pc-display", "ThietBis"));
+        menu.Add(("Của tôi", "Thông tin cá nhân", "bi-person-circle", "NguoiYeuCau"));
+        menu.Add(("Của tôi", "Thiết bị của đơn vị", "bi-pc-display", "ThietBi"));
+        menu.Add(("Của tôi", "Yêu cầu sửa chữa của tôi", "bi-clipboard-check", "YeuCauSuaChua"));
+        menu.Add(("Của tôi", "Lịch sửa chữa", "bi-calendar-week", "LichSuaChua"));
+        menu.Add(("Của tôi", "Kết quả sửa chữa", "bi-check2-circle", "KetQuaSuaChua"));
     }
 
     // Chỉ hiện mục menu nếu Controller tương ứng đã tồn tại trong project
@@ -42,7 +52,9 @@
         .Select(a => a.RouteValues.TryGetValue("controller", out var c) ? c : null)
         .Where(c => c != null)
         .ToHashSet();
-    menu = menu.Where(m => m.Controller == "Home" || cacController.Contains(m.Controller)).ToList();
+    menu = menu.Where(x => x.Controller == "Home" || cacController.Contains(x.Controller)).ToList();
+
+    var nhomTruoc = "";
 }
 <!DOCTYPE html>
 <html lang="vi">
@@ -69,6 +81,11 @@
             <nav class="qt-menu">
                 @foreach (var m in menu)
                 {
+                    if (m.Nhom != nhomTruoc)
+                    {
+                        nhomTruoc = m.Nhom;
+                        <div class="qt-section"><span class="qt-label">@m.Nhom</span></div>
+                    }
                     <a class="qt-item @(controllerHienTai == m.Controller ? "active" : "")"
                        asp-area="" asp-controller="@m.Controller" asp-action="Index" title="@m.Ten">
                         <i class="bi @m.Icon"></i>
@@ -76,15 +93,6 @@
                     </a>
                 }
             </nav>
-
-            <div class="qt-sidebar-bottom">
-                <form asp-controller="Login" asp-action="Logout" method="post">
-                    <button type="submit" class="qt-item" title="Đăng xuất">
-                        <i class="bi bi-box-arrow-right"></i>
-                        <span class="qt-label">Đăng xuất</span>
-                    </button>
-                </form>
-            </div>
         </aside>
     }
 
