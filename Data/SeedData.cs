@@ -121,6 +121,46 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Data
                 "Cisco", "TP-Link", "Ubiquiti", "D-Link", "Mikrotik", "TP-Link"
             };
 
+            // Mô tả thông số kỹ thuật theo đúng thứ tự tenThietBis (textarea, tối đa 1000 ký tự)
+            var moTaThongSos = new[]
+            {
+                // --- Máy tính (0..5) ---
+                "CPU Intel Core i5-10500, RAM 8GB DDR4, SSD 256GB, Windows 11 Pro, cổng HDMI và DisplayPort",
+                "CPU Intel Core i5-1135G7, RAM 8GB, SSD 512GB, màn hình 15.6 inch Full HD, pin 3 cell",
+                "CPU Intel Core i3-10100, RAM 8GB DDR4, ổ cứng HDD 1TB, Windows 10 Pro, 6 cổng USB",
+                "CPU Intel Core i7-1165G7, RAM 16GB, SSD 512GB, màn hình 14 inch Full HD, cảm biến vân tay",
+                "CPU Intel Core i5-11400, RAM 16GB DDR4, SSD 512GB, Windows 11 Pro, Wi-Fi tích hợp",
+                "CPU Intel Core i3-1115G4, RAM 8GB, SSD 256GB, màn hình 15.6 inch, trọng lượng khoảng 1,8 kg",
+                // --- Máy in (6..11) ---
+                "In laser đen trắng khổ A4, tốc độ 38 trang/phút, in 2 mặt tự động, kết nối USB và mạng LAN, độ phân giải 1200 dpi",
+                "In laser đen trắng khổ A4, tốc độ 18 trang/phút, kết nối USB 2.0, sử dụng hộp mực Canon 325",
+                "In laser đen trắng khổ A4, tốc độ 30 trang/phút, in 2 mặt tự động, kết nối USB, hộp mực TN-2385",
+                "In phun màu đa năng (in, scan, copy), bình mực liên tục, kết nối USB và Wi-Fi, khổ A4",
+                "Photocopy đen trắng khổ A3/A4, tốc độ 20 bản/phút, độ phân giải 600 dpi, bộ nhớ 1GB, khay giấy 250 tờ",
+                "In laser đen trắng khổ A4, tốc độ 30 trang/phút, in 2 mặt tự động, kết nối USB",
+                // --- Điều hòa (12..17) ---
+                "Điều hòa 1 chiều Inverter, công suất 12.000 BTU/h (1,5 HP), gas R32, phù hợp phòng 15-20 m2",
+                "Điều hòa 1 chiều, công suất 12.000 BTU/h, gas R32, điều khiển từ xa, chế độ làm lạnh nhanh",
+                "Điều hòa 1 chiều Inverter, công suất 12.000 BTU/h, gas R32, chế độ ngủ đêm, lọc bụi mịn",
+                "Điều hòa 1 chiều, công suất 9.000 BTU/h (1 HP), gas R32, phù hợp phòng dưới 15 m2",
+                "Điều hòa 1 chiều Inverter, công suất 12.000 BTU/h, gas R32, dàn tản nhiệt chống ăn mòn",
+                "Điều hòa 1 chiều, công suất 9.000 BTU/h (1 HP), gas R32, điều khiển từ xa, hẹn giờ bật tắt",
+                // --- Máy chiếu (18..23) ---
+                "Công nghệ 3LCD, độ sáng 3.600 lumens, độ phân giải XGA 1024x768, cổng HDMI và VGA, tuổi thọ đèn khoảng 6.000 giờ",
+                "Công nghệ 3LCD, độ sáng 2.800 lumens, độ phân giải XGA, cổng HDMI và VGA, tuổi thọ đèn tới 6.000 giờ",
+                "Công nghệ 3LCD, độ sáng 4.100 lumens, độ phân giải XGA, cổng HDMI, VGA và LAN",
+                "Công nghệ DLP, độ sáng 3.600 lumens, độ phân giải SVGA 800x600, cổng HDMI và VGA",
+                "Công nghệ DLP, độ sáng 3.800 lumens, độ phân giải XGA, cổng HDMI và VGA",
+                "Công nghệ DLP, độ sáng 3.600 lumens, độ phân giải XGA, cổng HDMI và VGA, loa tích hợp 10W",
+                // --- Thiết bị mạng (24..29) ---
+                "Switch quản lý Layer 3, 24 cổng Gigabit RJ45, 2 cổng combo và 2 cổng SFP, lắp tủ rack 19 inch",
+                "Router VPN Gigabit đa WAN (tối đa 4 WAN), cân bằng tải, 5 cổng Gigabit, hỗ trợ quản lý Omada",
+                "Access Point Wi-Fi 6 băng tần kép 2.4GHz và 5GHz, cấp nguồn PoE, quản lý bằng UniFi, gắn trần hoặc tường",
+                "Switch Smart Managed 24 cổng Gigabit và 4 cổng SFP, hỗ trợ VLAN và QoS, lắp tủ rack 19 inch",
+                "Router 10 cổng Gigabit Ethernet, 1 cổng SFP+ 10Gbps, CPU 4 nhân 1,4GHz, RAM 1GB, hệ điều hành RouterOS",
+                "Access Point Wi-Fi AC1750 băng tần kép, 3 ăng-ten, cấp nguồn PoE 802.3at, quản lý tập trung bằng Omada"
+            };
+
             var thietBis = new List<ThietBi>();
             for (int d = 0; d < 30; d++)
             {
@@ -145,6 +185,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Data
                     HanBaoHanh = hanBH,
                     DonViQuanLy = donVis[d % 5],
                     ViTriLapDat = $"Phòng {101 + d}",
+                    MoTaThongSo = moTaThongSos[d],
                     GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                     TrangThai = trangThai
                 });

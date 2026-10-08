@@ -23,19 +23,23 @@
     // Đây CHỈ là phần giao diện; quyền thật vẫn do PhanQuyenAttribute kiểm tra trong Controller.
     if (vaiTro == "Admin")
     {
-        menu.Add(("Quản lý tài khoản", "bi-people", "TaiKhoans"));
-        menu.Add(("Quản lý loại thiết bị", "bi-boxes", "LoaiThietBis"));
-        menu.Add(("Tiếp nhận yêu cầu", "bi-inbox-fill", "TiepNhanYeuCau"));
-        menu.Add(("Tải công việc KTV", "bi-speedometer2", "TiepNhanYeuCau"));
+        menu.Add(("Quản trị", "Quản lý tài khoản", "bi-people", "TaiKhoan"));
+        menu.Add(("Quản trị", "Quản lý loại thiết bị", "bi-boxes", "LoaiThietBi"));
+        menu.Add(("Nghiệp vụ", "Quản lý thiết bị", "bi-pc-display", "ThietBi"));
+        menu.Add(("Nghiệp vụ", "Người yêu cầu", "bi-person-badge", "NguoiYeuCau"));
+        menu.Add(("Nghiệp vụ", "Yêu cầu sửa chữa", "bi-clipboard-check", "YeuCauSuaChua"));
+        menu.Add(("Nghiệp vụ", "Lịch sửa chữa", "bi-calendar-week", "LichSuaChua"));
+        menu.Add(("Nghiệp vụ", "Kết quả sửa chữa", "bi-check2-circle", "KetQuaSuaChua"));
+        menu.Add(("Báo cáo", "Thống kê", "bi-bar-chart-line", "ThongKe"));
     }
     else if (vaiTro == "Điều phối kỹ thuật")
     {
-        menu.Add(("Quản lý thiết bị", "bi-pc-display", "ThietBis"));
-        menu.Add(("Tiếp nhận yêu cầu", "bi-inbox-fill", "TiepNhanYeuCau"));
-        menu.Add(("Tải công việc KTV", "bi-speedometer2", "TiepNhanYeuCau"));
-        menu.Add(("Yêu cầu sửa chữa", "bi-clipboard-check", "YeuCauSuaChuas"));
-        menu.Add(("Lịch sửa chữa", "bi-calendar-week", "LichSuaChuas"));
-        menu.Add(("Thống kê", "bi-bar-chart-line", "ThongKe"));
+        menu.Add(("Nghiệp vụ", "Quản lý thiết bị", "bi-pc-display", "ThietBi"));
+        menu.Add(("Nghiệp vụ", "Người yêu cầu", "bi-person-badge", "NguoiYeuCau"));
+        menu.Add(("Nghiệp vụ", "Yêu cầu sửa chữa", "bi-clipboard-check", "YeuCauSuaChua"));
+        menu.Add(("Nghiệp vụ", "Lịch sửa chữa", "bi-calendar-week", "LichSuaChua"));
+        menu.Add(("Nghiệp vụ", "Kết quả sửa chữa", "bi-check2-circle", "KetQuaSuaChua"));
+        menu.Add(("Báo cáo", "Thống kê", "bi-bar-chart-line", "ThongKe"));
     }
     else if (vaiTro == "Người dùng")
     {
@@ -45,6 +49,7 @@
         menu.Add(("Của tôi", "Lịch sửa chữa", "bi-calendar-week", "LichSuaChua"));
         menu.Add(("Của tôi", "Kết quả sửa chữa", "bi-check2-circle", "KetQuaSuaChua"));
     }
+
 
     // Chỉ hiện mục menu nếu Controller tương ứng đã tồn tại trong project
     // (ví dụ "Thống kê" sẽ tự xuất hiện khi nhóm thêm ThongKeController, tránh link bị lỗi 404).
