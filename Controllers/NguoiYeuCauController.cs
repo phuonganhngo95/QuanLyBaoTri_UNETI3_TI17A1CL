@@ -5,11 +5,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
 
-public class NguoiYeuCausController : Controller
+public class NguoiYeuCauController : Controller
 {
     private readonly AppDbContext _context;
 
-    public NguoiYeuCausController(AppDbContext context)
+    public NguoiYeuCauController(AppDbContext context)
     {
         _context = context;
     }
