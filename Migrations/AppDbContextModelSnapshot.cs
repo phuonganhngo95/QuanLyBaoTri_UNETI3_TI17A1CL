@@ -61,7 +61,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                     b.HasIndex("MaYeuCau")
                         .IsUnique();
 
-                    b.ToTable("KetQuaSuaChua", null, t =>
+                    b.ToTable("KetQuaSuaChua", t =>
                         {
                             t.HasCheckConstraint("CK_KetQuaSuaChua_ChiPhi", "[ChiPhiLinhKien] >= 0 AND [ChiPhiNhanCong] >= 0");
 
@@ -224,7 +224,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
 
                     b.HasIndex("KyThuatVien", "ThoiGianBatDau", "ThoiGianKetThuc");
 
-                    b.ToTable("LichSuaChua", null, t =>
+                    b.ToTable("LichSuaChua", t =>
                         {
                             t.HasCheckConstraint("CK_LichSuaChua_ThoiGian", "[ThoiGianKetThuc] > [ThoiGianBatDau]");
 
@@ -484,7 +484,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                     b.HasIndex("TenLoaiThietBi")
                         .IsUnique();
 
-                    b.ToTable("LoaiThietBi", (string)null);
+                    b.ToTable("LoaiThietBi");
 
                     b.HasData(
                         new
@@ -571,7 +571,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                     b.HasIndex("MaTaiKhoan")
                         .IsUnique();
 
-                    b.ToTable("NguoiYeuCau", (string)null);
+                    b.ToTable("NguoiYeuCau");
 
                     b.HasData(
                         new
@@ -859,7 +859,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                     b.HasIndex("TenDangNhap")
                         .IsUnique();
 
-                    b.ToTable("TaiKhoan", (string)null);
+                    b.ToTable("TaiKhoan");
 
                     b.HasData(
                         new
@@ -1117,6 +1117,10 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                     b.Property<int>("MaLoaiThietBi")
                         .HasColumnType("int");
 
+                    b.Property<string>("MoTaThongSo")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
                     b.Property<DateTime>("NgayMua")
                         .HasColumnType("datetime2");
 
@@ -1150,7 +1154,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                     b.HasIndex("SoSeri")
                         .IsUnique();
 
-                    b.ToTable("ThietBi", (string)null);
+                    b.ToTable("ThietBi");
 
                     b.HasData(
                         new
@@ -1160,6 +1164,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2027, 3, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 1,
+                            MoTaThongSo = "CPU Intel Core i5-10500, RAM 8GB DDR4, SSD 256GB, Windows 11 Pro, cổng HDMI và DisplayPort",
                             NgayMua = new DateTime(2025, 3, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "Dell",
                             SoSeri = "SN-0001",
@@ -1174,6 +1179,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2027, 3, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 1,
+                            MoTaThongSo = "CPU Intel Core i5-1135G7, RAM 8GB, SSD 512GB, màn hình 15.6 inch Full HD, pin 3 cell",
                             NgayMua = new DateTime(2025, 3, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "HP",
                             SoSeri = "SN-0002",
@@ -1188,6 +1194,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2027, 3, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 1,
+                            MoTaThongSo = "CPU Intel Core i3-10100, RAM 8GB DDR4, ổ cứng HDD 1TB, Windows 10 Pro, 6 cổng USB",
                             NgayMua = new DateTime(2025, 3, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "Lenovo",
                             SoSeri = "SN-0003",
@@ -1202,6 +1209,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2027, 2, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 1,
+                            MoTaThongSo = "CPU Intel Core i7-1165G7, RAM 16GB, SSD 512GB, màn hình 14 inch Full HD, cảm biến vân tay",
                             NgayMua = new DateTime(2025, 2, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "Dell",
                             SoSeri = "SN-0004",
@@ -1216,6 +1224,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2027, 2, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 1,
+                            MoTaThongSo = "CPU Intel Core i5-11400, RAM 16GB DDR4, SSD 512GB, Windows 11 Pro, Wi-Fi tích hợp",
                             NgayMua = new DateTime(2025, 2, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "Asus",
                             SoSeri = "SN-0005",
@@ -1230,6 +1239,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2027, 1, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 1,
+                            MoTaThongSo = "CPU Intel Core i3-1115G4, RAM 8GB, SSD 256GB, màn hình 15.6 inch, trọng lượng khoảng 1,8 kg",
                             NgayMua = new DateTime(2025, 1, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "Acer",
                             SoSeri = "SN-0006",
@@ -1244,6 +1254,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2027, 1, 21, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 2,
+                            MoTaThongSo = "In laser đen trắng khổ A4, tốc độ 38 trang/phút, in 2 mặt tự động, kết nối USB và mạng LAN, độ phân giải 1200 dpi",
                             NgayMua = new DateTime(2025, 1, 21, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "HP",
                             SoSeri = "SN-0007",
@@ -1258,6 +1269,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2027, 1, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 2,
+                            MoTaThongSo = "In laser đen trắng khổ A4, tốc độ 18 trang/phút, kết nối USB 2.0, sử dụng hộp mực Canon 325",
                             NgayMua = new DateTime(2025, 1, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "Canon",
                             SoSeri = "SN-0008",
@@ -1272,6 +1284,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2027, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 2,
+                            MoTaThongSo = "In laser đen trắng khổ A4, tốc độ 30 trang/phút, in 2 mặt tự động, kết nối USB, hộp mực TN-2385",
                             NgayMua = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "Brother",
                             SoSeri = "SN-0009",
@@ -1286,6 +1299,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2026, 12, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 2,
+                            MoTaThongSo = "In phun màu đa năng (in, scan, copy), bình mực liên tục, kết nối USB và Wi-Fi, khổ A4",
                             NgayMua = new DateTime(2024, 12, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "Epson",
                             SoSeri = "SN-0010",
@@ -1300,6 +1314,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2024, 7, 21, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 2,
+                            MoTaThongSo = "Photocopy đen trắng khổ A3/A4, tốc độ 20 bản/phút, độ phân giải 600 dpi, bộ nhớ 1GB, khay giấy 250 tờ",
                             NgayMua = new DateTime(2023, 7, 21, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "Ricoh",
                             SoSeri = "SN-0011",
@@ -1314,6 +1329,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2025, 6, 14, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 2,
+                            MoTaThongSo = "In laser đen trắng khổ A4, tốc độ 30 trang/phút, in 2 mặt tự động, kết nối USB",
                             NgayMua = new DateTime(2023, 6, 14, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "HP",
                             SoSeri = "SN-0012",
@@ -1328,6 +1344,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2024, 5, 8, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 3,
+                            MoTaThongSo = "Điều hòa 1 chiều Inverter, công suất 12.000 BTU/h (1,5 HP), gas R32, phù hợp phòng 15-20 m2",
                             NgayMua = new DateTime(2023, 5, 8, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "Daikin",
                             SoSeri = "SN-0013",
@@ -1342,6 +1359,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2025, 4, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 3,
+                            MoTaThongSo = "Điều hòa 1 chiều, công suất 12.000 BTU/h, gas R32, điều khiển từ xa, chế độ làm lạnh nhanh",
                             NgayMua = new DateTime(2023, 4, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "Panasonic",
                             SoSeri = "SN-0014",
@@ -1356,6 +1374,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2024, 2, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 3,
+                            MoTaThongSo = "Điều hòa 1 chiều Inverter, công suất 12.000 BTU/h, gas R32, chế độ ngủ đêm, lọc bụi mịn",
                             NgayMua = new DateTime(2023, 2, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "LG",
                             SoSeri = "SN-0015",
@@ -1370,6 +1389,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2025, 1, 17, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 3,
+                            MoTaThongSo = "Điều hòa 1 chiều, công suất 9.000 BTU/h (1 HP), gas R32, phù hợp phòng dưới 15 m2",
                             NgayMua = new DateTime(2023, 1, 17, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "Mitsubishi",
                             SoSeri = "SN-0016",
@@ -1384,6 +1404,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2023, 12, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 3,
+                            MoTaThongSo = "Điều hòa 1 chiều Inverter, công suất 12.000 BTU/h, gas R32, dàn tản nhiệt chống ăn mòn",
                             NgayMua = new DateTime(2022, 12, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "Samsung",
                             SoSeri = "SN-0017",
@@ -1398,6 +1419,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2024, 11, 4, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 3,
+                            MoTaThongSo = "Điều hòa 1 chiều, công suất 9.000 BTU/h (1 HP), gas R32, điều khiển từ xa, hẹn giờ bật tắt",
                             NgayMua = new DateTime(2022, 11, 4, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "Toshiba",
                             SoSeri = "SN-0018",
@@ -1412,6 +1434,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2023, 9, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 4,
+                            MoTaThongSo = "Công nghệ 3LCD, độ sáng 3.600 lumens, độ phân giải XGA 1024x768, cổng HDMI và VGA, tuổi thọ đèn khoảng 6.000 giờ",
                             NgayMua = new DateTime(2022, 9, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "Epson",
                             SoSeri = "SN-0019",
@@ -1426,6 +1449,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2024, 8, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 4,
+                            MoTaThongSo = "Công nghệ 3LCD, độ sáng 2.800 lumens, độ phân giải XGA, cổng HDMI và VGA, tuổi thọ đèn tới 6.000 giờ",
                             NgayMua = new DateTime(2022, 8, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "Sony",
                             SoSeri = "SN-0020",
@@ -1440,6 +1464,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2023, 7, 16, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 4,
+                            MoTaThongSo = "Công nghệ 3LCD, độ sáng 4.100 lumens, độ phân giải XGA, cổng HDMI, VGA và LAN",
                             NgayMua = new DateTime(2022, 7, 16, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "Panasonic",
                             SoSeri = "SN-0021",
@@ -1454,6 +1479,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2024, 6, 9, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 4,
+                            MoTaThongSo = "Công nghệ DLP, độ sáng 3.600 lumens, độ phân giải SVGA 800x600, cổng HDMI và VGA",
                             NgayMua = new DateTime(2022, 6, 9, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "ViewSonic",
                             SoSeri = "SN-0022",
@@ -1468,6 +1494,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2023, 5, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 4,
+                            MoTaThongSo = "Công nghệ DLP, độ sáng 3.800 lumens, độ phân giải XGA, cổng HDMI và VGA",
                             NgayMua = new DateTime(2022, 5, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "Optoma",
                             SoSeri = "SN-0023",
@@ -1482,6 +1509,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2024, 3, 27, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 4,
+                            MoTaThongSo = "Công nghệ DLP, độ sáng 3.600 lumens, độ phân giải XGA, cổng HDMI và VGA, loa tích hợp 10W",
                             NgayMua = new DateTime(2022, 3, 27, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "BenQ",
                             SoSeri = "SN-0024",
@@ -1496,6 +1524,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2023, 2, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 5,
+                            MoTaThongSo = "Switch quản lý Layer 3, 24 cổng Gigabit RJ45, 2 cổng combo và 2 cổng SFP, lắp tủ rack 19 inch",
                             NgayMua = new DateTime(2022, 2, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "Cisco",
                             SoSeri = "SN-0025",
@@ -1510,6 +1539,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2024, 1, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 5,
+                            MoTaThongSo = "Router VPN Gigabit đa WAN (tối đa 4 WAN), cân bằng tải, 5 cổng Gigabit, hỗ trợ quản lý Omada",
                             NgayMua = new DateTime(2022, 1, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "TP-Link",
                             SoSeri = "SN-0026",
@@ -1524,6 +1554,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2022, 12, 6, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 5,
+                            MoTaThongSo = "Access Point Wi-Fi 6 băng tần kép 2.4GHz và 5GHz, cấp nguồn PoE, quản lý bằng UniFi, gắn trần hoặc tường",
                             NgayMua = new DateTime(2021, 12, 6, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "Ubiquiti",
                             SoSeri = "SN-0027",
@@ -1538,6 +1569,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2023, 10, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 5,
+                            MoTaThongSo = "Switch Smart Managed 24 cổng Gigabit và 4 cổng SFP, hỗ trợ VLAN và QoS, lắp tủ rack 19 inch",
                             NgayMua = new DateTime(2021, 10, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "D-Link",
                             SoSeri = "SN-0028",
@@ -1552,6 +1584,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2022, 9, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 5,
+                            MoTaThongSo = "Router 10 cổng Gigabit Ethernet, 1 cổng SFP+ 10Gbps, CPU 4 nhân 1,4GHz, RAM 1GB, hệ điều hành RouterOS",
                             NgayMua = new DateTime(2021, 9, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "Mikrotik",
                             SoSeri = "SN-0029",
@@ -1566,6 +1599,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2023, 8, 17, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 5,
+                            MoTaThongSo = "Access Point Wi-Fi AC1750 băng tần kép, 3 ăng-ten, cấp nguồn PoE 802.3at, quản lý tập trung bằng Omada",
                             NgayMua = new DateTime(2021, 8, 17, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NhaSanXuat = "TP-Link",
                             SoSeri = "SN-0030",
@@ -1610,6 +1644,9 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                     b.Property<string>("NhanXetTiepNhan")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("ThietBiMaThietBi")
+                        .HasColumnType("int");
+
                     b.Property<string>("TrangThai")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
@@ -1618,9 +1655,11 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
 
                     b.HasIndex("MaNguoiYeuCau");
 
+                    b.HasIndex("ThietBiMaThietBi");
+
                     b.HasIndex("MaThietBi", "TrangThai");
 
-                    b.ToTable("YeuCauSuaChua", (string)null);
+                    b.ToTable("YeuCauSuaChua");
 
                     b.HasData(
                         new
@@ -2235,10 +2274,14 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         .IsRequired();
 
                     b.HasOne("QuanLyBaoTri_UNETI3_TI17A1CL.Models.ThietBi", "ThietBi")
-                        .WithMany("YeuCauSuaChuas")
+                        .WithMany("YeuCauSuaChua")
                         .HasForeignKey("MaThietBi")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("QuanLyBaoTri_UNETI3_TI17A1CL.Models.ThietBi", null)
+                        .WithMany("YeuCauSuaChuas")
+                        .HasForeignKey("ThietBiMaThietBi");
 
                     b.Navigation("NguoiYeuCau");
 
@@ -2262,6 +2305,8 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
 
             modelBuilder.Entity("QuanLyBaoTri_UNETI3_TI17A1CL.Models.ThietBi", b =>
                 {
+                    b.Navigation("YeuCauSuaChua");
+
                     b.Navigation("YeuCauSuaChuas");
                 });
 

@@ -59,7 +59,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         // ThietBi (1) - (n) YeuCauSuaChua  (Restrict để không mất dữ liệu lịch sử sửa chữa)
         modelBuilder.Entity<YeuCauSuaChua>()
             .HasOne(y => y.ThietBi)
-            .WithMany(t => t.YeuCauSuaChuas)
+            .WithMany(t => t.YeuCauSuaChua)
             .HasForeignKey(y => y.MaThietBi)
             .OnDelete(DeleteBehavior.Restrict);
 

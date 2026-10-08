@@ -54,6 +54,10 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Models
         [Display(Name = "Vị trí lắp đặt")]
         public string? ViTriLapDat { get; set; }
 
+        [Display(Name = "Mô tả thông số")]
+        [StringLength(2000, ErrorMessage = "Mô tả thông số tối đa 2000 ký tự.")]
+        public string? MoTaThongSo { get; set; }
+
         [StringLength(1000, ErrorMessage = "Ghi chú tối đa 1000 ký tự.")]
         [DataType(DataType.MultilineText)]
         [Display(Name = "Ghi chú")]
@@ -69,6 +73,8 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Models
         [ForeignKey(nameof(MaLoaiThietBi))]
         [ValidateNever]
         public LoaiThietBi LoaiThietBi { get; set; } = null!;
+        public ICollection<YeuCauSuaChua> YeuCauSuaChua { get; set; }
+    = new List<YeuCauSuaChua>();
 
         public ICollection<YeuCauSuaChua> YeuCauSuaChuas { get; set; } = new List<YeuCauSuaChua>();
 
