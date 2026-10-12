@@ -16,15 +16,25 @@ public class ThietBiController : Controller
     }
 
     // GET: THIETBIS
-    public async Task<IActionResult> Index()    
+    public async Task<IActionResult> Index(string? tuKhoa)    
     {
-        var danhSachThietBi = await _context.ThietBi
+        var danhSachThietBi = _context.ThietBi
             .AsNoTracking()
             .Include(t => t.LoaiThietBi)
-            .OrderBy(t => t.MaThietBi)
-            .ToListAsync();
+            .AsQueryable();
 
-        return View(danhSachThietBi);
+        // Tìm theo tên thiết bị, số seri hoặc tên loại thiết bị bằng LINQ
+        if (!string.IsNullOrWhiteSpace(tuKhoa))
+        {
+            danhSachThietBi = danhSachThietBi.Where(t => 
+               t.TenThietBi.Contains(tuKhoa)
+            || t.SoSeri.Contains(tuKhoa)
+            || t.LoaiThietBi.TenLoaiThietBi.Contains(tuKhoa));
+        }
+
+        var ketQua = await danhSachThietBi.OrderBy(t => t.MaThietBi).ToListAsync();
+        ViewBag.TuKhoa = tuKhoa;
+        return View(ketQua);
     }
 
     // GET: THIETBIS/Details/5

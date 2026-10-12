@@ -1,5 +1,24 @@
 @model IEnumerable<QuanLyBaoTri_UNETI3_TI17A1CL.Models.ThietBi>
 
+<form asp-controller="ThietBi" asp-action="Index" method="get">
+    <div class="form-group">
+        <label for="tuKhoa">Tìm kiếm thiết bị</label>
+        <input type="text"
+               id="tuKhoa"
+               name="tuKhoa"
+               value="@ViewBag.TuKhoa"
+               class="form-control"
+               placeholder="Nhập tên thiết bị, số seri hoặc tên loại thiết bị..." />
+    </div>
+    <button type="submit" class="btn btn-primary mt-2">Tìm kiếm</button>
+    <a asp-controller="ThietBi"
+       asp-action="Index"
+       asp-route-tuKhoa=""
+       class="btn btn-secondary mt-2">Xóa tìm kiếm
+   </a>
+</form>
+<hr />
+
 @if (TempData["Error"] != null)
 {
     <div class="alert alert-danger" role="alert">
