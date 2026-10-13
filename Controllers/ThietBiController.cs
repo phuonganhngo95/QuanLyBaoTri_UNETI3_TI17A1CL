@@ -16,15 +16,25 @@ public class ThietBiController : Controller
     }
 
     // GET: THIETBIS
-    public async Task<IActionResult> Index()    
+    public async Task<IActionResult> Index(string? tuKhoa)    
     {
-        var danhSachThietBi = await _context.ThietBi
+        var danhSachThietBi = _context.ThietBi
             .AsNoTracking()
             .Include(t => t.LoaiThietBi)
-            .OrderBy(t => t.MaThietBi)
-            .ToListAsync();
+            .AsQueryable();
 
-        return View(danhSachThietBi);
+        // Tìm theo tên thiết bị, số seri hoặc tên loại thiết bị bằng LINQ
+        if (!string.IsNullOrWhiteSpace(tuKhoa))
+        {
+            danhSachThietBi = danhSachThietBi.Where(t => 
+               t.TenThietBi.Contains(tuKhoa)
+            || t.SoSeri.Contains(tuKhoa)
+            || t.LoaiThietBi.TenLoaiThietBi.Contains(tuKhoa));
+        }
+
+        var ketQua = await danhSachThietBi.OrderBy(t => t.MaThietBi).ToListAsync();
+        ViewBag.TuKhoa = tuKhoa;
+        return View(ketQua);
     }
 
     // GET: THIETBIS/Details/5
@@ -84,11 +94,16 @@ public class ThietBiController : Controller
             return NotFound();
         }
 
-        var thietbi = await _context.ThietBi.FindAsync(mathietbi);
+        var thietbi = await _context.ThietBi
+            .AsNoTracking()
+            .FirstOrDefaultAsync(t => t.MaThietBi == mathietbi);
+
         if (thietbi == null)
         {
             return NotFound();
         }
+
+        await NapDanhSachLoaiThietBi(thietbi.MaLoaiThietBi);
         return View(thietbi);
     }
 
@@ -97,7 +112,7 @@ public class ThietBiController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? mathietbi, [Bind("MaThietBi,TenThietBi, MaLoaiThietBi,SoSeri,NhaSanXuat,NgayMua,HanBaoHanh,DonViQuanLy,ViTriLapDat,GhiChu,TrangThai,LoaiThietBi")] ThietBi thietbi)
+    public async Task<IActionResult> Edit(int? mathietbi, [Bind("MaThietBi,TenThietBi, MaLoaiThietBi,SoSeri,NhaSanXuat,NgayMua,HanBaoHanh,DonViQuanLy,ViTriLapDat,MoTaThongSo,GhiChu,TrangThai")] ThietBi thietbi)
     {
         if (mathietbi != thietbi.MaThietBi)
         {
@@ -106,24 +121,44 @@ public class ThietBiController : Controller
 
         if (ModelState.IsValid)
         {
-            try
+            // Kiểm tra nghiệp vụ trạng thái thiết bị khi chuyển sang Ngừng sử dụng hoặc Đã thanh lý
+            if (thietbi.TrangThai == "Ngừng sử dụng" || thietbi.TrangThai == "Đã thanh lý")
             {
-                _context.Update(thietbi);
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!ThietBiExists(thietbi.MaThietBi))
+                var coYeuCauDangXuLy = await _context.YeuCauSuaChua
+                    .AnyAsync(y => y.MaThietBi == thietbi.MaThietBi
+                    && (y.TrangThai == "Chờ tiếp nhận" || y.TrangThai == "Đã tiếp nhận"));
+
+                if (coYeuCauDangXuLy)
                 {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
+                    ModelState.AddModelError(nameof(thietbi.TrangThai),
+                        "Không thể chuyển thiết bị sang trạng thái Ngừng sử dụng hoặc Đã thanh lý vì vẫn còn yêu cầu sửa chữa đang xử lý.");
                 }
             }
-            return RedirectToAction(nameof(Index));
+            if (ModelState.IsValid)
+            {
+
+                try
+                {
+                    _context.Update(thietbi);
+                    await _context.SaveChangesAsync();
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    if (!ThietBiExists(thietbi.MaThietBi))
+                    {
+                        return NotFound();
+                    }
+                    else
+                    {
+                        throw;
+                    }
+                }
+                TempData["Success"] = "Cập nhật thiết bị thành công.";
+                return RedirectToAction(nameof(Index));
+            }
         }
+        // Nạp lại danh sách loại thiết bị khi hiển thị lỗi
+        await NapDanhSachLoaiThietBi(thietbi.MaLoaiThietBi);
         return View(thietbi);
     }
 
@@ -150,13 +185,32 @@ public class ThietBiController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int? mathietbi)
     {
-        var thietbi = await _context.ThietBi.FindAsync(mathietbi);
-        if (thietbi != null)
+        if (mathietbi == null)
         {
-            _context.ThietBi.Remove(thietbi);
+            return NotFound();
+        }
+        
+        var thietbi = await _context.ThietBi.FirstOrDefaultAsync(t => t.MaThietBi == mathietbi);
+        
+        if (thietbi == null)
+        {
+            return NotFound();
+        }
+        // Kiểm tra thiết bị đã có yêu cầu sửa chữa chưa
+        var coYeuCauSuaChua = await _context.YeuCauSuaChua.AnyAsync(y => y.MaThietBi == mathietbi);
+        if (coYeuCauSuaChua)
+        {
+            TempData["Error"] = "Không thể xóa thiết bị vì đã có yêu cầu sửa chữa liên quan. " +
+                "Hãy giữ lại thiết bị để bảo toàn lịch sử sửa chữa.";
+
+            return RedirectToAction(nameof(Index));
         }
 
+        _context.ThietBi.Remove(thietbi);
         await _context.SaveChangesAsync();
+
+        TempData["Success"] = "Đã xóa thiết bị thành công.";
+
         return RedirectToAction(nameof(Index));
     }
 
