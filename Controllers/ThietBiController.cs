@@ -16,7 +16,7 @@ public class ThietBiController : Controller
     }
 
     // GET: THIETBIS
-    public async Task<IActionResult> Index(string? tuKhoa)    
+    public async Task<IActionResult> Index(string? tuKhoa, int? maLoaiThietBi, string? donViQuanLy, string? nhaSanXuat, string? trangThai, string? tinhTrangBaoHanh)
     {
         var danhSachThietBi = _context.ThietBi
             .AsNoTracking()
@@ -32,8 +32,79 @@ public class ThietBiController : Controller
             || t.LoaiThietBi.TenLoaiThietBi.Contains(tuKhoa));
         }
 
+        // Lọc theo loại thiết bị bằng LINQ
+        if (maLoaiThietBi.HasValue)
+        {
+            danhSachThietBi = danhSachThietBi.Where(
+                t => t.MaLoaiThietBi == maLoaiThietBi.Value);
+        }
+        // Lọc theo đơn vị quản lý
+        if (!string.IsNullOrWhiteSpace(donViQuanLy))
+        {
+            danhSachThietBi = danhSachThietBi.Where(
+                t => t.DonViQuanLy == donViQuanLy);
+        }
+        // Lọc theo nhà sản xuất
+        if (!string.IsNullOrWhiteSpace(nhaSanXuat))
+        {
+            danhSachThietBi = danhSachThietBi.Where(
+                t => t.NhaSanXuat == nhaSanXuat);
+        }
+        // Lọc theo trạng thái
+        if (!string.IsNullOrWhiteSpace(trangThai))
+        {
+            danhSachThietBi = danhSachThietBi.Where(
+                t => t.TrangThai == trangThai);
+        }
+        // Lọc theo tình trạng bảo hành
+        if (tinhTrangBaoHanh == "ConBaoHanh")
+        {
+            danhSachThietBi = danhSachThietBi.Where(
+                t => t.HanBaoHanh >= DateTime.Today);
+        }
+        else if (tinhTrangBaoHanh == "HetBaoHanh")
+        {
+            danhSachThietBi = danhSachThietBi.Where(
+                t => t.HanBaoHanh < DateTime.Today);
+        }
         var ketQua = await danhSachThietBi.OrderBy(t => t.MaThietBi).ToListAsync();
+        
+        // Dữ liệu cho ô chọn loại thiết bị
+        ViewBag.DanhSachLoaiThietBi = new SelectList(
+            await _context.LoaiThietBi
+            .AsNoTracking()
+            .OrderBy(l => l.TenLoaiThietBi)
+            .ToListAsync(),
+            "MaLoaiThietBi",
+            "TenLoaiThietBi",
+            maLoaiThietBi);
+
+        ViewBag.DanhSachDonViQuanLy = await _context.ThietBi
+            .AsNoTracking()
+            .Where(t => t.DonViQuanLy != null && t.DonViQuanLy != "")
+            .Select(t => t.DonViQuanLy)
+            .Distinct()
+            .OrderBy(x => x)
+            .ToListAsync();
+
+        ViewBag.DanhSachNhaSanXuat = await _context.ThietBi
+            .AsNoTracking()
+            .Where(t => t.NhaSanXuat != null && t.NhaSanXuat != "")
+            .Select(t => t.NhaSanXuat)
+            .Distinct()
+            .OrderBy(x => x)
+            .ToListAsync();
+
+        ViewBag.DanhSachTrangThai = new List<string>
+        {
+            "Đang sử dụng", "Đang sửa chữa", "Ngừng sử dụng", "Đã thanh lý"
+        };
         ViewBag.TuKhoa = tuKhoa;
+        ViewBag.MaLoaiThietBi = maLoaiThietBi;
+        ViewBag.DonViQuanLy = donViQuanLy;
+        ViewBag.NhaSanXuat = nhaSanXuat;
+        ViewBag.TinhTrangBaoHanh = tinhTrangBaoHanh;
+
         return View(ketQua);
     }
 

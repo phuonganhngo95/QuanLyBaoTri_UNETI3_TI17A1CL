@@ -8,7 +8,7 @@
                name="tuKhoa"
                value="@ViewBag.TuKhoa"
                class="form-control"
-               placeholder="Nhập tên thiết bị, số seri hoặc tên loại thiết bị..." />
+               placeholder="Nhập Tên thiết bị, Số seri hoặc Tên loại thiết bị" />
     </div>
     <button type="submit" class="btn btn-primary mt-2">Tìm kiếm</button>
     <a asp-controller="ThietBi"
@@ -16,6 +16,104 @@
        asp-route-tuKhoa=""
        class="btn btn-secondary mt-2">Xóa tìm kiếm
    </a>
+</form>
+
+<form asp-controller="ThietBi" asp-action="Index" method="get">
+    <div class="form-group mt-2">
+        <label for="maLoaiThietBi">Lọc theo loại thiết bị</label>
+        <select id="maLoaiThietBi"
+            name="maLoaiThietBi"
+            asp-items="ViewBag.DanhSachLoaiThietBi"
+            class="form-control">
+            <option value="">-- Tất cả loại thiết bị --</option>
+        </select>
+    </div>
+
+    <input type="hidden" name="tuKhoa" value="@ViewBag.TuKhoa" />
+
+    <!-- Lọc theo đơn vị quản lý -->
+    <div class="form-group mt-2">
+        <label for="donViQuanLy">Đơn vị quản lý</label>
+        <select id="donViQuanLy"
+                name="donViQuanLy"
+                class="form-control">
+            <option value="">-- Tất cả đơn vị --</option>
+            @foreach (string donVi in (ViewBag.DanhSachDonViQuanLy as List<string> ?? new List<string>()))
+                {
+                    if (donVi == (string)ViewBag.DonViQuanLY)
+                    {
+                        <option value="@donVi" selected>@donVi</option>
+                    }
+                    else
+                    {
+                        <option value="@donVi">@donVi</option>
+                    }
+                }  
+            </select>
+    </div>
+
+    <!-- Lọc theo nhà sản xuất -->
+    <div class="form-group mt-2">
+        <label for="nhaSanXuat">Nhà sản xuất</label>
+        <select id="nhaSanXuat"
+                name="nhaSanXuat"
+                class="form-control">
+            <option value="">-- Tất cả nhà sản xuất --</option>
+            @foreach (string nhaSanXuat in (ViewBag.DanhSachNhaSanXuat as List<string> ?? new List<string>()))
+            {
+                if (nhaSanXuat == (string)ViewBag.NhaSanXuat)
+                {
+                    <option value="@nhaSanXuat" selected>@nhaSanXuat</option>
+                }
+                else
+                {
+                    <option value="@nhaSanXuat">@nhaSanXuat</option>
+                }
+            }
+        </select>
+    </div>
+
+    <!-- Lọc theo trạng thái -->
+    <div class="form-group mt-2">
+        <label for="trangThai">Trạng thái thiết bị</label>
+        <select id="trangThai"
+                name="trangThai"
+                class="form-control">
+            <option value="">-- Tất cả trạng thái --</option>
+            @foreach (string trangThai in (ViewBag.DanhSachTrangThai as List<string> ?? new List<string>()))
+            {
+                if (trangThai == (string)ViewBag.trangThai)
+                {
+                    <option value="@trangThai" selected>@trangThai</option>
+                }
+                else
+                {
+                    <option value="@trangThai">@trangThai</option>
+                }
+            }
+        </select>
+    </div>
+
+    <!-- Lọc theo tình trạng bảo hành -->
+    <div class="form-group mt-2">
+        <label for="tinhTrangBaoHanh">Tình trạng bảo hành</label>
+        <select id="tinhTrangBaoHanh"
+                name="tinhTrangBaoHanh"
+                class="form-control">
+            <option value="">-- Tất cả thiết bị --</option>
+            <option value="ConBaoHanh"
+                    selected="@(ViewBag.TinhTrangBaoHanh?.ToString() == "ConBaoHanh")">Còn bảo hành</option>
+            <option value="HetBaoHanh"
+                    selected="@(ViewBag.TinhTrangBaoHanh?.ToString() == "HetBaoHanh")">Hết bảo hành</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-success mt-2">Lọc thiết bị</button>
+
+    <a asp-controller="ThietBi"
+       asp-action="Index"
+       asp-route-tuKhoa=""
+       asp-route-maLoaiThietBi=""
+       class="btn btn-secondary mt-2">Xóa bộ lọc</a>
 </form>
 <hr />
 
