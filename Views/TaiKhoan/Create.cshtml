@@ -1,60 +1,73 @@
+@* Họ và tên: Hà Đức Anh *@
+@* Mã sinh viên: 23103100113 *@
+@* Nội dung thực hiện: Module 1 - Quản lý tài khoản *@
 @model QuanLyBaoTri_UNETI3_TI17A1CL.Models.TaiKhoan
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Thêm tài khoản";
 }
 
-<h1>Create</h1>
-
-<h4>TaiKhoan</h4>
+<h1>Thêm tài khoản</h1>
 <hr />
 <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-5">
         <form asp-action="Create">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
-            <div class="form-group">
-                <label asp-for="TenDangNhap" class="control-label"></label>
+            <div class="form-group mb-3">
+                <label asp-for="TenDangNhap" class="control-label">Tên đăng nhập</label>
                 <input asp-for="TenDangNhap" class="form-control" />
                 <span asp-validation-for="TenDangNhap" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="MatKhau" class="control-label"></label>
+            <div class="form-group mb-3">
+                <label asp-for="MatKhau" class="control-label">Mật khẩu</label>
                 <input asp-for="MatKhau" class="form-control" />
                 <span asp-validation-for="MatKhau" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="HoTen" class="control-label"></label>
+            <div class="form-group mb-3">
+                <label asp-for="HoTen" class="control-label">Họ tên</label>
                 <input asp-for="HoTen" class="form-control" />
                 <span asp-validation-for="HoTen" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="Email" class="control-label"></label>
+            <div class="form-group mb-3">
+                <label asp-for="Email" class="control-label">Email</label>
                 <input asp-for="Email" class="form-control" />
                 <span asp-validation-for="Email" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="VaiTro" class="control-label"></label>
-                <input asp-for="VaiTro" class="form-control" />
+            <div class="form-group mb-3">
+                <label asp-for="VaiTro" class="control-label">Vai trò</label>
+                <select asp-for="VaiTro" class="form-select">
+                    <option value="">-- Chọn vai trò --</option>
+                    <option value="Admin">Admin</option>
+                    <option value="Điều phối kỹ thuật">Điều phối kỹ thuật</option>
+                    <option value="Người dùng">Người dùng</option>
+                </select>
                 <span asp-validation-for="VaiTro" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="TrangThai" class="control-label"></label>
-                <input asp-for="TrangThai" class="form-check-input" />
+            <div class="form-group mb-3">
+                <label asp-for="TrangThai" class="control-label">Trạng thái</label>
+                <select asp-for="TrangThai" class="form-select">
+                    <option value="Hoạt động">Hoạt động</option>
+                    <option value="Bị khóa">Bị khóa</option>
+                </select>
                 <span asp-validation-for="TrangThai" class="text-danger"></span>
             </div>
+
             <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
+                <input type="submit" value="Lưu" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-outline-secondary">Quay lại danh sách</a>
             </div>
         </form>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

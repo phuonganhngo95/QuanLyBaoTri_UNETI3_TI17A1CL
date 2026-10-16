@@ -1,45 +1,31 @@
+@* Họ và tên: Hà Đức Anh *@
+@* Mã sinh viên: 23103100113 *@
+@* Nội dung thực hiện: Module 1 - Quản lý loại thiết bị *@
 @model QuanLyBaoTri_UNETI3_TI17A1CL.Models.LoaiThietBi
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Chi tiết loại thiết bị";
 }
 
-<h1>Details</h1>
+<h1>Chi tiết loại thiết bị</h1>
 
 <div>
-    <h4>LoaiThietBi</h4>
     <hr />
     <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.TenLoaiThietBi)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.TenLoaiThietBi)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.MoTa)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.MoTa)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ChuKyBaoTriThang)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ChuKyBaoTriThang)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.TrangThai)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.TrangThai)
-        </dd>
+        <dt class="col-sm-3">Tên loại thiết bị</dt>
+        <dd class="col-sm-9">@Model.TenLoaiThietBi</dd>
+
+        <dt class="col-sm-3">Mô tả</dt>
+        <dd class="col-sm-9" style="white-space: pre-line;">@Model.MoTa</dd>
+
+        <dt class="col-sm-3">Chu kỳ bảo trì (tháng)</dt>
+        <dd class="col-sm-9">@(Model.ChuKyBaoTriThang.HasValue ? Model.ChuKyBaoTriThang.ToString() : "Chưa đặt")</dd>
+
+        <dt class="col-sm-3">Trạng thái</dt>
+        <dd class="col-sm-9">@Model.TrangThai</dd>
     </dl>
 </div>
 <div>
-    <a asp-action="Edit" asp-route-id="@Model?.MaLoaiThietBi">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+    <a asp-action="Edit" asp-route-maloaithietbi="@Model?.MaLoaiThietBi">Sửa</a> |
+    <a asp-action="Index">Quay lại danh sách</a>
 </div>

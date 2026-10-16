@@ -1,4 +1,7 @@
-﻿@{
+﻿@* Họ và tên: Hà Đức Anh *@
+@* Mã sinh viên: 23103100113 *@
+@* Nội dung thực hiện: tao trang dang nhap*@
+@{
     Layout = null;
     ViewData["Title"] = "Đăng nhập";
 }
@@ -18,7 +21,9 @@
             </div>
         }
 
-        <form method="post">
+        <form asp-controller="Login"
+              asp-action="Login"
+              method="post">
 
             <div class="form-group">
                 <label>Tên đăng nhập</label>

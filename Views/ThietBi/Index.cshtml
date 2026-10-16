@@ -1,0 +1,91 @@
+@model IEnumerable<QuanLyBaoTri_UNETI3_TI17A1CL.Models.ThietBi>
+
+@{
+    ViewData["Title"] = "Danh sách thiết bị";
+}
+
+<h1>Danh sách thiết bị</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Thêm thiết bị</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.TenThietBi)
+            </th>
+            <th>
+                Loại thiết bị
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.SoSeri)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.NhaSanXuat)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.NgayMua)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.HanBaoHanh)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.DonViQuanLy)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ViTriLapDat)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.GhiChu)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.TrangThai)
+            </th>
+            
+            <th>Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(model => item.TenThietBi)
+            </td>
+            <td>
+                @(item.LoaiThietBi?.TenLoaiThietBi ?? "Chưa có thông tin")
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.SoSeri)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.NhaSanXuat)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.NgayMua)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.HanBaoHanh)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.DonViQuanLy)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.ViTriLapDat)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.GhiChu)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.TrangThai)
+            </td>
+            
+            <td>
+                <a asp-action="Edit" asp-route-mathietbi="@item.MaThietBi">Sửa</a> |
+                <a asp-action="Details" asp-route-mathietbi="@item.MaThietBi">Chi tiết</a> |
+                <a asp-action="Delete" asp-route-mathietbi="@item.MaThietBi">Xóa</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

@@ -1,8 +1,652 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@* Họ và tên: Hà Đức Anh *@
+@* Mã sinh viên: 23103100113 *@
+@* Nội dung thực hiện: tạo giao diện trang chủ hiển thị thông tin tổng quan, số liệu thống kê và lối tắt chức năng theo vai trò người dùng *@
+@using Microsoft.EntityFrameworkCore
+@inject AppDbContext Db
+@{
+    ViewData["Title"] = "Trang chủ";
+
+    // ---------- Thông tin đăng nhập (Session hiện có) ----------
+    var hoTen = Context.Session.GetString("HoTen") ?? "bạn";
+    var vaiTro = Context.Session.GetString("VaiTro") ?? "";
+    var maTaiKhoan = Context.Session.GetInt32("MaTaiKhoan");
+
+    bool laAdmin = vaiTro == "Admin";
+    bool laDieuPhoi = vaiTro == "Điều phối kỹ thuật";
+    // Còn lại coi là "Người dùng"
+
+    // ---------- Các trạng thái đúng như project đang dùng ----------
+    const string ChoTiepNhan = "Chờ tiếp nhận";
+    const string DaTiepNhan = "Đã tiếp nhận";
+    const string ChoSuaChua = "Chờ sửa chữa";
+    const string DaSuaChua = "Đã sửa chữa";
+    const string HoanThanh = "Hoàn thành";
+    const string TuChoi = "Từ chối";
+    const string KhongSuaDuoc = "Không sửa được";
+    const string DaHuy = "Đã hủy";
+
+    // Màu badge trạng thái yêu cầu (class .qt-pill nằm trong app-theme.css)
+    string LopTrangThai(string trangThai) => trangThai switch
+    {
+        ChoTiepNhan => "cho",            // vàng
+        DaTiepNhan => "tiep-nhan",       // xanh dương
+        ChoSuaChua => "tiep-nhan",       // xanh dương
+        DaSuaChua => "da-sua",           // xanh ngọc
+        HoanThanh => "xong",             // xanh lá
+        TuChoi => "tu-choi",             // đỏ
+        KhongSuaDuoc => "khong-sua",     // đỏ nhạt
+        DaHuy => "huy",                  // xám
+        _ => "huy"
+    };
+
+    // Màu thanh tiến độ theo trạng thái
+    string MauThanh(string trangThai) => trangThai switch
+    {
+        ChoTiepNhan => "c-vang",
+        DaTiepNhan or ChoSuaChua => "c-xanh",
+        DaSuaChua => "c-ngoc",
+        HoanThanh => "c-la",
+        TuChoi or KhongSuaDuoc => "c-do",
+        _ => "c-xam"
+    };
+
+    string LopUuTien(string mucDo) => mucDo switch
+    {
+        "Khẩn cấp" => "khan-cap",
+        "Cao" => "cao",
+        "Trung bình" => "tb",
+        _ => "thap"
+    };
+
+    int PhanTram(int soLuong, int tong) => tong == 0 ? 0 : (int)Math.Round(100.0 * soLuong / tong);
+
+    // ---------- Dữ liệu dashboard (toàn bộ lấy từ database) ----------
+    var thongKe = new List<(string Ten, int SoLuong, string Icon, string Mau, string GhiChu)>();
+    var dsYeuCau = new List<(int Ma, string ThietBi, string NguoiYeuCau, string UuTien, DateTime NgayGui, string TrangThai)>();
+    var demTheoTrangThai = new Dictionary<string, int>();   // Điều phối: số yêu cầu theo từng trạng thái
+    var demTheoVaiTro = new Dictionary<string, int>();      // Admin: số tài khoản theo vai trò
+    int tongTaiKhoan = 0, tongThietBi = 0, tongYeuCauHeThong = 0, tongLichHeThong = 0;
+
+    if (laAdmin)
+    {
+        tongTaiKhoan = Db.TaiKhoan.Count();
+        tongThietBi = Db.ThietBi.Count();
+        tongYeuCauHeThong = Db.YeuCauSuaChua.Count();
+        tongLichHeThong = Db.LichSuaChua.Count();
+
+        thongKe.Add(("Tổng tài khoản", tongTaiKhoan, "bi-people", "blue", "Tất cả vai trò"));
+        thongKe.Add(("Tài khoản đang hoạt động", Db.TaiKhoan.Count(t => t.TrangThai == "Hoạt động"), "bi-person-check", "green", "Có thể đăng nhập"));
+        thongKe.Add(("Tài khoản bị khóa", Db.TaiKhoan.Count(t => t.TrangThai == "Bị khóa"), "bi-lock", "red", "Không thể đăng nhập"));
+        thongKe.Add(("Tổng loại thiết bị", Db.LoaiThietBi.Count(), "bi-boxes", "violet", "Danh mục thiết bị"));
+
+        demTheoVaiTro = Db.TaiKhoan
+            .GroupBy(t => t.VaiTro)
+            .Select(g => new { VaiTro = g.Key, SoLuong = g.Count() })
+            .ToDictionary(x => x.VaiTro, x => x.SoLuong);
+    }
+    else if (laDieuPhoi)
+    {
+        thongKe.Add(("Tổng thiết bị", Db.ThietBi.Count(), "bi-pc-display", "blue", "Toàn bộ thiết bị"));
+        thongKe.Add(("Thiết bị đang sửa chữa", Db.ThietBi.Count(t => t.TrangThai == "Đang sửa chữa"), "bi-wrench-adjustable", "amber", "Đang được xử lý"));
+        thongKe.Add(("Yêu cầu chờ tiếp nhận", Db.YeuCauSuaChua.Count(y => y.TrangThai == ChoTiepNhan), "bi-hourglass-split", "red", "Cần tiếp nhận hoặc từ chối"));
+        thongKe.Add(("Lịch đã lên lịch", Db.LichSuaChua.Count(l => l.TrangThai == "Đã lên lịch"), "bi-calendar-check", "green", "Sắp thực hiện"));
+
+        demTheoTrangThai = Db.YeuCauSuaChua
+            .GroupBy(y => y.TrangThai)
+            .Select(g => new { TrangThai = g.Key, SoLuong = g.Count() })
+            .ToDictionary(x => x.TrangThai, x => x.SoLuong);
+    }
+    else
+    {
+        // Chỉ lấy dữ liệu thuộc tài khoản đang đăng nhập
+        var cuaToi = Db.YeuCauSuaChua.Where(y => y.NguoiYeuCau.MaTaiKhoan == maTaiKhoan);
+
+        thongKe.Add(("Tổng yêu cầu của tôi", cuaToi.Count(), "bi-clipboard-check", "blue", "Tất cả yêu cầu đã gửi"));
+        thongKe.Add(("Chờ tiếp nhận", cuaToi.Count(y => y.TrangThai == ChoTiepNhan), "bi-hourglass-split", "amber", "Đang chờ điều phối xem"));
+        thongKe.Add(("Đang xử lý", cuaToi.Count(y => y.TrangThai == DaTiepNhan || y.TrangThai == ChoSuaChua || y.TrangThai == DaSuaChua), "bi-wrench-adjustable", "violet", "Đã tiếp nhận, chờ hoặc đã sửa"));
+        thongKe.Add(("Đã hoàn thành", cuaToi.Count(y => y.TrangThai == HoanThanh), "bi-check2-circle", "green", "Đã sửa xong"));
+    }
+
+    // Danh sách 5 yêu cầu (Admin không cần danh sách này)
+    if (!laAdmin)
+    {
+        var nguon = Db.YeuCauSuaChua.AsNoTracking();
+        if (laDieuPhoi)
+        {
+            // "Cần xử lý": chờ tiếp nhận hoặc đã tiếp nhận (chưa chuyển sang sửa chữa)
+            nguon = nguon.Where(y => y.TrangThai == ChoTiepNhan || y.TrangThai == DaTiepNhan);
+        }
+        else
+        {
+            nguon = nguon.Where(y => y.NguoiYeuCau.MaTaiKhoan == maTaiKhoan);
+        }
+
+        var ds = nguon
+            .OrderByDescending(y => y.NgayGui)
+            .ThenByDescending(y => y.MaYeuCau)
+            .Take(5)
+            .Select(y => new
+            {
+                y.MaYeuCau,
+                TenThietBi = y.ThietBi.TenThietBi,
+                HoTenNguoiYeuCau = y.NguoiYeuCau.HoTen,
+                y.MucDoUuTien,
+                y.NgayGui,
+                y.TrangThai
+            })
+            .ToList();
+
+        foreach (var r in ds)
+        {
+            dsYeuCau.Add((r.MaYeuCau, r.TenThietBi, r.HoTenNguoiYeuCau, r.MucDoUuTien, r.NgayGui, r.TrangThai));
+        }
+    }
+
+    // ---------- Nội dung banner theo vai trò ----------
+    string heroClass = laAdmin ? "hm-admin" : laDieuPhoi ? "hm-dp" : "hm-user";
+    string heroIcon = laAdmin ? "bi-shield-check" : laDieuPhoi ? "bi-tools" : "bi-person-workspace";
+    string heroBadge = laAdmin ? "Quản trị hệ thống" : laDieuPhoi ? "Điều phối kỹ thuật" : "Người dùng";
+    string heroMoTa = laAdmin ? "Quản lý tài khoản, loại thiết bị và theo dõi tổng quan hệ thống."
+        : laDieuPhoi ? "Quản lý thiết bị, tiếp nhận yêu cầu, lập lịch và theo dõi quá trình sửa chữa."
+        : "Theo dõi thiết bị và các yêu cầu sửa chữa của bạn.";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<style>
+    /* CSS riêng cho trang chủ (dùng thêm các class .qt-* có sẵn trong app-theme.css) */
+    .qt-hero::after {
+        display: none;
+    }
+
+    .qt-hero.hm-admin {
+        background: linear-gradient(120deg, #0b1f4d, #1e3a8a 60%, #3157b8);
+    }
+
+    .qt-hero.hm-dp {
+        background: linear-gradient(120deg, #1e3a8a, #1d4ed8 60%, #3b82f6);
+    }
+
+    .qt-hero.hm-user {
+        background: linear-gradient(120deg, #075985, #0284c7 60%, #38bdf8);
+    }
+
+    .hm-hero-icon {
+        position: absolute;
+        right: 36px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 120px;
+        opacity: .14;
+    }
+
+    .qt-stat-note {
+        color: #9ca3af;
+        font-size: .75rem;
+        margin-top: 2px;
+    }
+
+    .hm-panel {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        padding: 18px 20px;
+        box-shadow: 0 1px 4px rgba(15, 42, 95, .06);
+        height: 100%;
+    }
+
+    .hm-panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+        .hm-panel-head h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin: 0;
+            color: var(--qt-primary-dark);
+        }
+
+        .hm-panel-head small {
+            color: var(--qt-muted);
+        }
+
+    .hm-table thead th {
+        font-size: .8rem;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        color: var(--qt-muted);
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .hm-table tbody tr:hover {
+        background: #f1f5ff;
+    }
+
+    .hm-empty {
+        text-align: center;
+        color: var(--qt-muted);
+        padding: 32px 0;
+    }
+
+        .hm-empty i {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+    .hm-prio {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 20px;
+        font-size: .78rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+        .hm-prio.khan-cap {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .hm-prio.cao {
+            background: #ffedd5;
+            color: #c2410c;
+        }
+
+        .hm-prio.tb {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .hm-prio.thap {
+            background: #e5e7eb;
+            color: #4b5563;
+        }
+
+    .hm-row-progress {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+        .hm-row-progress .hm-label {
+            flex: 0 0 120px;
+            font-size: .88rem;
+        }
+
+    .hm-bar {
+        flex: 1;
+        height: 8px;
+        background: #eef2ff;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+        .hm-bar > span {
+            display: block;
+            height: 100%;
+            border-radius: 8px;
+        }
+
+    .hm-count {
+        flex: 0 0 34px;
+        text-align: right;
+        font-weight: 700;
+        color: var(--qt-primary-dark);
+    }
+
+    .c-vang {
+        background: #f59e0b;
+    }
+
+    .c-xanh {
+        background: #2563eb;
+    }
+
+    .c-ngoc {
+        background: #0891b2;
+    }
+
+    .c-la {
+        background: #16a34a;
+    }
+
+    .c-do {
+        background: #dc2626;
+    }
+
+    .c-xam {
+        background: #9ca3af;
+    }
+
+    .c-tim {
+        background: #7c3aed;
+    }
+
+    .hm-mini-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    .hm-mini {
+        background: #f4f7fb;
+        border-radius: 12px;
+        padding: 14px 8px;
+        text-align: center;
+    }
+
+        .hm-mini i {
+            font-size: 1.4rem;
+            color: var(--qt-primary);
+        }
+
+    .hm-mini-num {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--qt-primary-dark);
+        line-height: 1.2;
+    }
+
+    .hm-mini-label {
+        font-size: .8rem;
+        color: var(--qt-muted);
+    }
+
+    .hm-cta {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        background: #fff;
+        border: 1px solid #bfdbfe;
+        border-left: 5px solid var(--qt-primary);
+        border-radius: 14px;
+        padding: 22px 26px;
+        text-decoration: none;
+        color: var(--qt-text);
+        box-shadow: 0 1px 4px rgba(15, 42, 95, .06);
+        transition: transform .15s, box-shadow .15s;
+        margin-top: 20px;
+    }
+
+        .hm-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(29, 78, 216, .18);
+            color: var(--qt-text);
+        }
+
+    .hm-cta-icon {
+        flex: 0 0 60px;
+        width: 60px;
+        height: 60px;
+        border-radius: 14px;
+        background: var(--qt-primary);
+        color: #fff;
+        font-size: 1.9rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .hm-cta-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--qt-primary-dark);
+    }
+
+    .hm-cta-text {
+        color: var(--qt-muted);
+    }
+
+    .hm-cta .btn {
+        margin-left: auto;
+        white-space: nowrap;
+    }
+
+    .hm-step {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+
+        .hm-step i {
+            font-size: 1.6rem;
+            color: var(--qt-primary);
+            line-height: 1;
+        }
+
+        .hm-step b {
+            display: block;
+        }
+
+        .hm-step span {
+            color: var(--qt-muted);
+            font-size: .85rem;
+        }
+
+    .hm-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        text-decoration: none;
+        color: var(--qt-text);
+    }
+
+        .hm-link:hover {
+            background: #eef2ff;
+            color: var(--qt-primary-dark);
+        }
+
+        .hm-link i:first-child {
+            color: var(--qt-primary);
+            font-size: 1.15rem;
+        }
+
+        .hm-link i:last-child {
+            margin-left: auto;
+            color: #9ca3af;
+        }
+</style>
+
+@* ================= BANNER ================= *@
+<section class="qt-hero @heroClass">
+    <i class="bi @heroIcon hm-hero-icon"></i>
+    <span class="qt-role">@heroBadge</span>
+    <h1 class="mt-3 mb-2">Xin chào, @hoTen!</h1>
+    <p class="mb-0">@heroMoTa</p>
+</section>
+
+@* ================= 4 CARD THỐNG KÊ ================= *@
+<div class="qt-stats">
+    @foreach (var s in thongKe)
+    {
+        <div class="qt-stat">
+            <div class="qt-stat-icon @s.Mau"><i class="bi @s.Icon"></i></div>
+            <div>
+                <div class="qt-stat-num">@s.SoLuong</div>
+                <div class="qt-stat-label">@s.Ten</div>
+                <div class="qt-stat-note">@s.GhiChu</div>
+            </div>
+        </div>
+    }
 </div>
+
+@if (laAdmin)
+{
+    @* ================= DASHBOARD ADMIN ================= *@
+    <div class="row g-4 mt-1">
+        <div class="col-lg-6">
+            <div class="hm-panel">
+                <div class="hm-panel-head"><h2>Tổng quan hệ thống</h2></div>
+                <div class="hm-mini-grid mb-0">
+                    <div class="hm-mini">
+                        <i class="bi bi-pc-display"></i>
+                        <div class="hm-mini-num">@tongThietBi</div>
+                        <div class="hm-mini-label">Thiết bị</div>
+                    </div>
+                    <div class="hm-mini">
+                        <i class="bi bi-clipboard-check"></i>
+                        <div class="hm-mini-num">@tongYeuCauHeThong</div>
+                        <div class="hm-mini-label">Yêu cầu sửa chữa</div>
+                    </div>
+                    <div class="hm-mini">
+                        <i class="bi bi-calendar-week"></i>
+                        <div class="hm-mini-num">@tongLichHeThong</div>
+                        <div class="hm-mini-label">Lịch sửa chữa</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="hm-panel">
+                <div class="hm-panel-head"><h2>Tài khoản theo vai trò</h2></div>
+                @foreach (var tenVaiTro in new[] { "Admin", "Điều phối kỹ thuật", "Người dùng" })
+                {
+                    var soLuong = demTheoVaiTro.TryGetValue(tenVaiTro, out var n) ? n : 0;
+                    <div class="hm-row-progress">
+                        <div class="hm-label">@tenVaiTro</div>
+                        <div class="hm-bar"><span class="c-xanh" style="width:@(PhanTram(soLuong, tongTaiKhoan))%"></span></div>
+                        <div class="hm-count">@soLuong</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    @* ===== Người dùng: nút gửi yêu cầu nổi bật ===== *@
+    if (!laDieuPhoi)
+    {
+        <a class="hm-cta" asp-controller="YeuCauSuaChua" asp-action="Create">
+            <div class="hm-cta-icon"><i class="bi bi-plus-lg"></i></div>
+            <div>
+                <div class="hm-cta-title">Gửi yêu cầu sửa chữa</div>
+                <div class="hm-cta-text">Thiết bị gặp sự cố? Tạo yêu cầu mới để bộ phận kỹ thuật tiếp nhận.</div>
+            </div>
+            <span class="btn btn-primary"><i class="bi bi-plus-circle"></i> Tạo yêu cầu</span>
+        </a>
+    }
+
+    <div class="row g-4 mt-1">
+        @* ===== Danh sách yêu cầu (Điều phối: "Cần xử lý" / Người dùng: "Yêu cầu gần đây của tôi") ===== *@
+        <div class="col-xl-8">
+            <div class="hm-panel">
+                <div class="hm-panel-head">
+                    <div>
+                        <h2>@(laDieuPhoi ? "Cần xử lý" : "Yêu cầu gần đây của tôi")</h2>
+                        <small>@(laDieuPhoi ? "Yêu cầu đang chờ tiếp nhận hoặc chờ lập lịch (mới nhất trước)" : "5 yêu cầu mới nhất của bạn")</small>
+                    </div>
+                    <a class="btn btn-sm btn-outline-primary" asp-controller="YeuCauSuaChua" asp-action="Index">
+                        Xem tất cả <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+
+                @if (dsYeuCau.Count == 0)
+                {
+                    <div class="hm-empty">
+                        <i class="bi bi-inbox"></i>
+                        @(laDieuPhoi ? "Không có yêu cầu nào cần xử lý." : "Bạn chưa có yêu cầu sửa chữa nào.")
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table hm-table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Mã</th>
+                                    <th>Thiết bị</th>
+                                    @if (laDieuPhoi)
+                                    {
+                                        <th>Người yêu cầu</th>
+                                    }
+                                    <th>Ưu tiên</th>
+                                    <th>Ngày gửi</th>
+                                    <th>Trạng thái</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var r in dsYeuCau)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">#@r.Ma</td>
+                                        <td>@r.ThietBi</td>
+                                        @if (laDieuPhoi)
+                                        {
+                                            <td>@r.NguoiYeuCau</td>
+                                        }
+                                        <td><span class="hm-prio @LopUuTien(r.UuTien)">@r.UuTien</span></td>
+                                        <td class="text-nowrap">@r.NgayGui.ToString("dd/MM/yyyy HH:mm")</td>
+                                        <td><span class="qt-pill @LopTrangThai(r.TrangThai)">@r.TrangThai</span></td>
+                                        <td class="text-end text-nowrap">
+                                            <a class="btn btn-sm btn-outline-primary" title="Xem chi tiết"
+                                               asp-controller="YeuCauSuaChua" asp-action="Details" asp-route-mayeucau="@r.Ma">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            @if (laDieuPhoi)
+                                            {
+                                                <a class="btn btn-sm btn-primary" title="Xử lý yêu cầu"
+                                                   asp-controller="YeuCauSuaChua" asp-action="Edit" asp-route-mayeucau="@r.Ma">
+                                                    <i class="bi bi-pencil-square"></i> Xử lý
+                                                </a>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            @if (laDieuPhoi)
+            {
+                @* ===== Điều phối: tiến độ yêu cầu theo trạng thái ===== *@
+                var tongYeuCau = demTheoTrangThai.Values.Sum();
+                <div class="hm-panel">
+                    <div class="hm-panel-head">
+                        <div>
+                            <h2>Tiến độ yêu cầu</h2>
+                            <small>Tổng @tongYeuCau yêu cầu</small>
+                        </div>
+                    </div>
+                    @foreach (var tt in new[] { ChoTiepNhan, DaTiepNhan, ChoSuaChua, DaSuaChua, HoanThanh, TuChoi, KhongSuaDuoc, DaHuy })
+                    {
+                        var soLuong = demTheoTrangThai.TryGetValue(tt, out var n) ? n : 0;
+                        <div class="hm-row-progress">
+                            <div class="hm-label">@tt</div>
+                            <div class="hm-bar"><span class="@MauThanh(tt)" style="width:@(PhanTram(soLuong, tongYeuCau))%"></span></div>
+                            <div class="hm-count">@soLuong</div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                @* ===== Người dùng: hướng dẫn + liên kết nhanh ===== *@
+                <div class="hm-panel">
+                    <div class="hm-panel-head"><h2>Cách gửi yêu cầu</h2></div>
+                    <div class="hm-step"><i class="bi bi-1-circle"></i><div><b>Chọn thiết bị</b><span>Chọn thiết bị đang gặp sự cố.</span></div></div>
+                    <div class="hm-step"><i class="bi bi-2-circle"></i><div><b>Mô tả sự cố và gửi</b><span>Ghi rõ hiện tượng và mức độ ưu tiên.</span></div></div>
+                    <div class="hm-step"><i class="bi bi-3-circle"></i><div><b>Theo dõi xử lý</b><span>Xem trạng thái, lịch và kết quả sửa chữa.</span></div></div>
+
+                    <hr />
+                    <a class="hm-link" asp-controller="ThietBi" asp-action="Index"><i class="bi bi-pc-display"></i> Thiết bị của tôi <i class="bi bi-chevron-right"></i></a>
+                    <a class="hm-link" asp-controller="LichSuaChua" asp-action="Index"><i class="bi bi-calendar-week"></i> Lịch sửa chữa <i class="bi bi-chevron-right"></i></a>
+                    <a class="hm-link" asp-controller="KetQuaSuaChua" asp-action="Index"><i class="bi bi-check2-circle"></i> Kết quả sửa chữa <i class="bi bi-chevron-right"></i></a>
+                </div>
+            }
+        </div>
+    </div>
+}

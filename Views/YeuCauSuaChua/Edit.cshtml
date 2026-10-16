@@ -1,0 +1,94 @@
+@model QuanLyBaoTri_UNETI3_TI17A1CL.Models.YeuCauSuaChua
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<h1>Edit</h1>
+
+<h4>YeuCauSuaChua</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="MaYeuCau" />
+            <div class="form-group">
+                <label asp-for="MaNguoiYeuCau" class="control-label"></label>
+                <input asp-for="MaNguoiYeuCau" class="form-control" />
+                <span asp-validation-for="MaNguoiYeuCau" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="MaThietBi" class="control-label"></label>
+                <input asp-for="MaThietBi" class="form-control" />
+                <span asp-validation-for="MaThietBi" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="LoaiYeuCau" class="control-label"></label>
+                <input asp-for="LoaiYeuCau" class="form-control" />
+                <span asp-validation-for="LoaiYeuCau" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="MoTaSuCo" class="control-label"></label>
+                <input asp-for="MoTaSuCo" class="form-control" />
+                <span asp-validation-for="MoTaSuCo" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="MucDoUuTien" class="control-label"></label>
+                <input asp-for="MucDoUuTien" class="form-control" />
+                <span asp-validation-for="MucDoUuTien" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="NgayGui" class="control-label"></label>
+                <input asp-for="NgayGui" class="form-control" />
+                <span asp-validation-for="NgayGui" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="TrangThai" class="control-label"></label>
+                <input asp-for="TrangThai" class="form-control" />
+                <span asp-validation-for="TrangThai" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="NgayXuLy" class="control-label"></label>
+                <input asp-for="NgayXuLy" class="form-control" />
+                <span asp-validation-for="NgayXuLy" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="NhanXetTiepNhan" class="control-label"></label>
+                <input asp-for="NhanXetTiepNhan" class="form-control" />
+                <span asp-validation-for="NhanXetTiepNhan" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="NguoiYeuCau" class="control-label"></label>
+                <input asp-for="NguoiYeuCau" class="form-control" />
+                <span asp-validation-for="NguoiYeuCau" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ThietBi" class="control-label"></label>
+                <input asp-for="ThietBi" class="form-control" />
+                <span asp-validation-for="ThietBi" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="LichSuaChuas" class="control-label"></label>
+                <input asp-for="LichSuaChuas" class="form-control" />
+                <span asp-validation-for="LichSuaChuas" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="KetQuaSuaChua" class="control-label"></label>
+                <input asp-for="KetQuaSuaChua" class="form-control" />
+                <span asp-validation-for="KetQuaSuaChua" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Save" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
