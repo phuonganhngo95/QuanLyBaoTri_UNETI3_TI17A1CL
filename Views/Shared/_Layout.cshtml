@@ -15,6 +15,10 @@
     {
         ("Tổng quan", "Trang chủ", "bi-house-door", "Home")
     };
+    if (vaiTro is "Admin" or "Điều phối kỹ thuật")
+    {
+        menu.Add(("Tổng quan", "Dashboard", "bi-speedometer2", "Dashboard"));
+    }
 
     // Menu theo vai trò, bám theo đề tài (mục 1, 5.4 và 17):
     //  - Admin: quản lý tài khoản, loại thiết bị, dữ liệu dùng chung và toàn bộ hệ thống

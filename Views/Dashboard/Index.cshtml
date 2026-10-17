@@ -1,0 +1,429 @@
+@model QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+    var metrics = new (string Ten, decimal GiaTri, string DonVi, string Icon)[]
+    {
+        ("Tổng loại thiết bị", Model.TongLoaiThietBi, "loại", "bi-boxes"),
+        ("Tổng thiết bị", Model.TongThietBi, "thiết bị", "bi-pc-display"),
+        ("Thiết bị đang sử dụng", Model.ThietBiDangSuDung, "thiết bị", "bi-check-circle"),
+        ("Tổng người yêu cầu", Model.TongNguoiYeuCau, "người", "bi-people"),
+        ("Tổng yêu cầu sửa chữa", Model.TongYeuCau, "yêu cầu", "bi-clipboard-check"),
+        ("Chờ tiếp nhận", Model.YeuCauChoTiepNhan, "yêu cầu", "bi-hourglass-split"),
+        ("Đã tiếp nhận", Model.YeuCauDaTiepNhan, "yêu cầu", "bi-inbox"),
+        ("Lịch sửa chữa sắp tới", Model.LichSapToi, "lịch", "bi-calendar-event"),
+        ("Yêu cầu đã hoàn thành", Model.YeuCauHoanThanh, "yêu cầu", "bi-check2-circle"),
+        ("Chi phí sửa chữa tháng này", Model.ChiPhiThangNay, "₫", "bi-currency-exchange")
+    };
+}
+
+@if (Model.SearchResults.Count > 0)
+{
+    <template id="dash-search-server-results">
+        @foreach (var result in Model.SearchResults)
+        {
+            <a class="dash-search-result" href="@result.Url" role="option" data-search-item>
+                <span class="dash-search-result-icon"><i class="bi @result.Icon" aria-hidden="true"></i></span>
+                <span class="dash-search-result-text"><span class="dash-search-result-title">@result.Title</span><span class="dash-search-result-type">@result.Type</span><span class="dash-search-result-description">@result.Description</span></span>
+            </a>
+        }
+    </template>
+}
+
+<style>
+    .dash-page { color: var(--qt-text); }
+    .dash-panel, .dash-metric { background: #fff; border: 1px solid #dbe3ef; border-radius: 12px; box-shadow: 0 2px 8px rgba(31, 41, 55, .07); }
+    .dash-search { margin-bottom: 1rem; padding: .8rem 1rem; position: relative; z-index: 5; }
+    .dash-search-control { min-height: 48px; border-color: #d5deeb; }
+    .dash-search-control:focus { border-color: var(--qt-primary); box-shadow: 0 0 0 .2rem rgba(29, 78, 216, .12); }
+    .dash-search-icon { color: var(--qt-primary); }
+    .dash-search-wrap { position: relative; }
+    .dash-search-results { background: #fff; border: 1px solid #d5deeb; border-radius: 10px; box-shadow: 0 8px 24px rgba(31, 41, 55, .16); display: none; left: 0; max-height: min(60vh, 420px); overflow-y: auto; position: absolute; right: 0; top: calc(100% + 6px); z-index: 1200; }
+    .dash-search-results.is-open { display: block; }
+    .dash-search-message { color: var(--qt-muted); font-size: .9rem; padding: .8rem 1rem; }
+    .dash-search-result { align-items: center; color: #172b4d; display: flex; gap: .75rem; padding: .7rem .85rem; text-decoration: none; }
+    .dash-search-result:hover, .dash-search-result:focus, .dash-search-result.is-active { background: #eef4ff; color: #123b88; outline: none; }
+    .dash-search-result-icon { align-items: center; background: #e8f0ff; border-radius: 8px; color: var(--qt-primary); display: flex; flex: 0 0 38px; height: 38px; justify-content: center; }
+    .dash-search-result-text { min-width: 0; }
+    .dash-search-result-title { display: block; font-weight: 650; overflow-wrap: anywhere; }
+    .dash-search-result-description, .dash-search-result-type { color: var(--qt-muted); display: block; font-size: .8rem; overflow-wrap: anywhere; }
+    .dash-search-message { color: var(--qt-muted); font-size: .9rem; padding: .8rem 1rem; }
+    .dash-metrics-grid { display: grid; gap: 16px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .dash-metric { align-items: center; background: #fff; border: 1px solid #dbe3ef; border-radius: 12px; box-shadow: 0 2px 8px rgba(31, 41, 55, .07); display: flex; height: 116px; min-width: 0; padding: 12px; }
+    .dash-metric-inner { align-items: center; display: flex; gap: 12px; min-width: 0; width: 100%; }
+    .dash-metric-inner > div:last-child { min-width: 0; }
+    .dash-metric-icon { align-items: center; background: #e8f0ff; border-radius: 10px; color: var(--qt-primary); display: flex; flex: 0 0 46px; font-size: 1.25rem; height: 46px; justify-content: center; width: 46px; }
+    .dash-metric-value { color: #172b4d; font-size: clamp(1.05rem, 1.5vw, 1.55rem); font-weight: 750; line-height: 1.2; overflow-wrap: anywhere; }
+    .dash-metric-label { color: var(--qt-muted); font-size: .84rem; line-height: 1.25; margin-top: .25rem; overflow-wrap: anywhere; }
+    .dash-metrics-note { color: var(--qt-muted); font-size: .82rem; margin: 10px 0 0; }
+    .dash-chart-panel { background: #fff; border: 1px solid #dbe3ef; border-radius: 12px; box-shadow: 0 2px 8px rgba(31, 41, 55, .07); height: 100%; overflow: visible; padding: 1rem; }
+    .dash-chart-heading { align-items: center; display: flex; flex-wrap: wrap; gap: .6rem 1rem; justify-content: space-between; margin-bottom: .65rem; }
+    .dash-chart-title { color: #172b4d; font-size: 1.05rem; font-weight: 700; margin: 0; }
+    .dash-period-filter { align-items: center; display: flex; flex-wrap: wrap; gap: .5rem; }
+    .dash-period-filter .form-select { min-width: 108px; }
+    .dash-chart-scroll { overflow-x: auto; width: 100%; }
+    .dash-status-column-chart { display: block; height: auto; max-width: 100%; width: 100%; }
+    .dash-donut-wrap { align-items: center; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; }
+    .dash-donut { flex: 0 0 230px; height: 230px; max-width: 100%; }
+    .dash-status-legend { flex: 1 1 150px; list-style: none; margin: 0; padding: 0; }
+    .dash-status-legend li { align-items: flex-start; color: #334155; display: flex; font-size: .88rem; gap: .5rem; margin: .45rem 0; }
+    .dash-legend-swatch { border-radius: 3px; flex: 0 0 12px; height: 12px; margin-top: .2rem; }
+    .dash-empty { color: var(--qt-muted); font-size: .85rem; margin: .5rem 0 0; }
+
+    @@media (max-width: 1199.98px) {
+        .dash-metrics-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @@media (max-width: 767.98px) {
+        .dash-metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @@media (max-width: 575.98px) {
+        .dash-search { padding: .7rem; }
+        .dash-metrics-grid { gap: 12px; }
+        .dash-metric { height: 105px; padding: 10px; }
+        .dash-metric-inner { gap: 9px; }
+        .dash-metric-icon { flex-basis: 40px; height: 40px; width: 40px; }
+        .dash-metric-value { font-size: 1rem; }
+        .dash-metric-label { font-size: .78rem; }
+        .dash-period-filter { width: 100%; }
+        .dash-period-filter .form-select { flex: 1 1 110px; }
+        .dash-chart-heading { align-items: flex-start; }
+        .dash-donut { flex-basis: 200px; height: 200px; }
+    }
+</style>
+
+<div class="dash-page">
+    <section class="dash-panel dash-search" aria-label="Tìm kiếm thiết bị và loại thiết bị">
+        <form id="dash-search-form" method="get" action="@Url.Action("Index", "Dashboard")" autocomplete="off">
+            <input type="hidden" name="year" value="@Model.SelectedYear" />
+            <input type="hidden" name="month" value="@Model.SelectedMonth" />
+            <div class="dash-search-wrap">
+                <div class="input-group">
+                    <span class="input-group-text bg-white dash-search-icon"><i class="bi bi-search" aria-hidden="true"></i></span>
+                    <input id="dash-search-input" name="query" type="search" class="form-control dash-search-control" placeholder="Tìm theo tên thiết bị, số seri hoặc loại thiết bị..." aria-label="Tìm kiếm thiết bị và loại thiết bị" aria-autocomplete="list" aria-controls="dash-search-results" aria-expanded="false" aria-activedescendant="" value="@Model.SearchQuery" />
+                    <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+                </div>
+                <div id="dash-search-results" class="dash-search-results" role="listbox" aria-label="Gợi ý tìm kiếm" aria-live="polite"></div>
+            </div>
+        </form>
+        @if (!string.IsNullOrWhiteSpace(Model.SearchQuery) && Model.SearchResults.Count == 0)
+        {
+            <div class="dash-search-message" role="status">Không tìm thấy kết quả cho “@Model.SearchQuery”.</div>
+        }
+    </section>
+
+    <section aria-label="10 chỉ số Dashboard">
+        <div class="dash-metrics-grid">
+            @foreach (var item in metrics)
+            {
+                <article class="dash-metric">
+                    <div class="dash-metric-inner">
+                        <div class="dash-metric-icon"><i class="bi @item.Icon" aria-hidden="true"></i></div>
+                        <div>
+                            <div class="dash-metric-value">@item.GiaTri.ToString("N0") @item.DonVi</div>
+                            <div class="dash-metric-label">@item.Ten</div>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+        <p class="dash-metrics-note">Mười chỉ số giữ nguyên kỳ tính hiện có; bộ lọc năm chỉ áp dụng cho biểu đồ yêu cầu.</p>
+    </section>
+
+    <section class="row g-3 mt-1" aria-label="Biểu đồ Dashboard">
+        <div class="col-12 col-xl-8">
+            <article class="dash-chart-panel">
+                <div class="dash-chart-heading">
+                    <h2 class="dash-chart-title">Số lượng yêu cầu sửa chữa theo trạng thái</h2>
+                    <form method="get" action="@Url.Action("Index", "Dashboard")" class="dash-period-filter" id="dash-period-filter">
+                        <select id="dash-period-month" name="month" class="form-select" aria-label="Tháng báo cáo" onchange="this.form.submit()">
+                            @for (var month = 1; month <= 12; month++)
+                            {
+                                <option value="@month" selected="@(Model.SelectedMonth == month)">Tháng @month.ToString("00")</option>
+                            }
+                        </select>
+                        <select id="dash-period-year" name="year" class="form-select" aria-label="Năm báo cáo" onchange="this.form.submit()">
+                            @foreach (var year in Model.AvailableYears)
+                            {
+                                <option value="@year" selected="@(Model.SelectedYear == year)">@year</option>
+                            }
+                        </select>
+                    </form>
+                </div>
+                <div class="dash-chart-scroll"><svg id="dash-status-column-chart" class="dash-status-column-chart" role="img" aria-label="Số lượng yêu cầu sửa chữa theo trạng thái trong tháng"></svg></div>
+                @if (Model.MonthlyRequestStatuses.All(status => status.Count == 0))
+                {
+                    <p class="dash-empty">Tháng này chưa có yêu cầu sửa chữa.</p>
+                }
+            </article>
+        </div>
+        <div class="col-12 col-xl-4">
+            <article class="dash-chart-panel">
+                <h2 class="dash-chart-title">Yêu cầu sửa chữa theo trạng thái</h2>
+                <p class="dash-chart-caption">Trạng thái yêu cầu được gửi trong năm @Model.SelectedYear</p>
+                <div class="dash-donut-wrap">
+                    <svg id="dash-status-chart" class="dash-donut" viewBox="0 0 240 240" role="img" aria-label="Biểu đồ vòng trạng thái yêu cầu sửa chữa"></svg>
+                    <ul id="dash-status-legend" class="dash-status-legend" aria-label="Chú giải trạng thái"></ul>
+                </div>
+                @if (Model.RequestStatuses.Count == 0)
+                {
+                    <p class="dash-empty">Năm này chưa có yêu cầu.</p>
+                }
+            </article>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const searchForm = document.getElementById('dash-search-form');
+            const searchInput = document.getElementById('dash-search-input');
+            const searchResults = document.getElementById('dash-search-results');
+            const suggestionsUrl = '@Url.Action("SearchSuggestions", "Dashboard")';
+            let suggestionItems = [];
+            let activeSuggestion = -1;
+            let debounceTimer;
+            let requestController;
+
+            const closeSuggestions = () => {
+                searchResults.classList.remove('is-open');
+                searchResults.replaceChildren();
+                searchInput.setAttribute('aria-expanded', 'false');
+                searchInput.setAttribute('aria-activedescendant', '');
+                suggestionItems = [];
+                activeSuggestion = -1;
+            };
+
+            const showMessage = message => {
+                const element = document.createElement('div');
+                element.className = 'dash-search-message';
+                element.setAttribute('role', 'status');
+                element.textContent = message;
+                searchResults.replaceChildren(element);
+                searchResults.classList.add('is-open');
+                searchInput.setAttribute('aria-expanded', 'true');
+            };
+
+            const renderSuggestions = results => {
+                searchResults.replaceChildren();
+                if (!results.length) {
+                    showMessage('Không tìm thấy kết quả.');
+                    return;
+                }
+
+                results.forEach((result, index) => {
+                    const link = document.createElement('a');
+                    link.className = 'dash-search-result';
+                    link.href = result.url;
+                    link.id = `dash-search-result-${index}`;
+                    link.setAttribute('role', 'option');
+                    link.setAttribute('aria-selected', 'false');
+
+                    const iconBox = document.createElement('span');
+                    iconBox.className = 'dash-search-result-icon';
+                    const icon = document.createElement('i');
+                    icon.className = `bi ${result.icon}`;
+                    icon.setAttribute('aria-hidden', 'true');
+                    iconBox.append(icon);
+
+                    const text = document.createElement('span');
+                    text.className = 'dash-search-result-text';
+                    [[result.title, 'dash-search-result-title'], [result.type, 'dash-search-result-type'], [result.description, 'dash-search-result-description']].forEach(([value, className]) => {
+                        const line = document.createElement('span');
+                        line.className = className;
+                        line.textContent = value;
+                        text.append(line);
+                    });
+                    link.append(iconBox, text);
+                    searchResults.append(link);
+                });
+
+                suggestionItems = Array.from(searchResults.querySelectorAll('[role="option"]'));
+                searchResults.classList.add('is-open');
+                searchInput.setAttribute('aria-expanded', 'true');
+            };
+
+            const fetchSuggestions = async () => {
+                const term = searchInput.value.trim();
+                if (term.length < 2) {
+                    closeSuggestions();
+                    return;
+                }
+
+                requestController?.abort();
+                requestController = new AbortController();
+                showMessage('Đang tìm kiếm…');
+                try {
+                    const response = await fetch(`${suggestionsUrl}?term=${encodeURIComponent(term)}`, {
+                        headers: { 'Accept': 'application/json' },
+                        signal: requestController.signal
+                    });
+                    if (!response.ok) throw new Error('Search request failed');
+                    renderSuggestions(await response.json());
+                } catch (error) {
+                    if (error.name !== 'AbortError') showMessage('Không thể tải gợi ý tìm kiếm. Vui lòng thử lại.');
+                }
+            };
+
+            const selectActive = () => {
+                if (activeSuggestion >= 0 && suggestionItems[activeSuggestion]) {
+                    window.location.assign(suggestionItems[activeSuggestion].href);
+                    return true;
+                }
+                return false;
+            };
+
+            searchInput.addEventListener('input', () => {
+                clearTimeout(debounceTimer);
+                if (searchInput.value.trim().length < 2) {
+                    requestController?.abort();
+                    closeSuggestions();
+                    return;
+                }
+                debounceTimer = setTimeout(fetchSuggestions, 250);
+            });
+
+            searchInput.addEventListener('keydown', event => {
+                if (event.key === 'Escape') {
+                    closeSuggestions();
+                    return;
+                }
+                if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                    if (!suggestionItems.length) return;
+                    event.preventDefault();
+                    const direction = event.key === 'ArrowDown' ? 1 : -1;
+                    activeSuggestion = (activeSuggestion + direction + suggestionItems.length) % suggestionItems.length;
+                    suggestionItems.forEach((item, index) => {
+                        const active = index === activeSuggestion;
+                        item.classList.toggle('is-active', active);
+                        item.setAttribute('aria-selected', String(active));
+                    });
+                    searchInput.setAttribute('aria-activedescendant', suggestionItems[activeSuggestion].id);
+                    suggestionItems[activeSuggestion].scrollIntoView({ block: 'nearest' });
+                } else if (event.key === 'Enter' && selectActive()) {
+                    event.preventDefault();
+                }
+            });
+
+            searchResults.addEventListener('mousemove', event => {
+                const option = event.target.closest('[role="option"]');
+                if (!option) return;
+                activeSuggestion = suggestionItems.indexOf(option);
+                suggestionItems.forEach((item, index) => {
+                    const active = index === activeSuggestion;
+                    item.classList.toggle('is-active', active);
+                    item.setAttribute('aria-selected', String(active));
+                });
+                searchInput.setAttribute('aria-activedescendant', option.id);
+            });
+
+            searchForm.addEventListener('submit', event => {
+                event.preventDefault();
+                if (selectActive()) return;
+                searchForm.requestSubmit();
+            });
+
+            document.addEventListener('click', event => {
+                if (!searchForm.contains(event.target)) closeSuggestions();
+            });
+
+            const serverResults = document.getElementById('dash-search-server-results');
+            if (serverResults && searchInput.value.trim().length >= 2) {
+                searchResults.replaceChildren(serverResults.content.cloneNode(true));
+                suggestionItems = Array.from(searchResults.querySelectorAll('[data-search-item]'));
+                suggestionItems.forEach((item, index) => {
+                    item.id = `dash-search-result-${index}`;
+                    item.addEventListener('mouseenter', () => {
+                        activeSuggestion = index;
+                        item.classList.add('is-active');
+                    });
+                });
+                searchResults.classList.add('is-open');
+                searchInput.setAttribute('aria-expanded', 'true');
+            }
+
+            const monthlyStatuses = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyRequestStatuses));
+            const statuses = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.RequestStatuses));
+            const selectedYear = @Model.SelectedYear;
+            const colors = ['#1d4ed8', '#38bdf8', '#0f766e', '#f59e0b', '#8b5cf6', '#ef4444', '#64748b'];
+            const namespace = 'http://www.w3.org/2000/svg';
+
+            const svgNode = (name, attributes, text) => {
+                const node = document.createElementNS(namespace, name);
+                Object.entries(attributes || {}).forEach(([key, value]) => node.setAttribute(key, value));
+                if (text !== undefined) node.textContent = text;
+                return node;
+            };
+
+            const statusColumnSvg = document.getElementById('dash-status-column-chart');
+            const chartWidth = Math.max(620, monthlyStatuses.length * 90 + 90);
+            const chartHeight = 380;
+            const margin = { top: 24, right: 22, bottom: 110, left: 58 };
+            const plotWidth = chartWidth - margin.left - margin.right;
+            const plotHeight = chartHeight - margin.top - margin.bottom;
+            const maximum = Math.max(0, ...monthlyStatuses.map(item => item.Count));
+            const tickStep = Math.max(1, Math.ceil(Math.max(1, maximum) / 5));
+            const axisMaximum = Math.max(tickStep, Math.ceil(maximum / tickStep) * tickStep);
+            const monthNames = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
+            statusColumnSvg.setAttribute('viewBox', `0 0 ${chartWidth} ${chartHeight}`);
+
+            for (let value = 0; value <= axisMaximum; value += tickStep) {
+                const y = margin.top + plotHeight - (value / axisMaximum) * plotHeight;
+                statusColumnSvg.append(svgNode('line', { x1: margin.left, y1: y, x2: chartWidth - margin.right, y2: y, stroke: '#e2e8f0' }));
+                statusColumnSvg.append(svgNode('text', { x: margin.left - 9, y: y + 4, 'text-anchor': 'end', fill: '#64748b', 'font-size': '11' }, value));
+            }
+            statusColumnSvg.append(svgNode('line', { x1: margin.left, y1: margin.top, x2: margin.left, y2: chartHeight - margin.bottom, stroke: '#94a3b8' }));
+            statusColumnSvg.append(svgNode('line', { x1: margin.left, y1: chartHeight - margin.bottom, x2: chartWidth - margin.right, y2: chartHeight - margin.bottom, stroke: '#94a3b8' }));
+            statusColumnSvg.append(svgNode('text', { transform: `translate(15 ${margin.top + plotHeight / 2}) rotate(-90)`, 'text-anchor': 'middle', fill: '#64748b', 'font-size': '11' }, 'Số lượng yêu cầu'));
+
+            const groupWidth = monthlyStatuses.length ? plotWidth / monthlyStatuses.length : plotWidth;
+            const barWidth = groupWidth * .62;
+            monthlyStatuses.forEach((item, index) => {
+                const height = (item.Count / axisMaximum) * plotHeight;
+                const x = margin.left + groupWidth * index + (groupWidth - barWidth) / 2;
+                const bar = svgNode('rect', { x, y: margin.top + plotHeight - height, width: barWidth, height: Math.max(0, height), rx: 3, fill: colors[0] });
+                bar.append(svgNode('title', {}, `${item.Status}: ${item.Count} yêu cầu (${monthNames[Number(document.getElementById('dash-period-month').value) - 1]} ${selectedYear})`));
+                statusColumnSvg.append(bar);
+                statusColumnSvg.append(svgNode('text', { x: x + barWidth / 2, y: margin.top + plotHeight - height - 7, 'text-anchor': 'middle', fill: '#172b4d', 'font-size': '11', 'font-weight': '600' }, item.Count));
+                statusColumnSvg.append(svgNode('text', { transform: `translate(${x + barWidth / 2} ${chartHeight - margin.bottom + 14}) rotate(-35)`, 'text-anchor': 'end', fill: '#64748b', 'font-size': '10' }, item.Status));
+            });
+
+            const legend = svgNode('g', { transform: `translate(${chartWidth / 2 - 65}, ${chartHeight - 8})` });
+            legend.append(svgNode('rect', { x: 0, y: -10, width: 12, height: 12, rx: 2, fill: colors[0] }));
+            legend.append(svgNode('text', { x: 18, y: 0, fill: '#475569', 'font-size': '11' }, 'Số lượng yêu cầu'));
+            statusColumnSvg.append(legend);
+
+            const statusSvg = document.getElementById('dash-status-chart');
+            const statusLegend = document.getElementById('dash-status-legend');
+            const total = statuses.reduce((sum, item) => sum + item.Count, 0);
+            statusSvg.append(svgNode('circle', { cx: 120, cy: 120, r: 82, fill: 'none', stroke: '#e2e8f0', 'stroke-width': 34 }));
+            let offset = 0;
+            statuses.forEach((item, index) => {
+                const fraction = total > 0 ? item.Count / total : 0;
+                if (fraction > 0) {
+                    const circumference = 2 * Math.PI * 82;
+                    const segment = svgNode('circle', {
+                        cx: 120, cy: 120, r: 82, fill: 'none', stroke: colors[index % colors.length], 'stroke-width': 34,
+                        'stroke-dasharray': `${fraction * circumference} ${circumference}`,
+                        'stroke-dashoffset': -offset * circumference,
+                        transform: 'rotate(-90 120 120)'
+                    });
+                    segment.append(svgNode('title', {}, `${item.Status}: ${item.Count} (${(fraction * 100).toFixed(1)}%)`));
+                    statusSvg.append(segment);
+                    offset += fraction;
+                }
+                const listItem = document.createElement('li');
+                const swatch = document.createElement('span');
+                swatch.className = 'dash-legend-swatch';
+                swatch.style.backgroundColor = colors[index % colors.length];
+                swatch.setAttribute('aria-hidden', 'true');
+                const label = document.createElement('span');
+                label.textContent = `${item.Status}: ${item.Count} (${total ? (fraction * 100).toFixed(1) : '0.0'}%)`;
+                listItem.append(swatch, label);
+                statusLegend.append(listItem);
+            });
+            statusSvg.append(svgNode('text', { x: 120, y: 115, 'text-anchor': 'middle', fill: '#64748b', 'font-size': '12' }, 'Tổng yêu cầu'));
+            statusSvg.append(svgNode('text', { x: 120, y: 140, 'text-anchor': 'middle', fill: '#172b4d', 'font-size': '22', 'font-weight': '700' }, total));
+        })();
+    </script>
+}

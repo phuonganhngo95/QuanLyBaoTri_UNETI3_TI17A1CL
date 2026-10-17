@@ -1,83 +1,34 @@
 @model IEnumerable<QuanLyBaoTri_UNETI3_TI17A1CL.Models.KetQuaSuaChua>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Kết quả sửa chữa";
 }
 
-<h1>Index</h1>
-
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.MaYeuCau)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.NguyenNhan)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.CachKhacPhuc)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.ChiPhiLinhKien)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.ChiPhiNhanCong)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.KetQua)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.NgayCapNhat)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TongChiPhi)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.YeuCauSuaChua)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
+<h1>Kết quả sửa chữa</h1>
+@if (TempData["SuccessMessage"] is string success) { <div class="alert alert-success">@success</div> }
+@if (TempData["ErrorMessage"] is string error) { <div class="alert alert-danger">@error</div> }
+@if (ViewBag.CoQuyenQuanLy == true) { <p><a class="btn btn-primary" asp-action="Create">Ghi nhận kết quả</a></p> }
+<div class="table-responsive">
+<table class="table table-hover align-middle">
+    <thead><tr><th>Mã yêu cầu</th><th>Thiết bị</th><th>Nguyên nhân</th><th>Cách khắc phục</th><th>Chi phí linh kiện</th><th>Chi phí nhân công</th><th>Tổng chi phí</th><th>Kết quả</th><th>Ngày cập nhật</th><th>Trạng thái yêu cầu</th><th></th></tr></thead>
     <tbody>
-@foreach (var item in Model) {
+    @foreach (var item in Model)
+    {
         <tr>
-            <td>
-                @Html.DisplayFor(model => item.MaYeuCau)
+            <td>@item.MaYeuCau</td><td>@item.YeuCauSuaChua?.ThietBi?.TenThietBi</td><td>@item.NguyenNhan</td><td>@item.CachKhacPhuc</td>
+            <td class="text-nowrap">@item.ChiPhiLinhKien.ToString("N0") ₫</td><td class="text-nowrap">@item.ChiPhiNhanCong.ToString("N0") ₫</td>
+            <td class="text-nowrap">@item.TongChiPhi.ToString("N0") ₫</td><td>@item.KetQua</td><td class="text-nowrap">@item.NgayCapNhat.ToString("dd/MM/yyyy HH:mm")</td>
+            <td>@item.YeuCauSuaChua?.TrangThai
+                @if (ViewBag.LaDieuPhoi == true && item.KetQua == "Không sửa được" && item.YeuCauSuaChua?.TrangThai == "Đã sửa chữa")
+                {
+                    <form asp-action="XacNhanKhongSuaDuoc" asp-route-id="@item.MaKetQua" method="post" class="mt-1">
+                        <button type="submit" class="btn btn-sm btn-warning">Xác nhận không sửa được</button>
+                    </form>
+                }
             </td>
-            <td>
-                @Html.DisplayFor(model => item.NguyenNhan)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.CachKhacPhuc)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.ChiPhiLinhKien)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.ChiPhiNhanCong)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.KetQua)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.NgayCapNhat)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.TongChiPhi)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.YeuCauSuaChua)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.MaKetQua">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.MaKetQua">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.MaKetQua">Delete</a>
-            </td>
+            <td><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.MaKetQua">Chi tiết</a></td>
         </tr>
-}
+    }
     </tbody>
 </table>
+</div>

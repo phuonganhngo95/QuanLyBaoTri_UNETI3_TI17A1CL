@@ -1,80 +1,27 @@
 @model QuanLyBaoTri_UNETI3_TI17A1CL.Models.KetQuaSuaChua
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Chi tiết kết quả sửa chữa";
 }
 
-<h1>Details</h1>
-
-<div>
-    <h4>KetQuaSuaChua</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.MaYeuCau)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.MaYeuCau)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.NguyenNhan)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.NguyenNhan)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.CachKhacPhuc)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.CachKhacPhuc)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ChiPhiLinhKien)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ChiPhiLinhKien)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ChiPhiNhanCong)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ChiPhiNhanCong)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.KetQua)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.KetQua)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.NgayCapNhat)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.NgayCapNhat)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.TongChiPhi)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.TongChiPhi)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.YeuCauSuaChua)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.YeuCauSuaChua)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.MaKetQua">Edit</a> |
-    <a asp-action="Index">Back to List</a>
-</div>
+<h1>Chi tiết kết quả sửa chữa</h1>
+<dl class="row">
+    <dt class="col-sm-3">Mã yêu cầu</dt><dd class="col-sm-9">@Model.MaYeuCau</dd>
+    <dt class="col-sm-3">Thiết bị</dt><dd class="col-sm-9">@Model.YeuCauSuaChua?.ThietBi?.TenThietBi</dd>
+    <dt class="col-sm-3">Nguyên nhân</dt><dd class="col-sm-9">@Model.NguyenNhan</dd>
+    <dt class="col-sm-3">Cách khắc phục</dt><dd class="col-sm-9">@Model.CachKhacPhuc</dd>
+    <dt class="col-sm-3">Chi phí linh kiện</dt><dd class="col-sm-9">@Model.ChiPhiLinhKien.ToString("N0") ₫</dd>
+    <dt class="col-sm-3">Chi phí nhân công</dt><dd class="col-sm-9">@Model.ChiPhiNhanCong.ToString("N0") ₫</dd>
+    <dt class="col-sm-3">Tổng chi phí</dt><dd class="col-sm-9">@Model.TongChiPhi.ToString("N0") ₫</dd>
+    <dt class="col-sm-3">Kết quả</dt><dd class="col-sm-9">@Model.KetQua</dd>
+    <dt class="col-sm-3">Ngày cập nhật</dt><dd class="col-sm-9">@Model.NgayCapNhat.ToString("dd/MM/yyyy HH:mm")</dd>
+    <dt class="col-sm-3">Trạng thái yêu cầu</dt><dd class="col-sm-9">@Model.YeuCauSuaChua?.TrangThai</dd>
+</dl>
+@if (ViewBag.ChoXacNhan == true)
+{
+    <div class="alert alert-warning">Chờ Điều phối kỹ thuật xác nhận trước khi thiết bị được chuyển sang trạng thái ngừng sử dụng.</div>
+    <form asp-action="XacNhanKhongSuaDuoc" asp-route-id="@Model.MaKetQua" method="post">
+        <button type="submit" class="btn btn-warning">Xác nhận không sửa được</button>
+    </form>
+}
+<div class="mt-3"><a class="btn btn-outline-secondary" asp-action="Index">Quay lại danh sách</a></div>

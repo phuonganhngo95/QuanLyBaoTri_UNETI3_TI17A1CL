@@ -1,0 +1,44 @@
+@model QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels.ThongKeViewModel
+
+@{
+    ViewData["Title"] = "Thống kê sửa chữa";
+}
+
+<h1>Thống kê sửa chữa</h1>
+<p class="text-muted">Sửa chữa thành công được xác định bởi kết quả “Hoàn thành”; tỷ lệ lấy số yêu cầu có kết quả làm mẫu số. Thời gian xử lý tính từ ngày gửi đến ngày cập nhật kết quả. Thống kê lịch theo tháng dùng thời điểm bắt đầu, không tính lịch đã hủy.</p>
+
+<div class="row g-4">
+    @foreach (var group in Model.CacNhom)
+    {
+        <div class="col-12">
+            <section class="card shadow-sm">
+                <div class="card-header bg-white"><h2 class="h5 mb-0">@group.TieuDe</h2></div>
+                @if (group.DuLieu.Count == 0)
+                {
+                    <div class="card-body text-muted">Chưa có dữ liệu.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead><tr><th>Nội dung</th><th class="text-end">@group.TenCotGiaTri</th></tr></thead>
+                            <tbody>
+                                @foreach (var item in group.DuLieu)
+                                {
+                                    var formatted = group.KieuGiaTri switch
+                                    {
+                                        "tien" => item.GiaTri.ToString("N0") + " ₫",
+                                        "ngay" => item.GiaTri.ToString("N1") + " ngày",
+                                        "phantram" => item.GiaTri.ToString("P1"),
+                                        _ => item.GiaTri.ToString("N0")
+                                    };
+                                    <tr><td>@item.Nhan</td><td class="text-end text-nowrap">@formatted</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+        </div>
+    }
+</div>
