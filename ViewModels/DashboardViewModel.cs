@@ -16,7 +16,8 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels
         public int SelectedYear { get; set; }
         public int SelectedMonth { get; set; }
         public List<int> AvailableYears { get; set; } = new();
-        public List<DashboardRequestStatusViewModel> MonthlyRequestStatuses { get; set; } = new();
+        public List<string> AvailableRequestStatuses { get; set; } = new();
+        public List<DashboardRequestStatusPeriodViewModel> RequestStatusPeriods { get; set; } = new();
         public List<DashboardRequestStatusViewModel> RequestStatuses { get; set; } = new();
         public string? SearchQuery { get; set; }
         public List<DashboardSearchResultViewModel> SearchResults { get; set; } = new();
@@ -24,6 +25,14 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels
 
     public class DashboardRequestStatusViewModel
     {
+        public string Status { get; set; } = string.Empty;
+        public int Count { get; set; }
+    }
+
+    public class DashboardRequestStatusPeriodViewModel
+    {
+        public int Year { get; set; }
+        public int Month { get; set; }
         public string Status { get; set; } = string.Empty;
         public int Count { get; set; }
     }

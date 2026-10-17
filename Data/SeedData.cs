@@ -51,9 +51,9 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Data
 
             var taiKhoans = new List<TaiKhoan>
             {
-                new() { MaTaiKhoan = 1, TenDangNhap = "admin", MatKhau = BamMatKhau(MatKhauMau), HoTen = "Quản trị hệ thống", Email = "admin@uneti.edu.vn", VaiTro = VaiTro.Admin, TrangThai = TrangThaiTaiKhoan.HoatDong },
-                new() { MaTaiKhoan = 2, TenDangNhap = "dieuphoi1", MatKhau = BamMatKhau(MatKhauMau), HoTen = "Nguyễn Minh Khôi", Email = "dieuphoi1@uneti.edu.vn", VaiTro = VaiTro.DieuPhoi, TrangThai = TrangThaiTaiKhoan.HoatDong },
-                new() { MaTaiKhoan = 3, TenDangNhap = "dieuphoi2", MatKhau = BamMatKhau(MatKhauMau), HoTen = "Trần Thu Hương", Email = "dieuphoi2@uneti.edu.vn", VaiTro = VaiTro.DieuPhoi, TrangThai = TrangThaiTaiKhoan.HoatDong }
+                new() { MaTaiKhoan = 1, TenDangNhap = "admin", MatKhau = BamMatKhau(MatKhauMau), HoTen = "Quản trị hệ thống", Email = "admin@system.gmail.com", VaiTro = VaiTro.Admin, TrangThai = TrangThaiTaiKhoan.HoatDong },
+                new() { MaTaiKhoan = 2, TenDangNhap = "dieuphoi1", MatKhau = BamMatKhau(MatKhauMau), HoTen = "Nguyễn Minh Khôi", Email = "dieuphoi1@dp.gmail.com", VaiTro = VaiTro.DieuPhoi, TrangThai = TrangThaiTaiKhoan.HoatDong },
+                new() { MaTaiKhoan = 3, TenDangNhap = "dieuphoi2", MatKhau = BamMatKhau(MatKhauMau), HoTen = "Trần Thu Hương", Email = "dieuphoi2@dp.gmail.com", VaiTro = VaiTro.DieuPhoi, TrangThai = TrangThaiTaiKhoan.HoatDong }
             };
             for (int i = 0; i < 20; i++)
             {
@@ -63,7 +63,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Data
                     TenDangNhap = $"user{i + 1:D2}",
                     MatKhau = BamMatKhau(MatKhauMau),
                     HoTen = hoTens[i],
-                    Email = $"user{i + 1:D2}@uneti.edu.vn",
+                    Email = $"user{i + 1:D2}@user.gmail.com",
                     VaiTro = VaiTro.NguoiDung,
                     TrangThai = i != 19 ? TrangThaiTaiKhoan.HoatDong : TrangThaiTaiKhoan.BiKhoa   // user20 bị khóa để test đăng nhập
                 });
@@ -80,8 +80,8 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Data
             );
 
             // ======================= 3. NGƯỜI YÊU CẦU (ID 1..20, 5 đơn vị x 4 người) =======================
-            var donVis = new[] { "Khoa Công nghệ thông tin", "Phòng Hành chính", "Phòng Đào tạo", "Khoa Điện - Điện tử", "Phòng Kế toán" };
-            var chucVus = new[] { "Giảng viên", "Chuyên viên", "Trưởng bộ môn", "Nhân viên" };
+            var donVis = new[] { "Phòng IT", "Phòng Hành chính", "Phòng Truyền Thông", "Phòng Nhân Sự", "Phòng Kế toán" };
+            var chucVus = new[] { "Phó Phòng", "Chuyên viên", "Trưởng phòng", "Nhân viên" };
 
             var nguoiYeuCaus = new List<NguoiYeuCau>();
             for (int i = 0; i < 20; i++)

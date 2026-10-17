@@ -40,7 +40,6 @@
     .dash-search-wrap { position: relative; }
     .dash-search-results { background: #fff; border: 1px solid #d5deeb; border-radius: 10px; box-shadow: 0 8px 24px rgba(31, 41, 55, .16); display: none; left: 0; max-height: min(60vh, 420px); overflow-y: auto; position: absolute; right: 0; top: calc(100% + 6px); z-index: 1200; }
     .dash-search-results.is-open { display: block; }
-    .dash-search-message { color: var(--qt-muted); font-size: .9rem; padding: .8rem 1rem; }
     .dash-search-result { align-items: center; color: #172b4d; display: flex; gap: .75rem; padding: .7rem .85rem; text-decoration: none; }
     .dash-search-result:hover, .dash-search-result:focus, .dash-search-result.is-active { background: #eef4ff; color: #123b88; outline: none; }
     .dash-search-result-icon { align-items: center; background: #e8f0ff; border-radius: 8px; color: var(--qt-primary); display: flex; flex: 0 0 38px; height: 38px; justify-content: center; }
@@ -126,7 +125,6 @@
                 </article>
             }
         </div>
-        <p class="dash-metrics-note">Mười chỉ số giữ nguyên kỳ tính hiện có; bộ lọc năm chỉ áp dụng cho biểu đồ yêu cầu.</p>
     </section>
 
     <section class="row g-3 mt-1" aria-label="Biểu đồ Dashboard">
@@ -134,40 +132,34 @@
             <article class="dash-chart-panel">
                 <div class="dash-chart-heading">
                     <h2 class="dash-chart-title">Số lượng yêu cầu sửa chữa theo trạng thái</h2>
-                    <form method="get" action="@Url.Action("Index", "Dashboard")" class="dash-period-filter" id="dash-period-filter">
-                        <select id="dash-period-month" name="month" class="form-select" aria-label="Tháng báo cáo" onchange="this.form.submit()">
+                        <div class="dash-period-filter" id="dash-period-filter">
+                        <select id="dash-period-month" class="form-select" aria-label="Tháng báo cáo">
                             @for (var month = 1; month <= 12; month++)
                             {
                                 <option value="@month" selected="@(Model.SelectedMonth == month)">Tháng @month.ToString("00")</option>
                             }
                         </select>
-                        <select id="dash-period-year" name="year" class="form-select" aria-label="Năm báo cáo" onchange="this.form.submit()">
+                        <select id="dash-period-year" class="form-select" aria-label="Năm báo cáo">
                             @foreach (var year in Model.AvailableYears)
                             {
                                 <option value="@year" selected="@(Model.SelectedYear == year)">@year</option>
                             }
                         </select>
-                    </form>
+                        </div>
                 </div>
                 <div class="dash-chart-scroll"><svg id="dash-status-column-chart" class="dash-status-column-chart" role="img" aria-label="Số lượng yêu cầu sửa chữa theo trạng thái trong tháng"></svg></div>
-                @if (Model.MonthlyRequestStatuses.All(status => status.Count == 0))
-                {
-                    <p class="dash-empty">Tháng này chưa có yêu cầu sửa chữa.</p>
-                }
+                <p id="dash-month-empty" class="dash-empty" hidden>Tháng này chưa có yêu cầu sửa chữa.</p>
             </article>
         </div>
         <div class="col-12 col-xl-4">
             <article class="dash-chart-panel">
                 <h2 class="dash-chart-title">Yêu cầu sửa chữa theo trạng thái</h2>
-                <p class="dash-chart-caption">Trạng thái yêu cầu được gửi trong năm @Model.SelectedYear</p>
+                <p id="dash-donut-caption" class="dash-chart-caption">Trạng thái yêu cầu được gửi trong năm @Model.SelectedYear</p>
                 <div class="dash-donut-wrap">
                     <svg id="dash-status-chart" class="dash-donut" viewBox="0 0 240 240" role="img" aria-label="Biểu đồ vòng trạng thái yêu cầu sửa chữa"></svg>
                     <ul id="dash-status-legend" class="dash-status-legend" aria-label="Chú giải trạng thái"></ul>
                 </div>
-                @if (Model.RequestStatuses.Count == 0)
-                {
-                    <p class="dash-empty">Năm này chưa có yêu cầu.</p>
-                }
+                <p id="dash-year-empty" class="dash-empty" hidden>Năm này chưa có yêu cầu.</p>
             </article>
         </div>
     </section>
@@ -342,10 +334,25 @@
                 searchInput.setAttribute('aria-expanded', 'true');
             }
 
-            const monthlyStatuses = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyRequestStatuses));
-            const statuses = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.RequestStatuses));
-            const selectedYear = @Model.SelectedYear;
-            const colors = ['#1d4ed8', '#38bdf8', '#0f766e', '#f59e0b', '#8b5cf6', '#ef4444', '#64748b'];
+            const periodStatusCounts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.RequestStatusPeriods));
+            const availableStatuses = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.AvailableRequestStatuses));
+            const initialYear = @Model.SelectedYear;
+            const initialMonth = @Model.SelectedMonth;
+            const colors = ['#1d4ed8', '#38bdf8', '#0f766e', '#f59e0b', '#8b5cf6', '#ef4444', '#64748b', '#6366f1', '#14b8a6', '#a855f7', '#ea580c', '#0891b2'];
+            const statusColors = {
+                'Chờ sửa chữa': '#2563EB',
+                'Chờ tiếp nhận': '#06B6D4',
+                'Đã hủy': '#0D9488',
+                'Đã sửa chữa': '#F59E0B',
+                'Đã tiếp nhận': '#8B5CF6',
+                'Hoàn thành': '#EF4444',
+                'Không sửa được': '#64748B',
+                'Từ chối': '#6366F1',
+                'Đang tiếp nhận': '#0EA5E9',
+                'Đang sửa chữa': '#D946EF',
+                'Chờ xử lý': '#84CC16'
+            };
+            const colorForStatus = status => statusColors[status] || colors[(availableStatuses.indexOf(status) >= 0 ? availableStatuses.indexOf(status) : 0) % colors.length];
             const namespace = 'http://www.w3.org/2000/svg';
 
             const svgNode = (name, attributes, text) => {
@@ -356,74 +363,115 @@
             };
 
             const statusColumnSvg = document.getElementById('dash-status-column-chart');
-            const chartWidth = Math.max(620, monthlyStatuses.length * 90 + 90);
-            const chartHeight = 380;
-            const margin = { top: 24, right: 22, bottom: 110, left: 58 };
-            const plotWidth = chartWidth - margin.left - margin.right;
-            const plotHeight = chartHeight - margin.top - margin.bottom;
-            const maximum = Math.max(0, ...monthlyStatuses.map(item => item.Count));
-            const tickStep = Math.max(1, Math.ceil(Math.max(1, maximum) / 5));
-            const axisMaximum = Math.max(tickStep, Math.ceil(maximum / tickStep) * tickStep);
             const monthNames = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
-            statusColumnSvg.setAttribute('viewBox', `0 0 ${chartWidth} ${chartHeight}`);
-
-            for (let value = 0; value <= axisMaximum; value += tickStep) {
-                const y = margin.top + plotHeight - (value / axisMaximum) * plotHeight;
-                statusColumnSvg.append(svgNode('line', { x1: margin.left, y1: y, x2: chartWidth - margin.right, y2: y, stroke: '#e2e8f0' }));
-                statusColumnSvg.append(svgNode('text', { x: margin.left - 9, y: y + 4, 'text-anchor': 'end', fill: '#64748b', 'font-size': '11' }, value));
-            }
-            statusColumnSvg.append(svgNode('line', { x1: margin.left, y1: margin.top, x2: margin.left, y2: chartHeight - margin.bottom, stroke: '#94a3b8' }));
-            statusColumnSvg.append(svgNode('line', { x1: margin.left, y1: chartHeight - margin.bottom, x2: chartWidth - margin.right, y2: chartHeight - margin.bottom, stroke: '#94a3b8' }));
-            statusColumnSvg.append(svgNode('text', { transform: `translate(15 ${margin.top + plotHeight / 2}) rotate(-90)`, 'text-anchor': 'middle', fill: '#64748b', 'font-size': '11' }, 'Số lượng yêu cầu'));
-
-            const groupWidth = monthlyStatuses.length ? plotWidth / monthlyStatuses.length : plotWidth;
-            const barWidth = groupWidth * .62;
-            monthlyStatuses.forEach((item, index) => {
-                const height = (item.Count / axisMaximum) * plotHeight;
-                const x = margin.left + groupWidth * index + (groupWidth - barWidth) / 2;
-                const bar = svgNode('rect', { x, y: margin.top + plotHeight - height, width: barWidth, height: Math.max(0, height), rx: 3, fill: colors[0] });
-                bar.append(svgNode('title', {}, `${item.Status}: ${item.Count} yêu cầu (${monthNames[Number(document.getElementById('dash-period-month').value) - 1]} ${selectedYear})`));
-                statusColumnSvg.append(bar);
-                statusColumnSvg.append(svgNode('text', { x: x + barWidth / 2, y: margin.top + plotHeight - height - 7, 'text-anchor': 'middle', fill: '#172b4d', 'font-size': '11', 'font-weight': '600' }, item.Count));
-                statusColumnSvg.append(svgNode('text', { transform: `translate(${x + barWidth / 2} ${chartHeight - margin.bottom + 14}) rotate(-35)`, 'text-anchor': 'end', fill: '#64748b', 'font-size': '10' }, item.Status));
-            });
-
-            const legend = svgNode('g', { transform: `translate(${chartWidth / 2 - 65}, ${chartHeight - 8})` });
-            legend.append(svgNode('rect', { x: 0, y: -10, width: 12, height: 12, rx: 2, fill: colors[0] }));
-            legend.append(svgNode('text', { x: 18, y: 0, fill: '#475569', 'font-size': '11' }, 'Số lượng yêu cầu'));
-            statusColumnSvg.append(legend);
-
             const statusSvg = document.getElementById('dash-status-chart');
             const statusLegend = document.getElementById('dash-status-legend');
-            const total = statuses.reduce((sum, item) => sum + item.Count, 0);
-            statusSvg.append(svgNode('circle', { cx: 120, cy: 120, r: 82, fill: 'none', stroke: '#e2e8f0', 'stroke-width': 34 }));
-            let offset = 0;
-            statuses.forEach((item, index) => {
-                const fraction = total > 0 ? item.Count / total : 0;
-                if (fraction > 0) {
-                    const circumference = 2 * Math.PI * 82;
-                    const segment = svgNode('circle', {
-                        cx: 120, cy: 120, r: 82, fill: 'none', stroke: colors[index % colors.length], 'stroke-width': 34,
-                        'stroke-dasharray': `${fraction * circumference} ${circumference}`,
-                        'stroke-dashoffset': -offset * circumference,
-                        transform: 'rotate(-90 120 120)'
-                    });
-                    segment.append(svgNode('title', {}, `${item.Status}: ${item.Count} (${(fraction * 100).toFixed(1)}%)`));
-                    statusSvg.append(segment);
-                    offset += fraction;
+            const monthFilter = document.getElementById('dash-period-month');
+            const yearFilter = document.getElementById('dash-period-year');
+            const monthEmpty = document.getElementById('dash-month-empty');
+            const yearEmpty = document.getElementById('dash-year-empty');
+            const donutCaption = document.getElementById('dash-donut-caption');
+
+            const getCounts = (year, month = null) => {
+                const counts = new Map(availableStatuses.map(status => [status, 0]));
+                periodStatusCounts.forEach(item => {
+                    if (item.Year === year && (month === null || item.Month === month)) {
+                        counts.set(item.Status, (counts.get(item.Status) || 0) + item.Count);
+                    }
+                });
+                return availableStatuses.map(status => ({ Status: status, Count: counts.get(status) || 0 }));
+            };
+
+            const drawColumns = (year, month) => {
+                const items = getCounts(year, month);
+                const chartWidth = Math.max(620, items.length * 110 + 90);
+                const chartHeight = 405;
+                const margin = { top: 24, right: 22, bottom: 125, left: 58 };
+                const plotWidth = chartWidth - margin.left - margin.right;
+                const plotHeight = chartHeight - margin.top - margin.bottom;
+                const maximum = Math.max(0, ...items.map(item => item.Count));
+                const tickStep = Math.max(1, Math.ceil(Math.max(1, maximum) / 5));
+                const axisMaximum = Math.max(tickStep, Math.ceil(maximum / tickStep) * tickStep);
+                statusColumnSvg.replaceChildren();
+                statusColumnSvg.setAttribute('viewBox', `0 0 ${chartWidth} ${chartHeight}`);
+                for (let value = 0; value <= axisMaximum; value += tickStep) {
+                    const y = margin.top + plotHeight - (value / axisMaximum) * plotHeight;
+                    statusColumnSvg.append(svgNode('line', { x1: margin.left, y1: y, x2: chartWidth - margin.right, y2: y, stroke: '#e2e8f0' }));
+                    statusColumnSvg.append(svgNode('text', { x: margin.left - 9, y: y + 4, 'text-anchor': 'end', fill: '#64748b', 'font-size': '11' }, value));
                 }
-                const listItem = document.createElement('li');
-                const swatch = document.createElement('span');
-                swatch.className = 'dash-legend-swatch';
-                swatch.style.backgroundColor = colors[index % colors.length];
-                swatch.setAttribute('aria-hidden', 'true');
-                const label = document.createElement('span');
-                label.textContent = `${item.Status}: ${item.Count} (${total ? (fraction * 100).toFixed(1) : '0.0'}%)`;
-                listItem.append(swatch, label);
-                statusLegend.append(listItem);
+                statusColumnSvg.append(svgNode('line', { x1: margin.left, y1: margin.top, x2: margin.left, y2: chartHeight - margin.bottom, stroke: '#94a3b8' }));
+                statusColumnSvg.append(svgNode('line', { x1: margin.left, y1: chartHeight - margin.bottom, x2: chartWidth - margin.right, y2: chartHeight - margin.bottom, stroke: '#94a3b8' }));
+                statusColumnSvg.append(svgNode('text', { transform: `translate(15 ${margin.top + plotHeight / 2}) rotate(-90)`, 'text-anchor': 'middle', fill: '#64748b', 'font-size': '11' }, 'Số lượng yêu cầu'));
+                const groupWidth = items.length ? plotWidth / items.length : plotWidth;
+                const barWidth = groupWidth * .62;
+                items.forEach((item, index) => {
+                    const height = (item.Count / axisMaximum) * plotHeight;
+                    const x = margin.left + groupWidth * index + (groupWidth - barWidth) / 2;
+                    const color = colorForStatus(item.Status);
+                    const bar = svgNode('rect', { x, y: margin.top + plotHeight - height, width: barWidth, height: Math.max(0, height), rx: 3, fill: color });
+                    bar.append(svgNode('title', {}, `${item.Status}: ${item.Count} yêu cầu (${monthNames[month - 1]} ${year})`));
+                    statusColumnSvg.append(bar);
+                    statusColumnSvg.append(svgNode('text', { x: x + barWidth / 2, y: margin.top + plotHeight - height - 7, 'text-anchor': 'middle', fill: '#172b4d', 'font-size': '11', 'font-weight': '600' }, item.Count));
+                    statusColumnSvg.append(svgNode('text', { transform: `translate(${x + barWidth / 2} ${chartHeight - margin.bottom + 14}) rotate(-35)`, 'text-anchor': 'end', fill: '#64748b', 'font-size': '10' }, item.Status));
+                });
+                const legend = svgNode('g', { transform: `translate(${chartWidth / 2 - 260}, ${chartHeight - 34})` });
+                items.forEach((item, index) => {
+                    const x = (index % 4) * 130;
+                    const y = Math.floor(index / 4) * 18;
+                    legend.append(svgNode('rect', { x, y: y - 10, width: 12, height: 12, rx: 2, fill: colorForStatus(item.Status) }));
+                    legend.append(svgNode('text', { x: x + 18, y, fill: '#475569', 'font-size': '10' }, item.Status));
+                });
+                statusColumnSvg.append(legend);
+                monthEmpty.hidden = items.some(item => item.Count > 0);
+            };
+
+            const drawDonut = year => {
+                const items = getCounts(year);
+                const total = items.reduce((sum, item) => sum + item.Count, 0);
+                statusSvg.replaceChildren();
+                statusLegend.replaceChildren();
+                statusSvg.append(svgNode('circle', { cx: 120, cy: 120, r: 82, fill: 'none', stroke: '#e2e8f0', 'stroke-width': 34 }));
+                let offset = 0;
+                items.forEach(item => {
+                    const fraction = total > 0 ? item.Count / total : 0;
+                    const color = colorForStatus(item.Status);
+                    if (fraction > 0) {
+                        const circumference = 2 * Math.PI * 82;
+                        const segment = svgNode('circle', {
+                            cx: 120, cy: 120, r: 82, fill: 'none', stroke: color, 'stroke-width': 34,
+                            'stroke-dasharray': `${fraction * circumference} ${circumference}`,
+                            'stroke-dashoffset': -offset * circumference,
+                            transform: 'rotate(-90 120 120)'
+                        });
+                        segment.append(svgNode('title', {}, `${item.Status}: ${item.Count} (${(fraction * 100).toFixed(1)}%)`));
+                        statusSvg.append(segment);
+                        offset += fraction;
+                    }
+                    const listItem = document.createElement('li');
+                    const swatch = document.createElement('span');
+                    swatch.className = 'dash-legend-swatch';
+                    swatch.style.backgroundColor = color;
+                    swatch.setAttribute('aria-hidden', 'true');
+                    const label = document.createElement('span');
+                    label.textContent = `${item.Status}: ${item.Count} (${total ? (fraction * 100).toFixed(1) : '0.0'}%)`;
+                    listItem.append(swatch, label);
+                    statusLegend.append(listItem);
+                });
+                statusSvg.append(svgNode('text', { x: 120, y: 115, 'text-anchor': 'middle', fill: '#64748b', 'font-size': '12' }, 'Tổng yêu cầu'));
+                statusSvg.append(svgNode('text', { x: 120, y: 140, 'text-anchor': 'middle', fill: '#172b4d', 'font-size': '22', 'font-weight': '700' }, total));
+                donutCaption.textContent = `Trạng thái yêu cầu được gửi trong năm ${year}`;
+                yearEmpty.hidden = total > 0;
+            };
+
+            const currentYear = () => Number(yearFilter.value);
+            const currentMonth = () => Number(monthFilter.value);
+            drawColumns(initialYear, initialMonth);
+            drawDonut(initialYear);
+            monthFilter.addEventListener('change', () => drawColumns(currentYear(), currentMonth()));
+            yearFilter.addEventListener('change', () => {
+                drawColumns(currentYear(), currentMonth());
+                drawDonut(currentYear());
             });
-            statusSvg.append(svgNode('text', { x: 120, y: 115, 'text-anchor': 'middle', fill: '#64748b', 'font-size': '12' }, 'Tổng yêu cầu'));
-            statusSvg.append(svgNode('text', { x: 120, y: 140, 'text-anchor': 'middle', fill: '#172b4d', 'font-size': '22', 'font-weight': '700' }, total));
         })();
     </script>
 }

@@ -46,34 +46,35 @@ public class DashboardController : Controller
         model.AvailableYears = requestYears.Append(now.Year).Append(selectedYear)
             .Distinct().OrderByDescending(value => value).ToList();
 
-        var selectedYearStart = new DateTime(selectedYear, 1, 1);
-        var selectedYearEnd = selectedYearStart.AddYears(1);
-        model.RequestStatuses = await _context.YeuCauSuaChua.AsNoTracking()
-            .Where(y => y.NgayGui >= selectedYearStart && y.NgayGui < selectedYearEnd)
-            .GroupBy(y => y.TrangThai)
-            .OrderBy(group => group.Key)
-            .Select(group => new DashboardRequestStatusViewModel
+        var allRequestStatuses = await _context.YeuCauSuaChua.AsNoTracking()
+            .Select(y => y.TrangThai).Distinct().OrderBy(status => status).ToListAsync();
+        model.AvailableRequestStatuses = allRequestStatuses;
+
+        var statusPeriodCounts = await _context.YeuCauSuaChua.AsNoTracking()
+            .GroupBy(y => new { Year = y.NgayGui.Year, Month = y.NgayGui.Month, y.TrangThai })
+            .Select(group => new DashboardRequestStatusPeriodViewModel
             {
-                Status = group.Key,
+                Year = group.Key.Year,
+                Month = group.Key.Month,
+                Status = group.Key.TrangThai,
                 Count = group.Count()
             })
             .ToListAsync();
 
-        var selectedPeriodStart = new DateTime(selectedYear, selectedMonth, 1);
-        var selectedPeriodEnd = selectedPeriodStart.AddMonths(1);
-        var systemStatuses = await _context.YeuCauSuaChua.AsNoTracking()
-            .Select(y => y.TrangThai).Distinct().OrderBy(status => status).ToListAsync();
-        var countsByStatus = await _context.YeuCauSuaChua.AsNoTracking()
-            .Where(y => y.NgayGui >= selectedPeriodStart && y.NgayGui < selectedPeriodEnd)
-            .GroupBy(y => y.TrangThai)
-            .Select(group => new { Status = group.Key, Count = group.Count() })
-            .ToDictionaryAsync(item => item.Status, item => item.Count);
-
-        model.MonthlyRequestStatuses = systemStatuses.Select(status => new DashboardRequestStatusViewModel
+        model.RequestStatusPeriods = statusPeriodCounts;
+        model.RequestStatuses = statusPeriodCounts
+            .Where(item => item.Year == selectedYear)
+            .GroupBy(item => item.Status)
+            .Select(group => new DashboardRequestStatusViewModel
+            {
+                Status = group.Key,
+                Count = group.Sum(item => item.Count)
+            })
+            .ToList();
+        foreach (var status in allRequestStatuses.Where(status => model.RequestStatuses.All(item => item.Status != status)))
         {
-            Status = status,
-            Count = countsByStatus.GetValueOrDefault(status)
-        }).ToList();
+            model.RequestStatuses.Add(new DashboardRequestStatusViewModel { Status = status, Count = 0 });
+        }
 
         if (!string.IsNullOrWhiteSpace(query))
         {
