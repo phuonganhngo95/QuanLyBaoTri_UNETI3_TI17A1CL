@@ -1,78 +1,22 @@
-@model QuanLyBaoTri_UNETI3_TI17A1CL.Models.KetQuaSuaChua
+@model QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels.KetQuaSuaChuaCreateViewModel
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Ghi nhận kết quả sửa chữa";
 }
 
-<h1>Create</h1>
-
-<h4>KetQuaSuaChua</h4>
+<h1>Ghi nhận kết quả sửa chữa</h1>
 <hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-            <div class="form-group">
-                <label asp-for="MaYeuCau" class="control-label"></label>
-                <input asp-for="MaYeuCau" class="form-control" />
-                <span asp-validation-for="MaYeuCau" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="NguyenNhan" class="control-label"></label>
-                <input asp-for="NguyenNhan" class="form-control" />
-                <span asp-validation-for="NguyenNhan" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="CachKhacPhuc" class="control-label"></label>
-                <input asp-for="CachKhacPhuc" class="form-control" />
-                <span asp-validation-for="CachKhacPhuc" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="ChiPhiLinhKien" class="control-label"></label>
-                <input asp-for="ChiPhiLinhKien" class="form-control" />
-                <span asp-validation-for="ChiPhiLinhKien" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="ChiPhiNhanCong" class="control-label"></label>
-                <input asp-for="ChiPhiNhanCong" class="form-control" />
-                <span asp-validation-for="ChiPhiNhanCong" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="KetQua" class="control-label"></label>
-                <input asp-for="KetQua" class="form-control" />
-                <span asp-validation-for="KetQua" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="NgayCapNhat" class="control-label"></label>
-                <input asp-for="NgayCapNhat" class="form-control" />
-                <span asp-validation-for="NgayCapNhat" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="TongChiPhi" class="control-label"></label>
-                <input asp-for="TongChiPhi" class="form-control" />
-                <span asp-validation-for="TongChiPhi" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="YeuCauSuaChua" class="control-label"></label>
-                <input asp-for="YeuCauSuaChua" class="form-control" />
-                <span asp-validation-for="YeuCauSuaChua" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
-    </div>
-</div>
-
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
+<div class="row"><div class="col-md-6">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="mb-3"><label asp-for="MaYeuCau" class="form-label"></label><select asp-for="MaYeuCau" asp-items="ViewBag.MaYeuCau" class="form-select"><option value="">-- Chọn yêu cầu đã sửa chữa --</option></select><span asp-validation-for="MaYeuCau" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="MaLich" class="form-label"></label><select asp-for="MaLich" asp-items="ViewBag.MaLich" class="form-select"><option value="">-- Chọn lịch đã hoàn thành thuộc yêu cầu --</option></select><span asp-validation-for="MaLich" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="NguyenNhan" class="form-label"></label><textarea asp-for="NguyenNhan" rows="4" class="form-control"></textarea><span asp-validation-for="NguyenNhan" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="CachKhacPhuc" class="form-label"></label><textarea asp-for="CachKhacPhuc" rows="4" class="form-control"></textarea><span asp-validation-for="CachKhacPhuc" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="ChiPhiLinhKien" class="form-label"></label><input asp-for="ChiPhiLinhKien" class="form-control" /><span asp-validation-for="ChiPhiLinhKien" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="ChiPhiNhanCong" class="form-label"></label><input asp-for="ChiPhiNhanCong" class="form-control" /><span asp-validation-for="ChiPhiNhanCong" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="KetQua" class="form-label"></label><select asp-for="KetQua" class="form-select"><option value="Hoàn thành">Hoàn thành</option><option value="Không sửa được">Không sửa được</option></select><span asp-validation-for="KetQua" class="text-danger"></span></div>
+        <button type="submit" class="btn btn-primary">Lưu kết quả</button><a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+    </form>
+</div></div>
+@section Scripts { @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); } }
