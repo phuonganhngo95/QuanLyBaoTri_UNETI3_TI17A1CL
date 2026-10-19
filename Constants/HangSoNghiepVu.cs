@@ -1,14 +1,10 @@
 ﻿// Họ và tên: Ngô Phương Anh
 // Mã sinh viên: 23103100014
 // Nội dung thực hiện: Module 4 - Hằng số trạng thái/nghiệp vụ dùng chung cho tiếp nhận,
-// xét duyệt và quản lý luồng trạng thái yêu cầu sửa chữa.
-namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services
+// xét duyệt và quản lý luồng trạng thái yêu cầu sửa chữa
+namespace QuanLyBaoTri_UNETI3_TI17A1CL.Constants
 {
-    /// <summary>
-    /// Các giá trị chuỗi cố định (khớp với đề bài và Seed data). Module 5 có thể dùng lại
-    /// để tránh viết trực tiếp chuỗi "Chờ sửa chữa", "Đã tiếp nhận"... rải rác trong code.
-    /// </summary>
-    public static class HangSo
+    public static class HangSoNghiepVu
     {
         public static class VaiTro
         {
@@ -38,7 +34,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services
                 ChoTiepNhan, DaTiepNhan, ChoSuaChua, DaSuaChua, HoanThanh, KhongSuaDuoc, TuChoi, DaHuy
             };
 
-            /// <summary>Các trạng thái được coi là "đang xử lý" (chưa kết thúc).</summary>
+            // Các trạng thái được coi là "đang xử lý" 
             public static readonly string[] DangXuLy =
             {
                 ChoTiepNhan, DaTiepNhan, ChoSuaChua, DaSuaChua
@@ -83,16 +79,16 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services
             public const string KhongSuaDuoc = "Không sửa được";
         }
 
-        /// <summary>Các ngưỡng quy định trong đề bài (mục 8.5).</summary>
+        // Các ngưỡng quy định 
         public static class QuyDinh
         {
-            /// <summary>Số yêu cầu "Chờ sửa chữa" tối đa của một kỹ thuật viên (ví dụ 05).</summary>
+            // Số yêu cầu "Chờ sửa chữa" tối đa của kỹ thuật viên 
             public const int SoCongViecToiDaMoiKyThuatVien = 5;
 
-            /// <summary>Số lần sửa chữa Hoàn thành từ ngưỡng này trở lên thì cảnh báo thay thế/thanh lý.</summary>
+            // Số lần sửa chữa Hoàn thành từ ngưỡng này trở lên thì cảnh báo thay thế/thanh lý
             public const int SoLanHongDeCanhBao = 3;
 
-            /// <summary>Khoảng thời gian xét thiết bị hỏng lặp lại (tháng).</summary>
+            // Khoảng thời gian xét thiết bị hỏng lặp lại/tháng
             public const int SoThangXetHongLap = 12;
 
             public const int KichThuocTrang = 10;

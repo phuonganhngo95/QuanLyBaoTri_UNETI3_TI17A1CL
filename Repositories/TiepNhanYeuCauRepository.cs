@@ -1,11 +1,12 @@
 ﻿// Họ và tên: Ngô Phương Anh
 // Mã sinh viên: 23103100014
 // Nội dung thực hiện: Module 4 - Truy vấn LINQ cho danh sách, chi tiết, xét duyệt yêu cầu;
-// đếm công việc đang xử lý của kỹ thuật viên và số lần sửa chữa của thiết bị trong 12 tháng.
+// đếm công việc đang xử lý của kỹ thuật viên và số lần sửa chữa của thiết bị
 using Microsoft.EntityFrameworkCore;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Services;
 using QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels;
+using QuanLyBaoTri_UNETI3_TI17A1CL.Constants;
 
 namespace QuanLyBaoTri_UNETI3_TI17A1CL.Repositories
 {
@@ -28,7 +29,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Repositories
                 .AsNoTracking();
         }
 
-        // Yêu cầu + người yêu cầu (kèm tài khoản) + thiết bị để kiểm tra điều kiện tiếp nhận
+        // Yêu cầu + người yêu cầu + thiết bị để kiểm tra điều kiện tiếp nhận
         public async Task<YeuCauSuaChua?> GetByIdWithDetailsAsync(int maYeuCau)
         {
             return await _context.YeuCauSuaChua
@@ -80,33 +81,34 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Repositories
                 .ToListAsync();
         }
 
-        // ------------------------------------------------------------------
         // Thiết bị hỏng lặp lại: đếm yêu cầu có kết quả "Hoàn thành" trong 12 tháng gần nhất
-        // ------------------------------------------------------------------
         public async Task<int> CountSoLanSuaThanhCongAsync(int maThietBi, DateTime fromDate)
         {
+            var denNgay = DateTime.Now;
             return await _context.YeuCauSuaChua
                 .AsNoTracking()
                 .CountAsync(y => y.MaThietBi == maThietBi
-                              && y.TrangThai == HangSo.TrangThaiYeuCau.HoanThanh
+                              && y.TrangThai == HangSoNghiepVu.TrangThaiYeuCau.HoanThanh
                               && y.KetQuaSuaChua != null
-                              && y.KetQuaSuaChua.KetQua == HangSo.KetQuaSuaChua.HoanThanh
-                              && y.KetQuaSuaChua.NgayCapNhat >= fromDate);
+                              && y.KetQuaSuaChua.KetQua == HangSoNghiepVu.KetQuaSuaChua.HoanThanh
+                              && y.KetQuaSuaChua.NgayCapNhat >= fromDate
+                              && y.KetQuaSuaChua.NgayCapNhat <= denNgay);
         }
 
-        // Một truy vấn GroupBy cho cả trang, tránh gọi CSDL lặp theo từng dòng (N+1)
         public async Task<Dictionary<int, int>> CountSoLanSuaThanhCongTheoThietBiAsync(IEnumerable<int> maThietBis, DateTime fromDate)
         {
             var ids = maThietBis.Distinct().ToList();
             if (ids.Count == 0) return new Dictionary<int, int>();
+            var denNgay = DateTime.Now;
 
             return await _context.YeuCauSuaChua
                 .AsNoTracking()
                 .Where(y => ids.Contains(y.MaThietBi)
-                         && y.TrangThai == HangSo.TrangThaiYeuCau.HoanThanh
+                         && y.TrangThai == HangSoNghiepVu.TrangThaiYeuCau.HoanThanh
                          && y.KetQuaSuaChua != null
-                         && y.KetQuaSuaChua.KetQua == HangSo.KetQuaSuaChua.HoanThanh
-                         && y.KetQuaSuaChua.NgayCapNhat >= fromDate)
+                         && y.KetQuaSuaChua.KetQua == HangSoNghiepVu.KetQuaSuaChua.HoanThanh
+                         && y.KetQuaSuaChua.NgayCapNhat >= fromDate
+                         && y.KetQuaSuaChua.NgayCapNhat <= denNgay)
                 .GroupBy(y => y.MaThietBi)
                 .Select(g => new { MaThietBi = g.Key, So = g.Count() })
                 .ToDictionaryAsync(x => x.MaThietBi, x => x.So);
@@ -114,12 +116,14 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Repositories
 
         public async Task<List<ThietBiHongLapItem>> GetThietBiHongLapAsync(DateTime fromDate, int soLuong)
         {
+            var denNgay = DateTime.Now;
             return await _context.YeuCauSuaChua
                 .AsNoTracking()
-                .Where(y => y.TrangThai == HangSo.TrangThaiYeuCau.HoanThanh
+                .Where(y => y.TrangThai == HangSoNghiepVu.TrangThaiYeuCau.HoanThanh
                          && y.KetQuaSuaChua != null
-                         && y.KetQuaSuaChua.KetQua == HangSo.KetQuaSuaChua.HoanThanh
-                         && y.KetQuaSuaChua.NgayCapNhat >= fromDate)
+                         && y.KetQuaSuaChua.KetQua == HangSoNghiepVu.KetQuaSuaChua.HoanThanh
+                         && y.KetQuaSuaChua.NgayCapNhat >= fromDate
+                         && y.KetQuaSuaChua.NgayCapNhat <= denNgay)
                 .GroupBy(y => new
                 {
                     y.MaThietBi,
@@ -143,16 +147,14 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Repositories
                 .ToListAsync();
         }
 
-        // ------------------------------------------------------------------
         // Tải công việc kỹ thuật viên: số yêu cầu đang "Chờ sửa chữa" có lịch hiệu lực
-        // ------------------------------------------------------------------
         public async Task<int> CountCongViecDangXuLyAsync(string kyThuatVien)
         {
             return await _context.LichSuaChua
                 .AsNoTracking()
                 .Where(l => l.KyThuatVien == kyThuatVien
-                         && l.TrangThai == HangSo.TrangThaiLich.DaLenLich
-                         && l.YeuCauSuaChua!.TrangThai == HangSo.TrangThaiYeuCau.ChoSuaChua)
+                         && l.TrangThai == HangSoNghiepVu.TrangThaiLich.DaLenLich
+                         && l.YeuCauSuaChua!.TrangThai == HangSoNghiepVu.TrangThaiYeuCau.ChoSuaChua)
                 .Select(l => l.MaYeuCau)
                 .Distinct()
                 .CountAsync();
@@ -162,8 +164,8 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Repositories
         {
             return await _context.LichSuaChua
                 .AsNoTracking()
-                .Where(l => l.TrangThai == HangSo.TrangThaiLich.DaLenLich
-                         && l.YeuCauSuaChua!.TrangThai == HangSo.TrangThaiYeuCau.ChoSuaChua)
+                .Where(l => l.TrangThai == HangSoNghiepVu.TrangThaiLich.DaLenLich
+                         && l.YeuCauSuaChua!.TrangThai == HangSoNghiepVu.TrangThaiYeuCau.ChoSuaChua)
                 .GroupBy(l => l.KyThuatVien)
                 .Select(g => new { KyThuatVien = g.Key, So = g.Select(x => x.MaYeuCau).Distinct().Count() })
                 .ToDictionaryAsync(x => x.KyThuatVien, x => x.So);
@@ -173,7 +175,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Repositories
         {
             return await _context.LichSuaChua
                 .AsNoTracking()
-                .Where(l => l.TrangThai == HangSo.TrangThaiLich.DaHoanThanh)
+                .Where(l => l.TrangThai == HangSoNghiepVu.TrangThaiLich.DaHoanThanh)
                 .GroupBy(l => l.KyThuatVien)
                 .Select(g => new { KyThuatVien = g.Key, So = g.Count() })
                 .ToDictionaryAsync(x => x.KyThuatVien, x => x.So);
@@ -183,8 +185,9 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Repositories
         {
             return await _context.LichSuaChua
                 .AsNoTracking()
-                .Where(l => l.TrangThai == HangSo.TrangThaiLich.DaLenLich
-                         && l.YeuCauSuaChua!.TrangThai == HangSo.TrangThaiYeuCau.ChoSuaChua)
+                .Where(l => l.TrangThai == HangSoNghiepVu.TrangThaiLich.DaLenLich
+                         && l.YeuCauSuaChua!.TrangThai == HangSoNghiepVu.TrangThaiYeuCau.ChoSuaChua
+                         && l.ThoiGianBatDau >= DateTime.Now)
                 .GroupBy(l => l.KyThuatVien)
                 .Select(g => new { KyThuatVien = g.Key, GanNhat = g.Min(x => x.ThoiGianBatDau) })
                 .ToDictionaryAsync(x => x.KyThuatVien, x => x.GanNhat);
@@ -199,15 +202,29 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Repositories
                 .ToListAsync();
         }
 
-        // ------------------------------------------------------------------
         // Ghi trạng thái: điều kiện nằm trong câu UPDATE nên hai người bấm cùng lúc chỉ một người thành công
-        // ------------------------------------------------------------------
         public async Task<int> CapNhatTrangThaiAsync(int maYeuCau, string trangThaiCu, string trangThaiMoi,
             string nhanXet, DateTime ngayXuLy, bool chiKhiChuaXet)
         {
-            var q = _context.YeuCauSuaChua.Where(y => y.MaYeuCau == maYeuCau && y.TrangThai == trangThaiCu);
+            var q = _context.YeuCauSuaChua
+                .Where(y => y.MaYeuCau == maYeuCau && y.TrangThai == trangThaiCu);
+
             if (chiKhiChuaXet)
                 q = q.Where(y => y.NgayXuLy == null);
+
+            // Kiểm tra lần cuối ngay trong câu UPDATE để tránh tiếp nhận nếu thiết bị,
+            // hồ sơ hoặc tài khoản đã bị khóa/thay đổi sau khi Service đọc dữ liệu.
+            if (trangThaiMoi == HangSoNghiepVu.TrangThaiYeuCau.DaTiepNhan)
+            {
+                var homNay = DateTime.Today;
+                q = q.Where(y =>
+                    y.ThietBi != null && y.ThietBi.TrangThai == HangSoNghiepVu.TrangThaiThietBi.DangSuDung &&
+                    y.NguoiYeuCau != null && y.NguoiYeuCau.TrangThai == HangSoNghiepVu.TrangThaiHoatDong.HoatDong &&
+                    y.NguoiYeuCau.TaiKhoan != null &&
+                    y.NguoiYeuCau.TaiKhoan.TrangThai == HangSoNghiepVu.TrangThaiHoatDong.HoatDong &&
+                    (y.LoaiYeuCau != HangSoNghiepVu.LoaiYeuCau.BaoHanh ||
+                     (y.ThietBi.HanBaoHanh.HasValue && y.ThietBi.HanBaoHanh.Value >= homNay)));
+            }
 
             return await q.ExecuteUpdateAsync(s => s
                 .SetProperty(y => y.TrangThai, trangThaiMoi)

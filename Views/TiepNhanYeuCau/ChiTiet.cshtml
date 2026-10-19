@@ -2,6 +2,7 @@
 @* Mã sinh viên: 23103100014 *@
 @* Nội dung thực hiện: Module 4 - Xem chi tiết yêu cầu: thiết bị, bảo hành, lịch sửa chữa, kết quả và lịch sử thiết bị. *@
 @using QuanLyBaoTri_UNETI3_TI17A1CL.Services
+@using QuanLyBaoTri_UNETI3_TI17A1CL.Constants
 @using QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels
 @model ChiTietYeuCauViewModel
 @{
@@ -23,7 +24,7 @@
 {
     <div class="alert alert-danger mt-3 mb-0"><i class="bi bi-exclamation-triangle-fill"></i> @TempData["ErrorMessage"]</div>
 }
-@if (khanCap && HangSo.TrangThaiYeuCau.DangXuLy.Contains(Model.TrangThai))
+@if (khanCap && HangSoNghiepVu.TrangThaiYeuCau.DangXuLy.Contains(Model.TrangThai))
 {
     <div class="alert alert-danger mt-3 mb-0"><i class="bi bi-exclamation-octagon-fill"></i> <strong>Yêu cầu KHẨN CẤP</strong> - cần ưu tiên xử lý.</div>
 }
@@ -125,17 +126,17 @@
             <span class="text-muted">
                 @switch (Model.TrangThai)
                 {
-                    case HangSo.TrangThaiYeuCau.TuChoi:
+                    case HangSoNghiepVu.TrangThaiYeuCau.TuChoi:
                         <text>Yêu cầu đã bị từ chối nên không thể lập lịch sửa chữa.</text>
                         break;
-                    case HangSo.TrangThaiYeuCau.DaHuy:
+                    case HangSoNghiepVu.TrangThaiYeuCau.DaHuy:
                         <text>Yêu cầu đã bị hủy.</text>
                         break;
-                    case HangSo.TrangThaiYeuCau.ChoSuaChua:
+                    case HangSoNghiepVu.TrangThaiYeuCau.ChoSuaChua:
                         <text>Yêu cầu đang chờ sửa chữa theo lịch, chưa thể nhập kết quả.</text>
                         break;
-                    case HangSo.TrangThaiYeuCau.HoanThanh:
-                    case HangSo.TrangThaiYeuCau.KhongSuaDuoc:
+                    case HangSoNghiepVu.TrangThaiYeuCau.HoanThanh:
+                    case HangSoNghiepVu.TrangThaiYeuCau.KhongSuaDuoc:
                         <text>Yêu cầu đã có kết quả cuối cùng, không thể thay đổi.</text>
                         break;
                     default:

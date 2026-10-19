@@ -1,15 +1,15 @@
 ﻿// Họ và tên: Ngô Phương Anh
 // Mã sinh viên: 23103100014
-// Nội dung thực hiện: Module 4 - Controller tiếp nhận yêu cầu: danh sách yêu cầu cần xử lý, chi tiết, xét tiếp nhận/từ chối, tải công việc kỹ thuật viên và thiết bị hỏng lặp lại.
+// Nội dung thực hiện: Module 4 - Tiếp nhận, xét duyệt, trạng thái và kiểm soát tải công việc.
 using Microsoft.AspNetCore.Mvc;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Filters;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Services;
 using QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels;
+using QuanLyBaoTri_UNETI3_TI17A1CL.Constants;
 
 namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
 {
-    /// Quyền được kiểm tra ngay tại Controller bằng [PhanQuyen]: chưa đăng nhập thì chuyển về trang đăng nhập,
-    [PhanQuyen(HangSo.VaiTro.DieuPhoi)]
+    [PhanQuyen(HangSoNghiepVu.VaiTro.DieuPhoi)]
     public class TiepNhanYeuCauController : Controller
     {
         private readonly ITiepNhanYeuCauService _service;
@@ -19,35 +19,40 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
             _service = service;
         }
 
-        // GET: /TiepNhanYeuCau
+        // GET /TiepNhanYeuCau: xử lý bộ lọc và trả về toàn bộ trang MVC.
         [HttpGet]
         public async Task<IActionResult> Index(DanhSachYeuCauXuLyViewModel filter)
         {
-            if (filter.NgayGuiTu.HasValue && filter.NgayGuiDen.HasValue && filter.NgayGuiTu > filter.NgayGuiDen)
-                ModelState.AddModelError(string.Empty, "\"Từ ngày\" không được sau \"Đến ngày\".");
+            filter.LoiBoLoc = null;
+            if (filter.NgayGuiTu.HasValue && filter.NgayGuiDen.HasValue &&
+                filter.NgayGuiTu.Value.Date > filter.NgayGuiDen.Value.Date)
+            {
+                const string loiNgay = "Từ ngày không được sau Đến ngày.";
+                ModelState.AddModelError(string.Empty, loiNgay);
+                filter.LoiBoLoc = loiNgay;
+            }
 
             var model = await _service.GetDanhSachYeuCauAsync(filter);
             return View(model);
         }
 
-        // GET: /TiepNhanYeuCau/ChiTiet/5
         [HttpGet]
         public async Task<IActionResult> ChiTiet(int id)
         {
-            var model = await _service.GetChiTietAsync(id);
-            if (model == null) return NotFound();
+            if (id <= 0) return NotFound();
 
-            return View(model);
+            var model = await _service.GetChiTietAsync(id);
+            return model == null ? NotFound() : View(model);
         }
 
-        // GET: /TiepNhanYeuCau/XetDuyet/5
         [HttpGet]
         public async Task<IActionResult> XetDuyet(int id)
         {
+            if (id <= 0) return NotFound();
+
             var model = await _service.GetThongTinXetDuyetAsync(id);
             if (model == null) return NotFound();
 
-            // Chỉ yêu cầu "Chờ tiếp nhận" mới được xét tiếp nhận/từ chối
             if (!LuongTrangThaiYeuCau.CoTheXetTiepNhan(model.TrangThaiHienTai))
             {
                 TempData["ErrorMessage"] = $"Yêu cầu #{id} đang ở trạng thái '{model.TrangThaiHienTai}', không thể xét tiếp nhận.";
@@ -57,7 +62,6 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
             return View(model);
         }
 
-        // POST: /TiepNhanYeuCau/XetDuyet
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> XetDuyet(XetDuyetYeuCauViewModel model)
@@ -76,29 +80,31 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
             return RedirectToAction(nameof(ChiTiet), new { id = model.MaYeuCau });
         }
 
-        // GET: /TiepNhanYeuCau/TaiCongViec  (tải công việc kỹ thuật viên)
         [HttpGet]
         public async Task<IActionResult> TaiCongViec()
-        {
-            return View(await _service.GetTaiKyThuatVienAsync());
-        }
+            => View(await _service.GetTaiKyThuatVienAsync());
 
-        // GET: /TiepNhanYeuCau/ThietBiHongLap  (thiết bị sửa chữa nhiều lần trong 12 tháng)
         [HttpGet]
         public async Task<IActionResult> ThietBiHongLap()
-        {
-            return View(await _service.GetThietBiHongLapAsync());
-        }
+            => View(await _service.GetThietBiHongLapAsync());
 
-        // Lấy lại thông tin hiển thị từ CSDL (không tin dữ liệu từ form), giữ lại phần người dùng đã nhập
+        // Sau lỗi validation, chỉ lấy lại dữ liệu hiển thị từ DB; chỉ giữ hai trường do điều phối nhập.
         private async Task<IActionResult> HienThiLaiXetDuyetAsync(XetDuyetYeuCauViewModel posted)
         {
+            if (posted.MaYeuCau <= 0) return NotFound();
+
             var vm = await _service.GetThongTinXetDuyetAsync(posted.MaYeuCau);
             if (vm == null) return NotFound();
 
+            if (!LuongTrangThaiYeuCau.CoTheXetTiepNhan(vm.TrangThaiHienTai))
+            {
+                TempData["ErrorMessage"] = "Yêu cầu đã thay đổi trạng thái hoặc đã được xử lý. Vui lòng kiểm tra lại chi tiết.";
+                return RedirectToAction(nameof(ChiTiet), new { id = posted.MaYeuCau });
+            }
+
             vm.QuyetDinh = posted.QuyetDinh;
             vm.NhanXetTiepNhan = posted.NhanXetTiepNhan;
-            return View(vm);
+            return View("XetDuyet", vm);
         }
     }
 }
