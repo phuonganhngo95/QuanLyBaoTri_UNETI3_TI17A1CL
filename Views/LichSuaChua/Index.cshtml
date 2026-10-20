@@ -1,77 +1,37 @@
 @model IEnumerable<QuanLyBaoTri_UNETI3_TI17A1CL.Models.LichSuaChua>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Lịch sửa chữa";
 }
 
-<h1>Index</h1>
-
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.MaYeuCau)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.ThoiGianBatDau)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.ThoiGianKetThuc)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.KyThuatVien)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.DiaDiem)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.GhiChu)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TrangThai)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.YeuCauSuaChua)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
+<h1>Lịch sửa chữa</h1>
+@if (TempData["SuccessMessage"] is string success) { <div class="alert alert-success">@success</div> }
+@if (TempData["ErrorMessage"] is string error) { <div class="alert alert-danger">@error</div> }
+@if (ViewBag.CoQuyenQuanLy == true) { <p><a class="btn btn-primary" asp-action="Create">Lập lịch sửa chữa</a></p> }
+<div class="table-responsive">
+<table class="table table-hover align-middle">
+    <thead><tr><th>Mã yêu cầu</th><th>Thiết bị</th><th>Bắt đầu</th><th>Kết thúc</th><th>Kỹ thuật viên</th><th>Địa điểm</th><th>Trạng thái</th><th></th></tr></thead>
     <tbody>
-@foreach (var item in Model) {
+    @foreach (var item in Model)
+    {
         <tr>
-            <td>
-                @Html.DisplayFor(model => item.MaYeuCau)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.ThoiGianBatDau)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.ThoiGianKetThuc)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.KyThuatVien)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.DiaDiem)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.GhiChu)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.TrangThai)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.YeuCauSuaChua)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.MaLich">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.MaLich">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.MaLich">Delete</a>
+            <td>@item.MaYeuCau</td><td>@item.YeuCauSuaChua?.ThietBi?.TenThietBi</td>
+            <td class="text-nowrap">@item.ThoiGianBatDau.ToString("dd/MM/yyyy HH:mm")</td>
+            <td class="text-nowrap">@item.ThoiGianKetThuc.ToString("dd/MM/yyyy HH:mm")</td>
+            <td>@item.KyThuatVien</td><td>@item.DiaDiem</td><td>@item.TrangThai</td>
+            <td class="text-nowrap">
+                <a asp-action="Details" asp-route-id="@item.MaLich">Chi tiết</a>
+                @if (ViewBag.CoQuyenQuanLy == true && item.TrangThai == "Đã lên lịch")
+                {
+                    <text> | </text><a asp-action="Edit" asp-route-id="@item.MaLich">Sửa</a>
+                    <text> | </text><a asp-action="Delete" asp-route-id="@item.MaLich">Hủy lịch</a>
+                    <form asp-action="HoanThanh" asp-route-id="@item.MaLich" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-outline-success">Hoàn thành phiên</button>
+                    </form>
+                }
             </td>
         </tr>
-}
+    }
     </tbody>
 </table>
+</div>
