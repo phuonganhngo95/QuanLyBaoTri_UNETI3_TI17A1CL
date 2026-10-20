@@ -1,97 +1,166 @@
-﻿@model QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels.XetDuyetYeuCauViewModel
-
+﻿@* Họ và tên: Ngô Phương Anh *@
+@* Mã sinh viên: 23103100014 *@
+@* Nội dung thực hiện: Module 4 - Xét tiếp nhận/từ chối yêu cầu, điều kiện tiếp nhận và cảnh báo thiết bị hỏng lặp lại. *@
+@using QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels
+@model XetDuyetYeuCauViewModel
 @{
     ViewData["Title"] = "Xét duyệt yêu cầu #" + Model.MaYeuCau;
 }
 
-<div class="container py-4">
-    <div class="card shadow">
-        <div class="card-header bg-primary text-white">
-            <h4 class="mb-0"><i class="bi bi-clipboard-check"></i> Xét duyệt yêu cầu sửa chữa #@Model.MaYeuCau</h4>
-        </div>
-        <div class="card-body">
-            @if (Model.CanhBaoThanhLy)
-            {
-                <div class="alert alert-warning d-flex align-items-center" role="alert">
-                    <i class="bi bi-exclamation-triangle-fill fs-3 me-3"></i>
-                    <div>
-                        <strong>Cảnh báo thiết bị hỏng lặp lại:</strong> Thiết bị này đã hoàn thành sửa chữa <strong>@Model.SoLanSuaThanhCong12Thang lần</strong> trong 12 tháng gần nhất. Đề nghị Điều phối kỹ thuật cân nhắc việc lập đề xuất thay thế hoặc thanh lý!
-                    </div>
-                </div>
-            }
+<h2>Xét duyệt yêu cầu sửa chữa #@Model.MaYeuCau</h2>
 
-            <div class="row mb-4">
-                <div class="col-md-6 border-end">
-                    <h5 class="text-secondary mb-3"><i class="bi bi-info-circle"></i> Thông tin yêu cầu</h5>
-                    <p><strong>Người yêu cầu:</strong> @Model.HoTenNguoiYeuCau (@Model.DonViNguoiYeuCau)</p>
-                    <p><strong>Loại yêu cầu:</strong> <span class="badge bg-secondary">@Model.LoaiYeuCau</span></p>
-                    <p>
-                        <strong>Mức độ ưu tiên:</strong>
-                        <span class="badge @(Model.MucDoUuTien == "Khẩn cấp" ? "bg-danger" : "bg-warning text-dark")">@Model.MucDoUuTien</span>
-                    </p>
-                    <p><strong>Ngày gửi:</strong> @Model.NgayGui.ToString("dd/MM/yyyy HH:mm")</p>
-                    <p><strong>Mô tả sự cố:</strong></p>
-                    <div class="p-2 bg-light border rounded">@Model.MoTaSuCo</div>
-                </div>
+@if (Model.CanhBaoThanhLy)
+{
+    <div class="alert alert-warning mt-3 mb-0">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <strong>Cảnh báo thiết bị hỏng lặp lại:</strong> thiết bị đã sửa chữa Hoàn thành <strong>@Model.SoLanSuaThanhCong12Thang lần</strong>
+        trong 12 tháng gần nhất. Đề nghị cân nhắc thay thế hoặc thanh lý. Hệ thống không tự động đổi trạng thái thiết bị.
+    </div>
+}
 
-                <div class="col-md-6">
-                    <h5 class="text-secondary mb-3"><i class="bi bi-cpu"></i> Thông tin thiết bị</h5>
-                    <p><strong>Tên thiết bị:</strong> @Model.TenThietBi</p>
-                    <p><strong>Số Seri:</strong> <code>@Model.SoSeri</code></p>
-                    <p><strong>Trạng thái thiết bị:</strong> <span class="badge bg-success">@Model.TrangThaiThietBi</span></p>
-                    <p><strong>Hạn bảo hành:</strong> @(Model.HanBaoHanh?.ToString("dd/MM/yyyy") ?? "Không rõ")</p>
-                    <p>
-                        <strong>Tình trạng bảo hành:</strong>
-                        @if (Model.ConBaoHanh)
-                        {
-                            <span class="text-success fw-bold"><i class="bi bi-check-circle"></i> Còn bảo hành</span>
-                        }
-                        else
-                        {
-                            <span class="text-danger fw-bold"><i class="bi bi-x-circle"></i> Đã hết hạn bảo hành</span>
-                        }
-                    </p>
-                </div>
-            </div>
-
-            <hr />
-
-            <form asp-action="XetDuyet" method="post">
-                <input type="hidden" asp-for="MaYeuCau" />
-                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-
-                <div class="mb-3">
-                    <label asp-for="QuyếtDinh" class="form-label fw-bold"></label>
-                    <div class="d-flex gap-4">
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" asp-for="QuyếtDinh" value="Đã tiếp nhận" id="tiepNhan" />
-                            <label class="form-check-label text-success fw-bold" for="tiepNhan">
-                                <i class="bi bi-check2-circle"></i> Tiếp nhận yêu cầu
-                            </label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" asp-for="QuyếtDinh" value="Từ chối" id="tuChoi" />
-                            <label class="form-check-label text-danger fw-bold" for="tuChoi">
-                                <i class="bi bi-x-circle"></i> Từ chối yêu cầu
-                            </label>
-                        </div>
-                    </div>
-                    <span asp-validation-for="QuyếtDinh" class="text-danger"></span>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="NhanXetTiepNhan" class="form-label fw-bold"></label>
-                    <textarea asp-for="NhanXetTiepNhan" class="form-control" rows="4" placeholder="Nhập nhận xét tiếp nhận hoặc nguyên nhân từ chối..."></textarea>
-                    <span asp-validation-for="NhanXetTiepNhan" class="text-danger"></span>
-                </div>
-
-                <div class="d-flex justify-content-between">
-                    <a asp-action="Index" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Quay lại</a>
-                    <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save"></i> Lưu kết quả xét duyệt</button>
-                </div>
-            </form>
+<div class="row g-3 mt-1">
+    <div class="col-lg-6">
+        <div class="qt-panel h-100">
+            <h3 class="qt-section-title fs-6 mt-3 mb-3">Thông tin yêu cầu</h3>
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Người yêu cầu</dt>
+                <dd class="col-sm-8">@Model.HoTenNguoiYeuCau (@Model.DonViNguoiYeuCau)</dd>
+                <dt class="col-sm-4">Loại yêu cầu</dt>
+                <dd class="col-sm-8">@Model.LoaiYeuCau</dd>
+                <dt class="col-sm-4">Mức ưu tiên</dt>
+                <dd class="col-sm-8"><span class="qt-pill @YeuCauHienThi.PillUuTien(Model.MucDoUuTien)">@Model.MucDoUuTien</span></dd>
+                <dt class="col-sm-4">Ngày gửi</dt>
+                <dd class="col-sm-8">@Model.NgayGui.ToString("dd/MM/yyyy HH:mm")</dd>
+                <dt class="col-sm-4">Mô tả sự cố</dt>
+                <dd class="col-sm-8" style="white-space: pre-wrap">@Model.MoTaSuCo</dd>
+            </dl>
         </div>
     </div>
+    <div class="col-lg-6">
+        <div class="qt-panel h-100">
+            <h3 class="qt-section-title fs-6 mt-3 mb-3">Thiết bị &amp; bảo hành</h3>
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Thiết bị</dt>
+                <dd class="col-sm-8">@Model.TenThietBi</dd>
+                <dt class="col-sm-4">Số seri</dt>
+                <dd class="col-sm-8">@Model.SoSeri</dd>
+                <dt class="col-sm-4">Trạng thái</dt>
+                <dd class="col-sm-8">@Model.TrangThaiThietBi</dd>
+                <dt class="col-sm-4">Hạn bảo hành</dt>
+                <dd class="col-sm-8">@(Model.HanBaoHanh?.ToString("dd/MM/yyyy") ?? "Không rõ")</dd>
+                <dt class="col-sm-4">Bảo hành</dt>
+                <dd class="col-sm-8">
+                    @if (Model.ConBaoHanh)
+                    {
+                        <span class="qt-pill xong">Còn bảo hành (còn @Model.SoNgayBaoHanhConLai ngày)</span>
+                    }
+                    else
+                    {
+                        <span class="qt-pill tu-choi">Đã hết hạn bảo hành</span>
+                    }
+                </dd>
+            </dl>
+        </div>
+    </div>
+</div>
+
+<div class="qt-panel-head">
+    <h2 class="qt-section-title">Điều kiện trước khi tiếp nhận</h2>
+    <span class="qt-pill @(Model.DatDuDieuKien ? "xong" : "tu-choi")">@(Model.DatDuDieuKien ? "Đạt đủ điều kiện" : "Chưa đạt điều kiện")</span>
+</div>
+<div class="qt-panel">
+    <table class="table align-middle">
+        <tbody>
+            @foreach (var dk in Model.DieuKien)
+            {
+                <tr>
+                    <td style="width: 40px" class="@(dk.Dat ? "text-success" : "text-danger") fs-5">
+                        <i class="bi @(dk.Dat ? "bi-check-circle-fill" : "bi-x-circle-fill")"></i>
+                    </td>
+                    <td>
+                        @dk.MoTa
+                        @if (!string.IsNullOrWhiteSpace(dk.GhiChu))
+                        {
+                            <div class="small text-muted">@dk.GhiChu</div>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="qt-panel-head">
+    <h2 class="qt-section-title">Lịch sử sửa chữa trước đó của thiết bị</h2>
+</div>
+<div class="qt-panel">
+    @if (Model.LichSuThietBi.Count == 0)
+    {
+        <p class="text-muted text-center my-4">Thiết bị chưa có yêu cầu sửa chữa nào khác.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr><th>Mã</th><th>Ngày gửi</th><th>Loại</th><th>Trạng thái</th><th>Nguyên nhân</th><th class="text-end">Tổng chi phí</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var h in Model.LichSuThietBi)
+                    {
+                        <tr>
+                            <td><a asp-action="ChiTiet" asp-route-id="@h.MaYeuCau">#@h.MaYeuCau</a></td>
+                            <td>@h.NgayGui.ToString("dd/MM/yyyy")</td>
+                            <td>@h.LoaiYeuCau</td>
+                            <td><span class="qt-pill @YeuCauHienThi.PillTrangThai(h.TrangThai)">@h.TrangThai</span></td>
+                            <td>@(h.NguyenNhan ?? "—")</td>
+                            <td class="text-end">@(h.TongChiPhi.HasValue ? YeuCauHienThi.TienTe(h.TongChiPhi.Value) : "—")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="qt-panel-head">
+    <h2 class="qt-section-title">Quyết định xử lý</h2>
+</div>
+<div class="qt-panel pt-3">
+    <form asp-action="XetDuyet" method="post">
+        <input type="hidden" asp-for="MaYeuCau" />
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="QuyetDinh" class="form-label fw-semibold"></label>
+            <div class="d-flex gap-4">
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" asp-for="QuyetDinh" value="Đã tiếp nhận" id="tiepNhan" disabled="@(!Model.DatDuDieuKien)" />
+                    <label class="form-check-label" for="tiepNhan">Tiếp nhận yêu cầu</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" asp-for="QuyetDinh" value="Từ chối" id="tuChoi" />
+                    <label class="form-check-label" for="tuChoi">Từ chối yêu cầu</label>
+                </div>
+            </div>
+            @if (!Model.DatDuDieuKien)
+            {
+                <div class="small text-danger mt-1">Yêu cầu chưa đạt điều kiện tiếp nhận (xem bảng trên), chỉ có thể từ chối.</div>
+            }
+            <span asp-validation-for="QuyetDinh" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="NhanXetTiepNhan" class="form-label fw-semibold"></label>
+            <textarea asp-for="NhanXetTiepNhan" class="form-control" rows="4" placeholder="Nhập nhận xét tiếp nhận hoặc lý do từ chối..."></textarea>
+            <span asp-validation-for="NhanXetTiepNhan" class="text-danger"></span>
+        </div>
+
+        <div class="d-flex justify-content-between">
+            <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Quay lại</a>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Lưu kết quả xét duyệt</button>
+        </div>
+    </form>
 </div>
 
 @section Scripts {
