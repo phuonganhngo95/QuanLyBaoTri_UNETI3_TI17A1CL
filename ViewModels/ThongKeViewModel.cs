@@ -3,6 +3,10 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels
     public class ThongKeViewModel
     {
         public List<ThongKeNhomViewModel> CacNhom { get; set; } = new();
+        // Selected reporting year and available years for the year filter
+        public int SelectedYear { get; set; }
+        public List<int> AvailableYears { get; set; } = new();
+        public int SoYeuCauDangXuLy { get; set; }
     }
 
     public class ThongKeNhomViewModel

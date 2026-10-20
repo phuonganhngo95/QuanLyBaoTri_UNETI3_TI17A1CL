@@ -4,41 +4,300 @@
     ViewData["Title"] = "Thống kê sửa chữa";
 }
 
-<h1>Thống kê sửa chữa</h1>
-<p class="text-muted">Sửa chữa thành công được xác định bởi kết quả “Hoàn thành”; tỷ lệ lấy số yêu cầu có kết quả làm mẫu số. Thời gian xử lý tính từ ngày gửi đến ngày cập nhật kết quả. Thống kê lịch theo tháng dùng thời điểm bắt đầu, không tính lịch đã hủy.</p>
+<style>
+:root{ --page-bg:#f4f7fb; --surface:#fff; --muted:#6b7280; --border:#e6eef8; --primary:#2563eb; --success:#10b981; --amber:#f59e0b; --danger:#ef4444; --radius:10px; }
+html,body{height:100%;}
+body{margin:0;font-family:Segoe UI, Roboto, Arial, sans-serif;background:var(--page-bg);color:#0f2740}
+.main-page{width:100%;max-width:1200px;margin:18px auto;padding:16px}
+.header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.title{margin:0;font-size:1.4rem;font-weight:700}
+.subtitle{margin:4px 0 0;color:var(--muted);font-size:0.95rem}
 
-<div class="row g-4">
-    @foreach (var group in Model.CacNhom)
-    {
-        <div class="col-12">
-            <section class="card shadow-sm">
-                <div class="card-header bg-white"><h2 class="h5 mb-0">@group.TieuDe</h2></div>
-                @if (group.DuLieu.Count == 0)
-                {
-                    <div class="card-body text-muted">Chưa có dữ liệu.</div>
+/* Grid layout for cards: two-column main grid */
+.main-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+@@media (max-width:900px){.main-grid{grid-template-columns:1fr}}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;box-shadow:0 4px 10px rgba(15,39,64,0.03);}
+.card .card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.card .card-title{font-weight:700;font-size:1rem}
+.card .card-sub{font-size:0.9rem;color:var(--muted)}
+
+/* KPI row: render as compact small cards spanning full width */
+.kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:12px}
+@@media (max-width:1200px){.kpi-row{grid-template-columns:repeat(3,1fr)}}
+@@media (max-width:700px){.kpi-row{grid-template-columns:repeat(2,1fr)}}
+.kpi{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;background:var(--surface);border:1px solid var(--border)}
+.kpi.cost-kpi{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
+.kpi.cost-kpi .value{white-space:nowrap}
+.kpi .badge{width:44px;height:44px;border-radius:8px;color:#fff;display:flex;align-items:center;justify-content:center}
+.kpi .label{font-size:0.85rem;color:var(--muted)}
+.kpi .value{font-weight:700;color:var(--primary)}
+.kpi .badge.primary{background:var(--primary)}
+.kpi .badge.green{background:var(--success)}
+.kpi .badge.amber{background:var(--amber)}
+
+/* Statistics table helper - enforce two-column layout visually close together */
+.statistics-table{width:100%;border-collapse:collapse;font-size:0.95rem;table-layout:fixed}
+.statistics-table thead th{background:#f1f7ff;color:var(--muted);font-weight:700;padding:8px 12px;text-align:left;position:sticky;top:0;z-index:2}
+.statistics-table td{padding:8px 12px;border-bottom:1px solid #f5f9fe}
+/* Ensure header and body use identical column widths for perfect alignment */
+.statistics-table thead th:first-child, .statistics-table tbody td:first-child{width:70%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.statistics-table thead th:last-child, .statistics-table tbody td:last-child{width:30%;text-align:right;white-space:nowrap}
+
+/* Card layout helpers: make cards stretch equally in each grid row and keep body flexible */
+.main-grid{align-items:stretch}
+.card{display:flex;flex-direction:column}
+.card .card-header{flex:0}
+.card .card-body{flex:1;display:flex;flex-direction:column;padding:6px 0 0 0;overflow:visible}
+.table-body{flex:0}
+.table-body.scrollable{flex:1;overflow:auto;max-height:320px}
+
+/* Responsive smaller table for two-column small cards */
+.small-card{max-width:560px}
+
+/* Prevent page overflow */
+.main-grid, .kpi-row { min-width:0 }
+</style>
+
+<main class="main-page">
+    <header class="header">
+        <div>
+            <select id="yearSelect" style="padding:6px;border:1px solid var(--border);border-radius:8px;">
+                @foreach(var y in Model.AvailableYears) {
+                    if(y == Model.SelectedYear) {
+                        <option value="@y" selected>@y</option>
+                    } else {
+                        <option value="@y">@y</option>
+                    }
                 }
-                else
-                {
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead><tr><th>Nội dung</th><th class="text-end">@group.TenCotGiaTri</th></tr></thead>
+            </select>
+        </div>
+    </header>
+
+    @* KPI row built from groups in the existing model *@
+    @{ var topG0 = Model.CacNhom.ElementAtOrDefault(0); var topG2 = Model.CacNhom.ElementAtOrDefault(2); var topG5 = Model.CacNhom.ElementAtOrDefault(5); var topG8 = Model.CacNhom.ElementAtOrDefault(8); var topG10 = Model.CacNhom.ElementAtOrDefault(10);
+       var totalDevices = topG0?.DuLieu.Sum(d=>d.GiaTri) ?? 0m;
+       var totalRequests = topG2?.DuLieu.Sum(d=>d.GiaTri) ?? 0m;
+       var completed = topG5?.DuLieu.Sum(d=>d.GiaTri) ?? 0m;
+       var totalCost = topG8?.DuLieu.Sum(d=>d.GiaTri) ?? 0m;
+       var successPct = (topG10!=null && topG10.DuLieu.Count>0) ? topG10.DuLieu[0].GiaTri : 0m;
+    }
+    <div class="kpi-row">
+        <div class="kpi"><div class="label">Tổng số thiết bị</div><div class="value">@totalDevices.ToString("N0")</div></div>
+        <div class="kpi"><div class="label">Tổng số yêu cầu</div><div class="value">@totalRequests.ToString("N0")</div></div>
+        <div class="kpi"><div class="label">Đã hoàn thành</div><div class="value">@completed.ToString("N0")</div></div>
+        <div class="kpi"><div class="label">Đang xử lý</div><div class="value">@Model.SoYeuCauDangXuLy.ToString("N0")</div></div>
+        <div class="kpi cost-kpi"><div class="label">Tổng chi phí</div><div class="value">@String.Format(new System.Globalization.CultureInfo("vi-VN"), "{0:N0} ₫", totalCost)</div></div>
+        <div class="kpi"><div class="label">Tỷ lệ thành công</div><div class="value">@((topG10!=null && topG10.DuLieu.Count>0)? successPct.ToString("P1") : "N/A")</div></div>
+    </div>
+
+    @* Main two-column card grid: arrange groups per the requested grouping *@
+    <div class="main-grid">
+        @* Group A - Equipment statistics: 1,2,5,6 *@
+        @{ var g1 = Model.CacNhom.ElementAtOrDefault(0); }
+        <div class="card">
+            <div class="card-header"><div class="card-title">1. Số thiết bị theo loại thiết bị</div></div>
+            @if (g1==null || g1.DuLieu.Count==0) { <div class="card">Chưa có dữ liệu.</div> } else {
+                <table class="statistics-table">
+                    <thead><tr><th>Nội dung</th><th>Số thiết bị</th></tr></thead>
+                    <tbody>
+                        @foreach(var it in g1.DuLieu.OrderByDescending(d=>d.GiaTri)){
+                            <tr><td title="@it.Nhan">@it.Nhan</td><td>@it.GiaTri.ToString("N0")</td></tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+        @{ var g2 = Model.CacNhom.ElementAtOrDefault(1); }
+        <div class="card">
+            <div class="card-header"><div class="card-title">2. Số yêu cầu sửa chữa theo thiết bị</div></div>
+            @if (g2==null || g2.DuLieu.Count==0) { <div class="card">Chưa có dữ liệu.</div> } else {
+                <div class="card-body">
+                    <div class="table-body scrollable">
+                        <table class="statistics-table">
+                            <thead><tr><th>Thiết bị</th><th>Số yêu cầu</th></tr></thead>
                             <tbody>
-                                @foreach (var item in group.DuLieu)
-                                {
-                                    var formatted = group.KieuGiaTri switch
-                                    {
-                                        "tien" => item.GiaTri.ToString("N0") + " ₫",
-                                        "ngay" => item.GiaTri.ToString("N1") + " ngày",
-                                        "phantram" => item.GiaTri.ToString("P1"),
-                                        _ => item.GiaTri.ToString("N0")
-                                    };
-                                    <tr><td>@item.Nhan</td><td class="text-end text-nowrap">@formatted</td></tr>
+                                @foreach(var it in g2.DuLieu.OrderByDescending(d=>d.GiaTri)){
+                                    <tr><td title="@it.Nhan">@it.Nhan</td><td>@it.GiaTri.ToString("N0")</td></tr>
                                 }
                             </tbody>
                         </table>
                     </div>
-                }
-            </section>
+                </div>
+            }
         </div>
-    }
-</div>
+        <script>
+            // Submit GET with selected year when changed
+            document.getElementById('yearSelect')?.addEventListener('change', function(){
+                var y = this.value; var url = new URL(window.location.href); url.searchParams.set('year', y); window.location.href = url.toString();
+            });
+        </script>
+
+        @{ var g5 = Model.CacNhom.ElementAtOrDefault(4); }
+        <div class="card">
+            <div class="card-header"><div class="card-title">5. Thiết bị hỏng nhiều lần nhất</div></div>
+            @if (g5==null || g5.DuLieu.Count==0) { <div class="card">Chưa có dữ liệu.</div> } else {
+                <table class="statistics-table small-card">
+                    <thead><tr><th>Thiết bị</th><th>Số lần</th></tr></thead>
+                    <tbody>
+                        @foreach(var it in g5.DuLieu.OrderByDescending(d=>d.GiaTri)){
+                            <tr><td title="@it.Nhan">@it.Nhan</td><td>@it.GiaTri.ToString("N0")</td></tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+        @{ var g6 = Model.CacNhom.ElementAtOrDefault(5); }
+        <div class="card">
+            <div class="card-header"><div class="card-title">6. Số yêu cầu hoàn thành theo loại thiết bị</div></div>
+            @if (g6==null || g6.DuLieu.Count==0) { <div class="card">Chưa có dữ liệu.</div> } else {
+                <table class="statistics-table">
+                    <thead><tr><th>Loại thiết bị</th><th>Số hoàn thành</th></tr></thead>
+                    <tbody>
+                        @foreach(var it in g6.DuLieu.OrderByDescending(d=>d.GiaTri)){
+                            <tr><td title="@it.Nhan">@it.Nhan</td><td>@it.GiaTri.ToString("N0")</td></tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+        @* Group B - Request statistics: 3,4 *@
+        @{ var g3 = Model.CacNhom.ElementAtOrDefault(2); }
+        <div class="card">
+            <div class="card-header"><div class="card-title">3. Số yêu cầu theo trạng thái</div></div>
+            @if (g3==null || g3.DuLieu.Count==0) { <div class="card">Chưa có dữ liệu.</div> } else {
+                <table class="statistics-table small-card">
+                    <thead><tr><th>Trạng thái</th><th>Số yêu cầu</th></tr></thead>
+                    <tbody>
+                        @foreach(var it in g3.DuLieu.OrderByDescending(d=>d.GiaTri)){
+                            <tr><td title="@it.Nhan">@it.Nhan</td><td>@it.GiaTri.ToString("N0")</td></tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+        @{ var g4 = Model.CacNhom.ElementAtOrDefault(3); }
+        <div class="card">
+            <div class="card-header"><div class="card-title">4. Số yêu cầu theo mức độ ưu tiên</div></div>
+            @if (g4==null || g4.DuLieu.Count==0) { <div class="card">Chưa có dữ liệu.</div> } else {
+                <table class="statistics-table small-card">
+                    <thead><tr><th>Mức độ ưu tiên</th><th>Số yêu cầu</th></tr></thead>
+                    <tbody>
+                        @foreach(var it in g4.DuLieu.OrderByDescending(d=>d.GiaTri)){
+                            <tr><td title="@it.Nhan">@it.Nhan</td><td>@it.GiaTri.ToString("N0")</td></tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+        @* Group C - Monthly statistics: 7,8 (month,label) *@
+        @{ var g7 = Model.CacNhom.ElementAtOrDefault(6); }
+        <div class="card">
+            <div class="card-header"><div class="card-title">7. Số yêu cầu gửi theo tháng</div></div>
+            @if (g7==null || g7.DuLieu.Count==0) { <div class="card">Chưa có dữ liệu.</div> } else {
+                <table class="statistics-table small-card">
+                    <thead><tr><th>Tháng</th><th>Số yêu cầu</th></tr></thead>
+                    <tbody>
+                        @foreach(var it in g7.DuLieu.OrderBy(d=>d.Nhan)){
+                            <tr><td title="@it.Nhan">@it.Nhan</td><td>@it.GiaTri.ToString("N0")</td></tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+        @{ var g8b = Model.CacNhom.ElementAtOrDefault(7); }
+        <div class="card">
+            <div class="card-header"><div class="card-title">8. Số lịch sửa chữa theo tháng</div></div>
+            @if (g8b==null || g8b.DuLieu.Count==0) { <div class="card">Chưa có dữ liệu.</div> } else {
+                <table class="statistics-table small-card">
+                    <thead><tr><th>Tháng</th><th>Số lịch</th></tr></thead>
+                    <tbody>
+                        @foreach(var it in g8b.DuLieu.OrderBy(d=>d.Nhan)){
+                            <tr><td title="@it.Nhan">@it.Nhan</td><td>@it.GiaTri.ToString("N0")</td></tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+        @* Group D - Cost and performance: 9,10,11,12 *@
+        @{ var g9 = Model.CacNhom.ElementAtOrDefault(8); }
+        <div class="card">
+            <div class="card-header"><div class="card-title">9. Chi phí sửa chữa theo loại thiết bị</div></div>
+            @if (g9==null || g9.DuLieu.Count==0) { <div class="card">Chưa có dữ liệu.</div> } else {
+                <table class="statistics-table">
+                    <thead><tr><th>Loại thiết bị</th><th>Tổng chi phí</th></tr></thead>
+                    <tbody>
+                        @foreach(var it in g9.DuLieu.OrderByDescending(d=>d.GiaTri)){
+                            <tr><td title="@it.Nhan">@it.Nhan</td><td>@String.Format(new System.Globalization.CultureInfo("vi-VN"), "{0:N0} ₫", it.GiaTri)</td></tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+        @{ var g10 = Model.CacNhom.ElementAtOrDefault(9); }
+        <div class="card">
+            <div class="card-header"><div class="card-title">10. Thời gian xử lý trung bình theo mức độ ưu tiên</div></div>
+            @if (g10==null || g10.DuLieu.Count==0) { <div class="card">Chưa có dữ liệu.</div> } else {
+                <table class="statistics-table small-card">
+                    <thead><tr><th>Mức độ ưu tiên</th><th>Trung bình (ngày)</th></tr></thead>
+                    <tbody>
+                        @foreach(var it in g10.DuLieu.OrderBy(d=>d.Nhan)){
+                            <tr><td title="@it.Nhan">@it.Nhan</td><td>@(it.GiaTri>0? it.GiaTri.ToString("F1") : "N/A")</td></tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+        @{ var g11 = Model.CacNhom.ElementAtOrDefault(10); }
+        <div class="card">
+            <div class="card-header"><div class="card-title">11. Tỷ lệ thành công trong các yêu cầu có kết quả</div></div>
+            @if (g11==null || g11.DuLieu.Count==0) { <div class="card">Chưa có dữ liệu.</div> } else {
+                <table class="statistics-table small-card">
+                    <thead><tr><th>Nội dung</th><th>Tỷ lệ</th></tr></thead>
+                    <tbody>
+                        @foreach(var it in g11.DuLieu){
+                            <tr><td title="@it.Nhan">@it.Nhan</td><td>@(it.GiaTri.ToString("P1"))</td></tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+        @{ var g12 = Model.CacNhom.ElementAtOrDefault(11); }
+        <div class="card">
+            <div class="card-header"><div class="card-title">12. Số công việc theo kỹ thuật viên</div></div>
+            @if (g12==null || g12.DuLieu.Count==0) { <div class="card">Chưa có dữ liệu.</div> } else {
+                <table class="statistics-table">
+                    <thead><tr><th>Kỹ thuật viên</th><th>Số công việc</th></tr></thead>
+                    <tbody>
+                        @foreach(var it in g12.DuLieu.OrderByDescending(d=>d.GiaTri)){
+                            <tr><td title="@it.Nhan">@it.Nhan</td><td>@it.GiaTri.ToString("N0")</td></tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+    </div>
+</main>
+
+@section Scripts{
+<script>
+(function(){
+    const select = document.getElementById('yearSelect');
+    select.addEventListener('change', function(){
+        const url = new URL(window.location.href);
+        url.searchParams.set('year', this.value);
+        window.location.href = url.toString();
+    });
+})();
+</script>
+}
