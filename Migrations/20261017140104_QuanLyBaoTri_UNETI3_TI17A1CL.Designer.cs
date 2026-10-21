@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261008055112_QuanLyBaoTri_UNETI3_TI17A1CL")]
+    [Migration("20261017140104_QuanLyBaoTri_UNETI3_TI17A1CL")]
     partial class QuanLyBaoTri_UNETI3_TI17A1CL
     {
         /// <inheritdoc />
@@ -580,8 +580,8 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaNguoiYeuCau = 1,
-                            ChucVu = "Giảng viên",
-                            DonVi = "Khoa Công nghệ thông tin",
+                            ChucVu = "Phó Phòng",
+                            DonVi = "Phòng IT",
                             Email = "user01@uneti.edu.vn",
                             HoTen = "Nguyễn Văn An",
                             MaTaiKhoan = 4,
@@ -593,7 +593,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         {
                             MaNguoiYeuCau = 2,
                             ChucVu = "Chuyên viên",
-                            DonVi = "Khoa Công nghệ thông tin",
+                            DonVi = "Phòng IT",
                             Email = "user02@uneti.edu.vn",
                             HoTen = "Trần Thị Bình",
                             MaTaiKhoan = 5,
@@ -604,8 +604,8 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaNguoiYeuCau = 3,
-                            ChucVu = "Trưởng bộ môn",
-                            DonVi = "Khoa Công nghệ thông tin",
+                            ChucVu = "Trưởng phòng",
+                            DonVi = "Phòng IT",
                             Email = "user03@uneti.edu.vn",
                             HoTen = "Lê Văn Cường",
                             MaTaiKhoan = 6,
@@ -617,7 +617,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         {
                             MaNguoiYeuCau = 4,
                             ChucVu = "Nhân viên",
-                            DonVi = "Khoa Công nghệ thông tin",
+                            DonVi = "Phòng IT",
                             Email = "user04@uneti.edu.vn",
                             HoTen = "Phạm Thị Dung",
                             MaTaiKhoan = 7,
@@ -628,7 +628,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaNguoiYeuCau = 5,
-                            ChucVu = "Giảng viên",
+                            ChucVu = "Phó Phòng",
                             DonVi = "Phòng Hành chính",
                             Email = "user05@uneti.edu.vn",
                             HoTen = "Hoàng Văn Em",
@@ -652,7 +652,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaNguoiYeuCau = 7,
-                            ChucVu = "Trưởng bộ môn",
+                            ChucVu = "Trưởng phòng",
                             DonVi = "Phòng Hành chính",
                             Email = "user07@uneti.edu.vn",
                             HoTen = "Đặng Văn Giang",
@@ -676,8 +676,8 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaNguoiYeuCau = 9,
-                            ChucVu = "Giảng viên",
-                            DonVi = "Phòng Đào tạo",
+                            ChucVu = "Phó Phòng",
+                            DonVi = "Phòng Truyền Thông",
                             Email = "user09@uneti.edu.vn",
                             HoTen = "Ngô Văn Hải",
                             MaTaiKhoan = 12,
@@ -689,7 +689,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         {
                             MaNguoiYeuCau = 10,
                             ChucVu = "Chuyên viên",
-                            DonVi = "Phòng Đào tạo",
+                            DonVi = "Phòng Truyền Thông",
                             Email = "user10@uneti.edu.vn",
                             HoTen = "Đỗ Thị Lan",
                             MaTaiKhoan = 13,
@@ -700,8 +700,8 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaNguoiYeuCau = 11,
-                            ChucVu = "Trưởng bộ môn",
-                            DonVi = "Phòng Đào tạo",
+                            ChucVu = "Trưởng phòng",
+                            DonVi = "Phòng Truyền Thông",
                             Email = "user11@uneti.edu.vn",
                             HoTen = "Dương Văn Khoa",
                             MaTaiKhoan = 14,
@@ -713,7 +713,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         {
                             MaNguoiYeuCau = 12,
                             ChucVu = "Nhân viên",
-                            DonVi = "Phòng Đào tạo",
+                            DonVi = "Phòng Truyền Thông",
                             Email = "user12@uneti.edu.vn",
                             HoTen = "Lý Thị Mai",
                             MaTaiKhoan = 15,
@@ -724,8 +724,8 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaNguoiYeuCau = 13,
-                            ChucVu = "Giảng viên",
-                            DonVi = "Khoa Điện - Điện tử",
+                            ChucVu = "Phó Phòng",
+                            DonVi = "Phòng Nhân Sự",
                             Email = "user13@uneti.edu.vn",
                             HoTen = "Phan Văn Nam",
                             MaTaiKhoan = 16,
@@ -737,7 +737,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         {
                             MaNguoiYeuCau = 14,
                             ChucVu = "Chuyên viên",
-                            DonVi = "Khoa Điện - Điện tử",
+                            DonVi = "Phòng Nhân Sự",
                             Email = "user14@uneti.edu.vn",
                             HoTen = "Võ Thị Oanh",
                             MaTaiKhoan = 17,
@@ -748,8 +748,8 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaNguoiYeuCau = 15,
-                            ChucVu = "Trưởng bộ môn",
-                            DonVi = "Khoa Điện - Điện tử",
+                            ChucVu = "Trưởng phòng",
+                            DonVi = "Phòng Nhân Sự",
                             Email = "user15@uneti.edu.vn",
                             HoTen = "Trịnh Văn Phúc",
                             MaTaiKhoan = 18,
@@ -761,7 +761,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         {
                             MaNguoiYeuCau = 16,
                             ChucVu = "Nhân viên",
-                            DonVi = "Khoa Điện - Điện tử",
+                            DonVi = "Phòng Nhân Sự",
                             Email = "user16@uneti.edu.vn",
                             HoTen = "Đinh Thị Quyên",
                             MaTaiKhoan = 19,
@@ -772,7 +772,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaNguoiYeuCau = 17,
-                            ChucVu = "Giảng viên",
+                            ChucVu = "Phó Phòng",
                             DonVi = "Phòng Kế toán",
                             Email = "user17@uneti.edu.vn",
                             HoTen = "Mai Văn Sơn",
@@ -796,7 +796,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaNguoiYeuCau = 19,
-                            ChucVu = "Trưởng bộ môn",
+                            ChucVu = "Trưởng phòng",
                             DonVi = "Phòng Kế toán",
                             Email = "user19@uneti.edu.vn",
                             HoTen = "Lương Văn Tuấn",
@@ -868,7 +868,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaTaiKhoan = 1,
-                            Email = "admin@uneti.edu.vn",
+                            Email = "admin@system.gmail.com",
                             HoTen = "Quản trị hệ thống",
                             MatKhau = "123456",
                             TenDangNhap = "admin",
@@ -878,7 +878,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaTaiKhoan = 2,
-                            Email = "dieuphoi1@uneti.edu.vn",
+                            Email = "dieuphoi1@dp.gmail.com",
                             HoTen = "Nguyễn Minh Khôi",
                             MatKhau = "123456",
                             TenDangNhap = "dieuphoi1",
@@ -888,7 +888,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaTaiKhoan = 3,
-                            Email = "dieuphoi2@uneti.edu.vn",
+                            Email = "dieuphoi2@dp.gmail.com",
                             HoTen = "Trần Thu Hương",
                             MatKhau = "123456",
                             TenDangNhap = "dieuphoi2",
@@ -898,7 +898,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaTaiKhoan = 4,
-                            Email = "user01@uneti.edu.vn",
+                            Email = "user01@user.gmail.com",
                             HoTen = "Nguyễn Văn An",
                             MatKhau = "123456",
                             TenDangNhap = "user01",
@@ -908,7 +908,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaTaiKhoan = 5,
-                            Email = "user02@uneti.edu.vn",
+                            Email = "user02@user.gmail.com",
                             HoTen = "Trần Thị Bình",
                             MatKhau = "123456",
                             TenDangNhap = "user02",
@@ -918,7 +918,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaTaiKhoan = 6,
-                            Email = "user03@uneti.edu.vn",
+                            Email = "user03@user.gmail.com",
                             HoTen = "Lê Văn Cường",
                             MatKhau = "123456",
                             TenDangNhap = "user03",
@@ -928,7 +928,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaTaiKhoan = 7,
-                            Email = "user04@uneti.edu.vn",
+                            Email = "user04@user.gmail.com",
                             HoTen = "Phạm Thị Dung",
                             MatKhau = "123456",
                             TenDangNhap = "user04",
@@ -938,7 +938,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaTaiKhoan = 8,
-                            Email = "user05@uneti.edu.vn",
+                            Email = "user05@user.gmail.com",
                             HoTen = "Hoàng Văn Em",
                             MatKhau = "123456",
                             TenDangNhap = "user05",
@@ -948,7 +948,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaTaiKhoan = 9,
-                            Email = "user06@uneti.edu.vn",
+                            Email = "user06@user.gmail.com",
                             HoTen = "Vũ Thị Phương",
                             MatKhau = "123456",
                             TenDangNhap = "user06",
@@ -958,7 +958,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaTaiKhoan = 10,
-                            Email = "user07@uneti.edu.vn",
+                            Email = "user07@user.gmail.com",
                             HoTen = "Đặng Văn Giang",
                             MatKhau = "123456",
                             TenDangNhap = "user07",
@@ -968,7 +968,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaTaiKhoan = 11,
-                            Email = "user08@uneti.edu.vn",
+                            Email = "user08@user.gmail.com",
                             HoTen = "Bùi Thị Hà",
                             MatKhau = "123456",
                             TenDangNhap = "user08",
@@ -978,7 +978,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaTaiKhoan = 12,
-                            Email = "user09@uneti.edu.vn",
+                            Email = "user09@user.gmail.com",
                             HoTen = "Ngô Văn Hải",
                             MatKhau = "123456",
                             TenDangNhap = "user09",
@@ -988,7 +988,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaTaiKhoan = 13,
-                            Email = "user10@uneti.edu.vn",
+                            Email = "user10@user.gmail.com",
                             HoTen = "Đỗ Thị Lan",
                             MatKhau = "123456",
                             TenDangNhap = "user10",
@@ -998,7 +998,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaTaiKhoan = 14,
-                            Email = "user11@uneti.edu.vn",
+                            Email = "user11@user.gmail.com",
                             HoTen = "Dương Văn Khoa",
                             MatKhau = "123456",
                             TenDangNhap = "user11",
@@ -1008,7 +1008,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaTaiKhoan = 15,
-                            Email = "user12@uneti.edu.vn",
+                            Email = "user12@user.gmail.com",
                             HoTen = "Lý Thị Mai",
                             MatKhau = "123456",
                             TenDangNhap = "user12",
@@ -1018,7 +1018,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaTaiKhoan = 16,
-                            Email = "user13@uneti.edu.vn",
+                            Email = "user13@user.gmail.com",
                             HoTen = "Phan Văn Nam",
                             MatKhau = "123456",
                             TenDangNhap = "user13",
@@ -1028,7 +1028,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaTaiKhoan = 17,
-                            Email = "user14@uneti.edu.vn",
+                            Email = "user14@user.gmail.com",
                             HoTen = "Võ Thị Oanh",
                             MatKhau = "123456",
                             TenDangNhap = "user14",
@@ -1038,7 +1038,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaTaiKhoan = 18,
-                            Email = "user15@uneti.edu.vn",
+                            Email = "user15@user.gmail.com",
                             HoTen = "Trịnh Văn Phúc",
                             MatKhau = "123456",
                             TenDangNhap = "user15",
@@ -1048,7 +1048,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaTaiKhoan = 19,
-                            Email = "user16@uneti.edu.vn",
+                            Email = "user16@user.gmail.com",
                             HoTen = "Đinh Thị Quyên",
                             MatKhau = "123456",
                             TenDangNhap = "user16",
@@ -1058,7 +1058,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaTaiKhoan = 20,
-                            Email = "user17@uneti.edu.vn",
+                            Email = "user17@user.gmail.com",
                             HoTen = "Mai Văn Sơn",
                             MatKhau = "123456",
                             TenDangNhap = "user17",
@@ -1068,7 +1068,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaTaiKhoan = 21,
-                            Email = "user18@uneti.edu.vn",
+                            Email = "user18@user.gmail.com",
                             HoTen = "Tô Thị Thảo",
                             MatKhau = "123456",
                             TenDangNhap = "user18",
@@ -1078,7 +1078,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaTaiKhoan = 22,
-                            Email = "user19@uneti.edu.vn",
+                            Email = "user19@user.gmail.com",
                             HoTen = "Lương Văn Tuấn",
                             MatKhau = "123456",
                             TenDangNhap = "user19",
@@ -1088,7 +1088,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaTaiKhoan = 23,
-                            Email = "user20@uneti.edu.vn",
+                            Email = "user20@user.gmail.com",
                             HoTen = "Hồ Thị Yến",
                             MatKhau = "123456",
                             TenDangNhap = "user20",
@@ -1163,7 +1163,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaThietBi = 1,
-                            DonViQuanLy = "Khoa Công nghệ thông tin",
+                            DonViQuanLy = "Phòng IT",
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2027, 3, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 1,
@@ -1193,7 +1193,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaThietBi = 3,
-                            DonViQuanLy = "Phòng Đào tạo",
+                            DonViQuanLy = "Phòng Truyền Thông",
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2027, 3, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 1,
@@ -1208,7 +1208,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaThietBi = 4,
-                            DonViQuanLy = "Khoa Điện - Điện tử",
+                            DonViQuanLy = "Phòng Nhân Sự",
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2027, 2, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 1,
@@ -1238,7 +1238,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaThietBi = 6,
-                            DonViQuanLy = "Khoa Công nghệ thông tin",
+                            DonViQuanLy = "Phòng IT",
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2027, 1, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 1,
@@ -1268,7 +1268,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaThietBi = 8,
-                            DonViQuanLy = "Phòng Đào tạo",
+                            DonViQuanLy = "Phòng Truyền Thông",
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2027, 1, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 2,
@@ -1283,7 +1283,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaThietBi = 9,
-                            DonViQuanLy = "Khoa Điện - Điện tử",
+                            DonViQuanLy = "Phòng Nhân Sự",
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2027, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 2,
@@ -1313,7 +1313,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaThietBi = 11,
-                            DonViQuanLy = "Khoa Công nghệ thông tin",
+                            DonViQuanLy = "Phòng IT",
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2024, 7, 21, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 2,
@@ -1343,7 +1343,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaThietBi = 13,
-                            DonViQuanLy = "Phòng Đào tạo",
+                            DonViQuanLy = "Phòng Truyền Thông",
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2024, 5, 8, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 3,
@@ -1358,7 +1358,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaThietBi = 14,
-                            DonViQuanLy = "Khoa Điện - Điện tử",
+                            DonViQuanLy = "Phòng Nhân Sự",
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2025, 4, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 3,
@@ -1388,7 +1388,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaThietBi = 16,
-                            DonViQuanLy = "Khoa Công nghệ thông tin",
+                            DonViQuanLy = "Phòng IT",
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2025, 1, 17, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 3,
@@ -1418,7 +1418,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaThietBi = 18,
-                            DonViQuanLy = "Phòng Đào tạo",
+                            DonViQuanLy = "Phòng Truyền Thông",
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2024, 11, 4, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 3,
@@ -1433,7 +1433,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaThietBi = 19,
-                            DonViQuanLy = "Khoa Điện - Điện tử",
+                            DonViQuanLy = "Phòng Nhân Sự",
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2023, 9, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 4,
@@ -1463,7 +1463,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaThietBi = 21,
-                            DonViQuanLy = "Khoa Công nghệ thông tin",
+                            DonViQuanLy = "Phòng IT",
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2023, 7, 16, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 4,
@@ -1493,7 +1493,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaThietBi = 23,
-                            DonViQuanLy = "Phòng Đào tạo",
+                            DonViQuanLy = "Phòng Truyền Thông",
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2023, 5, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 4,
@@ -1508,7 +1508,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaThietBi = 24,
-                            DonViQuanLy = "Khoa Điện - Điện tử",
+                            DonViQuanLy = "Phòng Nhân Sự",
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2024, 3, 27, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 4,
@@ -1538,7 +1538,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaThietBi = 26,
-                            DonViQuanLy = "Khoa Công nghệ thông tin",
+                            DonViQuanLy = "Phòng IT",
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2024, 1, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 5,
@@ -1568,7 +1568,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaThietBi = 28,
-                            DonViQuanLy = "Phòng Đào tạo",
+                            DonViQuanLy = "Phòng Truyền Thông",
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2023, 10, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 5,
@@ -1583,7 +1583,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         new
                         {
                             MaThietBi = 29,
-                            DonViQuanLy = "Khoa Điện - Điện tử",
+                            DonViQuanLy = "Phòng Nhân Sự",
                             GhiChu = "Thiết bị cấp phát theo kế hoạch năm",
                             HanBaoHanh = new DateTime(2022, 9, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MaLoaiThietBi = 5,

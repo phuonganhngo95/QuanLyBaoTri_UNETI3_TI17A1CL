@@ -1,7 +1,5 @@
-// Họ và tên: Nguyễn Trung Kiên
-// Mã sinh viên: 23103100022
-// Nội dung thực hiện: làm LichSuaChua Controller
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
 
@@ -9,143 +7,181 @@ public class LichSuaChuaController : Controller
 {
     private readonly AppDbContext _context;
 
-    public LichSuaChuaController(AppDbContext context)
+    public LichSuaChuaController(AppDbContext context) => _context = context;
+
+    private string? VaiTro => HttpContext.Session.GetString("VaiTro");
+    private bool CoQuyenQuanLy => VaiTro is "Admin" or "Điều phối kỹ thuật";
+
+    private async Task NapYeuCauCoTheLapLich(int? selected = null)
     {
-        _context = context;
+        var rows = await _context.YeuCauSuaChua
+            .Where(y => y.TrangThai == "Đã tiếp nhận" || y.MaYeuCau == selected)
+            .OrderBy(y => y.MaYeuCau)
+            .Select(y => new { y.MaYeuCau, Text = $"#{y.MaYeuCau} - {y.ThietBi.TenThietBi} ({y.ThietBi.SoSeri})" })
+            .ToListAsync();
+        ViewBag.MaYeuCau = new SelectList(rows, "MaYeuCau", "Text", selected);
     }
 
-    // GET: LICHSUACHUAS
-    public async Task<IActionResult> Index()    
+    private async Task<bool> CoLichChong(LichSuaChua lich, int maThietBi, int? excludeId = null) =>
+        await _context.LichSuaChua.AnyAsync(x => x.TrangThai != "Đã hủy" &&
+            x.MaLich != excludeId && x.ThoiGianBatDau < lich.ThoiGianKetThuc &&
+            x.ThoiGianKetThuc > lich.ThoiGianBatDau &&
+            (x.KyThuatVien == lich.KyThuatVien || x.YeuCauSuaChua!.MaThietBi == maThietBi));
+
+    public async Task<IActionResult> Index()
     {
-        return View(await _context.LichSuaChua.ToListAsync());
+        ViewBag.CoQuyenQuanLy = CoQuyenQuanLy;
+        var query = _context.LichSuaChua.Include(l => l.YeuCauSuaChua).ThenInclude(y => y!.ThietBi).AsNoTracking();
+        if (!CoQuyenQuanLy)
+        {
+            var maTaiKhoan = HttpContext.Session.GetInt32("MaTaiKhoan");
+            query = query.Where(l => l.YeuCauSuaChua!.NguoiYeuCau.MaTaiKhoan == maTaiKhoan);
+        }
+        return View(await query.OrderByDescending(l => l.ThoiGianBatDau).ToListAsync());
     }
 
-    // GET: LICHSUACHUAS/Details/5
-    public async Task<IActionResult> Details(int? malich)
+    public async Task<IActionResult> Details(int? id)
     {
-        if (malich == null)
-        {
-            return NotFound();
-        }
-
-        var lichsuachua = await _context.LichSuaChua
-            .FirstOrDefaultAsync(m => m.MaLich == malich);
-        if (lichsuachua == null)
-        {
-            return NotFound();
-        }
-
-        return View(lichsuachua);
+        if (id == null) return NotFound();
+        var schedule = await _context.LichSuaChua.Include(l => l.YeuCauSuaChua).ThenInclude(y => y!.ThietBi)
+            .FirstOrDefaultAsync(l => l.MaLich == id);
+        if (schedule == null) return NotFound();
+        if (!CoQuyenQuanLy && schedule.YeuCauSuaChua?.NguoiYeuCau.MaTaiKhoan != HttpContext.Session.GetInt32("MaTaiKhoan")) return Forbid();
+        return View(schedule);
     }
 
-    // GET: LICHSUACHUAS/Create
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
-        return View();
+        if (!CoQuyenQuanLy) return Forbid();
+        await NapYeuCauCoTheLapLich();
+        return View(new LichSuaChua());
     }
 
-    // POST: LICHSUACHUAS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("MaLich,MaYeuCau,ThoiGianBatDau,ThoiGianKetThuc,KyThuatVien,DiaDiem,GhiChu,TrangThai,YeuCauSuaChua")] LichSuaChua lichsuachua)
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create([Bind("MaYeuCau,ThoiGianBatDau,ThoiGianKetThuc,KyThuatVien,DiaDiem,GhiChu")] LichSuaChua input)
     {
-        if (ModelState.IsValid)
+        if (!CoQuyenQuanLy) return Forbid();
+        input.KyThuatVien = input.KyThuatVien?.Trim() ?? string.Empty;
+        var request = await _context.YeuCauSuaChua.Include(y => y.ThietBi).FirstOrDefaultAsync(y => y.MaYeuCau == input.MaYeuCau);
+        if (request == null || request.TrangThai != "Đã tiếp nhận")
+            ModelState.AddModelError(nameof(input.MaYeuCau), "Chỉ yêu cầu ở trạng thái 'Đã tiếp nhận' mới được lập lịch.");
+        if (request != null && await _context.LichSuaChua.AnyAsync(l => l.MaYeuCau == request.MaYeuCau && l.TrangThai != "Đã hủy"))
+            ModelState.AddModelError(nameof(input.MaYeuCau), "Yêu cầu này đã có lịch đang hiệu lực.");
+        if (request != null && await CoLichChong(input, request.MaThietBi))
+            ModelState.AddModelError(string.Empty, "Kỹ thuật viên hoặc thiết bị đã có lịch trùng thời gian.");
+        if (!ModelState.IsValid || request == null)
         {
-            _context.Add(lichsuachua);
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
-        }
-        return View(lichsuachua);
-    }
-
-    // GET: LICHSUACHUAS/Edit/5
-    public async Task<IActionResult> Edit(int? malich)
-    {
-        if (malich == null)
-        {
-            return NotFound();
+            await NapYeuCauCoTheLapLich(input.MaYeuCau);
+            return View(input);
         }
 
-        var lichsuachua = await _context.LichSuaChua.FindAsync(malich);
-        if (lichsuachua == null)
-        {
-            return NotFound();
-        }
-        return View(lichsuachua);
-    }
-
-    // POST: LICHSUACHUAS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? malich, [Bind("MaLich,MaYeuCau,ThoiGianBatDau,ThoiGianKetThuc,KyThuatVien,DiaDiem,GhiChu,TrangThai,YeuCauSuaChua")] LichSuaChua lichsuachua)
-    {
-        if (malich != lichsuachua.MaLich)
-        {
-            return NotFound();
-        }
-
-        if (ModelState.IsValid)
-        {
-            try
-            {
-                _context.Update(lichsuachua);
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!LichSuaChuaExists(lichsuachua.MaLich))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
-            return RedirectToAction(nameof(Index));
-        }
-        return View(lichsuachua);
-    }
-
-    // GET: LICHSUACHUAS/Delete/5
-    public async Task<IActionResult> Delete(int? malich)
-    {
-        if (malich == null)
-        {
-            return NotFound();
-        }
-
-        var lichsuachua = await _context.LichSuaChua
-            .FirstOrDefaultAsync(m => m.MaLich == malich);
-        if (lichsuachua == null)
-        {
-            return NotFound();
-        }
-
-        return View(lichsuachua);
-    }
-
-    // POST: LICHSUACHUAS/Delete/5
-    [HttpPost, ActionName("Delete")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? malich)
-    {
-        var lichsuachua = await _context.LichSuaChua.FindAsync(malich);
-        if (lichsuachua != null)
-        {
-            _context.LichSuaChua.Remove(lichsuachua);
-        }
-
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+        input.TrangThai = "Đã lên lịch";
+        request.TrangThai = "Chờ sửa chữa";
+        request.ThietBi.TrangThai = "Đang sửa chữa";
+        _context.LichSuaChua.Add(input);
         await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
+        TempData["SuccessMessage"] = "Đã lập lịch sửa chữa.";
         return RedirectToAction(nameof(Index));
     }
 
-    private bool LichSuaChuaExists(int? malich)
+    public async Task<IActionResult> Edit(int? id)
     {
-        return _context.LichSuaChua.Any(e => e.MaLich == malich);
+        if (!CoQuyenQuanLy) return Forbid();
+        if (id == null) return NotFound();
+        var schedule = await _context.LichSuaChua.FindAsync(id);
+        if (schedule == null) return NotFound();
+        if (schedule.TrangThai != "Đã lên lịch") return BadRequest("Không thể sửa lịch đã hoàn thành hoặc đã hủy.");
+        return View(schedule);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, [Bind("MaLich,MaYeuCau,ThoiGianBatDau,ThoiGianKetThuc,KyThuatVien,DiaDiem,GhiChu")] LichSuaChua input)
+    {
+        if (!CoQuyenQuanLy) return Forbid();
+        if (id != input.MaLich) return NotFound();
+        var schedule = await _context.LichSuaChua.Include(l => l.YeuCauSuaChua).FirstOrDefaultAsync(l => l.MaLich == id);
+        if (schedule == null) return NotFound();
+        if (schedule.TrangThai != "Đã lên lịch" || schedule.YeuCauSuaChua?.TrangThai != "Chờ sửa chữa")
+            return BadRequest("Không thể sửa lịch đã hoàn thành, đã hủy hoặc không còn chờ sửa chữa.");
+
+        input.MaYeuCau = schedule.MaYeuCau;
+        ModelState.Remove(nameof(input.MaYeuCau));
+        if (!TryValidateModel(input)) return View(input);
+        input.KyThuatVien = input.KyThuatVien?.Trim() ?? string.Empty;
+        var deviceId = schedule.YeuCauSuaChua.MaThietBi;
+        if (await CoLichChong(input, deviceId, schedule.MaLich))
+        {
+            ModelState.AddModelError(string.Empty, "Kỹ thuật viên hoặc thiết bị đã có lịch trùng thời gian.");
+            return View(input);
+        }
+        schedule.ThoiGianBatDau = input.ThoiGianBatDau;
+        schedule.ThoiGianKetThuc = input.ThoiGianKetThuc;
+        schedule.KyThuatVien = input.KyThuatVien;
+        schedule.DiaDiem = input.DiaDiem;
+        schedule.GhiChu = input.GhiChu;
+        await _context.SaveChangesAsync();
+        TempData["SuccessMessage"] = "Đã cập nhật lịch sửa chữa.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    public async Task<IActionResult> Delete(int? id)
+    {
+        if (!CoQuyenQuanLy) return Forbid();
+        if (id == null) return NotFound();
+        var schedule = await _context.LichSuaChua.Include(l => l.YeuCauSuaChua).ThenInclude(y => y!.ThietBi)
+            .FirstOrDefaultAsync(l => l.MaLich == id);
+        if (schedule == null) return NotFound();
+        if (schedule.TrangThai != "Đã lên lịch" || schedule.YeuCauSuaChua?.TrangThai != "Chờ sửa chữa")
+            return BadRequest("Không thể hủy lịch đã hoàn thành hoặc không còn hoạt động.");
+        return View(schedule);
+    }
+
+    [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        if (!CoQuyenQuanLy) return Forbid();
+        var schedule = await _context.LichSuaChua.Include(l => l.YeuCauSuaChua).ThenInclude(y => y!.ThietBi)
+            .FirstOrDefaultAsync(l => l.MaLich == id);
+        if (schedule == null) return NotFound();
+        var request = schedule.YeuCauSuaChua;
+        var hasResult = request != null && await _context.KetQuaSuaChua.AnyAsync(k => k.MaYeuCau == request.MaYeuCau);
+        if (schedule.TrangThai != "Đã lên lịch" || request == null || request.TrangThai != "Chờ sửa chữa" || hasResult)
+            return BadRequest("Không thể hủy lịch đã hoàn thành hoặc đã ghi nhận kết quả.");
+
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+        schedule.TrangThai = "Đã hủy";
+        request.TrangThai = "Đã tiếp nhận";
+        var otherRequests = await _context.YeuCauSuaChua.AnyAsync(y => y.MaThietBi == request.MaThietBi && y.MaYeuCau != request.MaYeuCau &&
+            (y.TrangThai == "Chờ tiếp nhận" || y.TrangThai == "Đã tiếp nhận" || y.TrangThai == "Chờ sửa chữa" || y.TrangThai == "Đã sửa chữa"));
+        var otherSchedules = await _context.LichSuaChua.AnyAsync(l => l.MaYeuCau != request.MaYeuCau && l.YeuCauSuaChua!.MaThietBi == request.MaThietBi && l.TrangThai == "Đã lên lịch");
+        if (!otherRequests && !otherSchedules && request.ThietBi.TrangThai == "Đang sửa chữa")
+            request.ThietBi.TrangThai = "Đang sử dụng";
+        await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
+        TempData["SuccessMessage"] = "Đã hủy lịch; yêu cầu đã được trả về trạng thái 'Đã tiếp nhận'.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> HoanThanh(int id)
+    {
+        if (!CoQuyenQuanLy) return Forbid();
+        var schedule = await _context.LichSuaChua.Include(l => l.YeuCauSuaChua)
+            .FirstOrDefaultAsync(l => l.MaLich == id);
+        if (schedule == null) return NotFound();
+        if (schedule.TrangThai != "Đã lên lịch" || schedule.YeuCauSuaChua?.TrangThai != "Chờ sửa chữa" ||
+            !await _context.LichSuaChua.AnyAsync(l => l.MaLich == id && l.MaYeuCau == schedule.YeuCauSuaChua.MaYeuCau && l.TrangThai != "Đã hủy"))
+            return BadRequest("Chỉ lịch hợp lệ đang chờ sửa chữa mới được hoàn thành.");
+        if (schedule.ThoiGianBatDau > DateTime.Now) return BadRequest("Chưa đến thời gian bắt đầu sửa chữa.");
+
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+        schedule.TrangThai = "Đã hoàn thành";
+        schedule.YeuCauSuaChua.TrangThai = "Đã sửa chữa";
+        await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
+        TempData["SuccessMessage"] = "Đã hoàn thành phiên sửa chữa. Có thể ghi nhận kết quả cuối cùng.";
+        return RedirectToAction(nameof(Index));
     }
 }

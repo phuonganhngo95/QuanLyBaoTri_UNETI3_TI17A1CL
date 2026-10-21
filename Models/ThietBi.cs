@@ -50,7 +50,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Models
         [Display(Name = "Đơn vị quản lý")]
         public string DonViQuanLy { get; set; } = string.Empty;
 
-        [StringLength(200, ErrorMessage = "Vị trí láp đặt tối đa 200 ký tự.")]
+        [StringLength(200, ErrorMessage = "Vị trí lắp đặt tối đa 200 ký tự.")]
         [Display(Name = "Vị trí lắp đặt")]
         public string? ViTriLapDat { get; set; }
 
@@ -82,7 +82,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Models
         {
             if (NgayMua.HasValue && NgayMua.Value.Date > DateTime.Today)
             {
-                yield return new ValidationResult("Ngay mua không được sau ngày hiện tại.",
+                yield return new ValidationResult("Ngày mua không được sau ngày hiện tại.",
                     new[] { nameof(NgayMua) });
             }
             if (NgayMua.HasValue && HanBaoHanh.HasValue && HanBaoHanh.Value.Date < NgayMua.Value.Date)
