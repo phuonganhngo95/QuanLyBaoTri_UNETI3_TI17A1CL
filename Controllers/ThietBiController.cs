@@ -1,6 +1,7 @@
 //Họ và tên : Đinh Xuân Hoàng
 //Mã sinh viên : 23103100297
 //Nội dung thực hiện : Module 2 - Controller thiết bị
+using Humanizer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -16,8 +17,18 @@ public class ThietBiController : Controller
     }
 
     // GET: THIETBIS
-    public async Task<IActionResult> Index(string? tuKhoa, int? maLoaiThietBi, string? donViQuanLy, string? nhaSanXuat, string? trangThai, string? tinhTrangBaoHanh)
+    public async Task<IActionResult> Index(
+        string? tuKhoa,
+        int? maLoaiThietBi,
+        string? donViQuanLy,
+        string? nhaSanXuat,
+        string? trangThai,
+        string? tinhTrangBaoHanh,
+        string? sapXep,
+        int trang = 1)
     {
+        const int soDongMoiTrang = 10;
+
         var danhSachThietBi = _context.ThietBi
             .AsNoTracking()
             .Include(t => t.LoaiThietBi)
@@ -67,7 +78,72 @@ public class ThietBiController : Controller
             danhSachThietBi = danhSachThietBi.Where(
                 t => t.HanBaoHanh < DateTime.Today);
         }
-        var ketQua = await danhSachThietBi.OrderBy(t => t.MaThietBi).ToListAsync();
+        // 3. Sắp xếp
+        switch (sapXep)
+        {
+            case "ten_az":
+                danhSachThietBi = danhSachThietBi
+                    .OrderBy(t => t.TenThietBi)
+                    .ThenBy(t => t.MaThietBi);
+                break;
+
+            case "ten_za":
+                danhSachThietBi = danhSachThietBi
+                    .OrderByDescending(t => t.TenThietBi)
+                    .ThenBy(t => t.MaThietBi);
+                break;
+
+            case "ngaymua_moi":
+                danhSachThietBi = danhSachThietBi
+                    .OrderByDescending(t => t.NgayMua)
+                    .ThenBy(t => t.MaThietBi);
+                break;
+
+            case "ngaymua_cu":
+                danhSachThietBi = danhSachThietBi
+                    .OrderBy(t => t.NgayMua)
+                    .ThenBy(t => t.MaThietBi);
+                break;
+
+            case "hanbh_tang":
+                danhSachThietBi = danhSachThietBi
+                    .OrderBy(t => t.HanBaoHanh)
+                    .ThenBy(t => t.MaThietBi);
+                break;
+
+            case "hanbh_giam":
+                danhSachThietBi = danhSachThietBi
+                    .OrderByDescending(t => t.HanBaoHanh)
+                    .ThenBy(t => t.MaThietBi);
+                break;
+
+            default:
+                danhSachThietBi = danhSachThietBi
+                    .OrderBy(t => t.MaThietBi);
+                break;
+        }
+
+        // Tính tổng số bản ghi sau khi tìm kiếm và lọc
+        int tongSoThietBi = await danhSachThietBi.CountAsync();
+        int tongSoTrang = (int)Math.Ceiling(
+            tongSoThietBi / (double)soDongMoiTrang);
+
+        // Xử lý khi trang yêu cầu không hợp lệ
+        if (tongSoTrang == 0)
+        {
+            trang = 1;
+        }
+        else
+        {
+            trang = Math.Clamp(trang, 1, tongSoTrang);
+        }
+
+        // Phân trang trực tiếp trên truy vấn EF Core
+        var ketQua = await danhSachThietBi
+            .Skip((trang - 1) * soDongMoiTrang)
+            .Take(soDongMoiTrang)
+            .ToListAsync();
+
         
         // Dữ liệu cho ô chọn loại thiết bị
         ViewBag.DanhSachLoaiThietBi = new SelectList(
@@ -104,6 +180,10 @@ public class ThietBiController : Controller
         ViewBag.DonViQuanLy = donViQuanLy;
         ViewBag.NhaSanXuat = nhaSanXuat;
         ViewBag.TinhTrangBaoHanh = tinhTrangBaoHanh;
+        ViewBag.SapXep = sapXep;
+        ViewBag.TrangHienTai = trang;
+        ViewBag.TongSoTrang = tongSoTrang;
+        ViewBag.TongSoThietBi = tongSoThietBi;
 
         return View(ketQua);
     }
