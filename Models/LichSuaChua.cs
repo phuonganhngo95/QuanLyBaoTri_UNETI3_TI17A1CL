@@ -62,9 +62,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Models
             }
             if (MaLich == 0)
             {
-                var now = DateTime.Now;
-                var dauPhutHienTai = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 0);
-                if (ThoiGianBatDau < dauPhutHienTai)
+                if (ThoiGianBatDau < DateTime.Now)
                 {
                     yield return new ValidationResult(
                         "Thời gian sửa chữa không được nằm trong quá khứ",
