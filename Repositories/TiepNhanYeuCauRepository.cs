@@ -81,6 +81,26 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Repositories
                 .ToListAsync();
         }
 
+        // Thống kê nhanh: số yêu cầu theo từng trạng thái (GroupBy + Count trên SQL)
+        public async Task<Dictionary<string, int>> DemYeuCauTheoTrangThaiAsync()
+        {
+            return await _context.YeuCauSuaChua
+                .AsNoTracking()
+                .GroupBy(y => y.TrangThai)
+                .Select(g => new { TrangThai = g.Key, So = g.Count() })
+                .ToDictionaryAsync(x => x.TrangThai, x => x.So);
+        }
+
+        // Yêu cầu Khẩn cấp còn đang xử lý (chưa có trạng thái cuối)
+        public async Task<int> DemKhanCapDangXuLyAsync()
+        {
+            var dangXuLy = HangSoNghiepVu.TrangThaiYeuCau.DangXuLy;
+            return await _context.YeuCauSuaChua
+                .AsNoTracking()
+                .CountAsync(y => y.MucDoUuTien == HangSoNghiepVu.MucUuTien.KhanCap
+                              && dangXuLy.Contains(y.TrangThai));
+        }
+
         // Thiết bị hỏng lặp lại: đếm yêu cầu có kết quả "Hoàn thành" trong 12 tháng gần nhất
         public async Task<int> CountSoLanSuaThanhCongAsync(int maThietBi, DateTime fromDate)
         {

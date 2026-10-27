@@ -109,5 +109,8 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels
         public bool CoTheXetDuyet { get; set; }
         public bool CoTheLapLich { get; set; }
         public bool CoTheNhapKetQua { get; set; }
+
+        // Tải công việc của các kỹ thuật viên: chỉ nạp khi yêu cầu sắp được lập lịch (CoTheLapLich)
+        public TaiCongViecViewModel? TaiKyThuatVien { get; set; }
     }
 }

@@ -22,6 +22,23 @@ public class LichSuaChuaController : Controller
         ViewBag.MaYeuCau = new SelectList(rows, "MaYeuCau", "Text", selected);
     }
 
+    private async Task<List<string>> GetDanhSachKyThuatVienAsync()
+    {
+        return await _context.LichSuaChua
+            .AsNoTracking()
+            .Where(l => l.KyThuatVien != null && l.KyThuatVien != string.Empty)
+            .Select(l => l.KyThuatVien)
+            .Distinct()
+            .OrderBy(ten => ten)
+            .ToListAsync();
+    }
+
+    private async Task NapDanhSachKyThuatVienAsync(string? selected = null)
+    {
+        var kyThuatViens = await GetDanhSachKyThuatVienAsync();
+        ViewBag.KyThuatVien = new SelectList(kyThuatViens, selected);
+    }
+
     private async Task<bool> CoLichChong(LichSuaChua lich, int maThietBi, int? excludeId = null) =>
         await _context.LichSuaChua.AnyAsync(x => x.TrangThai != "Đã hủy" &&
             x.MaLich != excludeId && x.ThoiGianBatDau < lich.ThoiGianKetThuc &&
@@ -54,6 +71,7 @@ public class LichSuaChuaController : Controller
     {
         if (!CoQuyenQuanLy) return Forbid();
         await NapYeuCauCoTheLapLich();
+        await NapDanhSachKyThuatVienAsync();
         return View(new LichSuaChua());
     }
 
@@ -67,11 +85,15 @@ public class LichSuaChuaController : Controller
             ModelState.AddModelError(nameof(input.MaYeuCau), "Chỉ yêu cầu ở trạng thái 'Đã tiếp nhận' mới được lập lịch.");
         if (request != null && await _context.LichSuaChua.AnyAsync(l => l.MaYeuCau == request.MaYeuCau && l.TrangThai != "Đã hủy"))
             ModelState.AddModelError(nameof(input.MaYeuCau), "Yêu cầu này đã có lịch đang hiệu lực.");
+        var kyThuatViens = await GetDanhSachKyThuatVienAsync();
+        if (!kyThuatViens.Contains(input.KyThuatVien, StringComparer.Ordinal))
+            ModelState.AddModelError(nameof(input.KyThuatVien), "Vui lòng chọn kỹ thuật viên trong danh sách.");
         if (request != null && await CoLichChong(input, request.MaThietBi))
             ModelState.AddModelError(string.Empty, "Kỹ thuật viên hoặc thiết bị đã có lịch trùng thời gian.");
         if (!ModelState.IsValid || request == null)
         {
             await NapYeuCauCoTheLapLich(input.MaYeuCau);
+            ViewBag.KyThuatVien = new SelectList(kyThuatViens, input.KyThuatVien);
             return View(input);
         }
 
@@ -93,6 +115,7 @@ public class LichSuaChuaController : Controller
         var schedule = await _context.LichSuaChua.FindAsync(id);
         if (schedule == null) return NotFound();
         if (schedule.TrangThai != "Đã lên lịch") return BadRequest("Không thể sửa lịch đã hoàn thành hoặc đã hủy.");
+        await NapDanhSachKyThuatVienAsync(schedule.KyThuatVien);
         return View(schedule);
     }
 
@@ -108,12 +131,20 @@ public class LichSuaChuaController : Controller
 
         input.MaYeuCau = schedule.MaYeuCau;
         ModelState.Remove(nameof(input.MaYeuCau));
-        if (!TryValidateModel(input)) return View(input);
         input.KyThuatVien = input.KyThuatVien?.Trim() ?? string.Empty;
+        var kyThuatViens = await GetDanhSachKyThuatVienAsync();
+        if (!kyThuatViens.Contains(input.KyThuatVien, StringComparer.Ordinal))
+            ModelState.AddModelError(nameof(input.KyThuatVien), "Vui lòng chọn kỹ thuật viên trong danh sách.");
+        if (!TryValidateModel(input))
+        {
+            ViewBag.KyThuatVien = new SelectList(kyThuatViens, input.KyThuatVien);
+            return View(input);
+        }
         var deviceId = schedule.YeuCauSuaChua.MaThietBi;
         if (await CoLichChong(input, deviceId, schedule.MaLich))
         {
             ModelState.AddModelError(string.Empty, "Kỹ thuật viên hoặc thiết bị đã có lịch trùng thời gian.");
+            ViewBag.KyThuatVien = new SelectList(kyThuatViens, input.KyThuatVien);
             return View(input);
         }
         schedule.ThoiGianBatDau = input.ThoiGianBatDau;

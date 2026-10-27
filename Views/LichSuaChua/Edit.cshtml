@@ -3,7 +3,6 @@
 @{
     ViewData["Title"] = "Chỉnh sửa lịch sửa chữa";
 }
-
 <h1>Chỉnh sửa lịch sửa chữa</h1>
 <hr />
 <div class="row"><div class="col-md-6">
@@ -13,11 +12,21 @@
         <div class="mb-3"><label class="form-label">Yêu cầu sửa chữa</label><input value="#@Model.MaYeuCau" class="form-control" readonly /></div>
         <div class="mb-3"><label asp-for="ThoiGianBatDau" class="form-label"></label><input asp-for="ThoiGianBatDau" type="datetime-local" class="form-control" /><span asp-validation-for="ThoiGianBatDau" class="text-danger"></span></div>
         <div class="mb-3"><label asp-for="ThoiGianKetThuc" class="form-label"></label><input asp-for="ThoiGianKetThuc" type="datetime-local" class="form-control" /><span asp-validation-for="ThoiGianKetThuc" class="text-danger"></span></div>
-        <div class="mb-3"><label asp-for="KyThuatVien" class="form-label"></label><input asp-for="KyThuatVien" class="form-control" /><span asp-validation-for="KyThuatVien" class="text-danger"></span></div>
+        <div class="mb-3">
+            <label asp-for="KyThuatVien" class="form-label"></label>
+            <select asp-for="KyThuatVien" asp-items="ViewBag.KyThuatVien" class="form-select">
+                <option value="">-- Chọn kỹ thuật viên --</option>
+            </select>
+            <span asp-validation-for="KyThuatVien" class="text-danger"></span>
+            <div class="form-text">Chọn tên trong danh sách để kiểm tra tải công việc trước khi lưu.</div>
+            <partial name="_CanhBaoTaiKyThuatVien" />
+        </div>
         <div class="mb-3"><label asp-for="DiaDiem" class="form-label"></label><input asp-for="DiaDiem" class="form-control" /><span asp-validation-for="DiaDiem" class="text-danger"></span></div>
         <div class="mb-3"><label asp-for="GhiChu" class="form-label"></label><textarea asp-for="GhiChu" class="form-control"></textarea><span asp-validation-for="GhiChu" class="text-danger"></span></div>
         <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
         <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
     </form>
 </div></div>
-@section Scripts { @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); } }
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

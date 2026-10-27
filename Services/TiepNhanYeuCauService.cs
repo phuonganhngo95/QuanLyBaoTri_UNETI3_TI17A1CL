@@ -122,6 +122,19 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services
             filter.DanhSachLoaiThietBi = includeDanhSachLoaiThietBi
                 ? await _repository.GetDanhSachLoaiThietBiAsync()
                 : new List<LoaiThietBi>();
+
+            // Thống kê nhanh toàn bộ yêu cầu (không phụ thuộc bộ lọc đang chọn)
+            if (includeDanhSachLoaiThietBi)
+            {
+                var theoTrangThai = await _repository.DemYeuCauTheoTrangThaiAsync();
+                filter.ThongKe = new ThongKeNhanhYeuCau
+                {
+                    TongSo = theoTrangThai.Values.Sum(),
+                    ChoTiepNhan = theoTrangThai.GetValueOrDefault(HangSoNghiepVu.TrangThaiYeuCau.ChoTiepNhan),
+                    ChoSuaChua = theoTrangThai.GetValueOrDefault(HangSoNghiepVu.TrangThaiYeuCau.ChoSuaChua),
+                    KhanCapDangXuLy = await _repository.DemKhanCapDangXuLyAsync()
+                };
+            }
             return filter;
         }
 
@@ -136,7 +149,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services
             bool conBh = ConBaoHanh(tb.HanBaoHanh);
             bool coLichHieuLuc = yc.LichSuaChuas.Any(l => l.TrangThai != HangSoNghiepVu.TrangThaiLich.DaHuy);
 
-            return new ChiTietYeuCauViewModel
+            var vm = new ChiTietYeuCauViewModel
             {
                 MaYeuCau = yc.MaYeuCau,
                 LoaiYeuCau = yc.LoaiYeuCau,
@@ -197,6 +210,12 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services
                 CoTheLapLich = LuongTrangThaiYeuCau.CoTheLapLich(yc.TrangThai) && !coLichHieuLuc,
                 CoTheNhapKetQua = LuongTrangThaiYeuCau.CoTheNhapKetQua(yc.TrangThai) && yc.KetQuaSuaChua == null
             };
+
+            // 8.5: yêu cầu sắp được lập lịch -> hiển thị tải của từng kỹ thuật viên để điều phối cân nhắc
+            if (vm.CoTheLapLich)
+                vm.TaiKyThuatVien = await GetTaiKyThuatVienAsync();
+
+            return vm;
         }
 
         public async Task<XetDuyetYeuCauViewModel?> GetThongTinXetDuyetAsync(int maYeuCau)

@@ -1,17 +1,26 @@
-﻿@* Họ và tên: Ngô Phương Anh *@
+@* Họ và tên: Ngô Phương Anh *@
 @* Mã sinh viên: 23103100014 *@
 @* Nội dung thực hiện: Module 4 - Trang tải công việc kỹ thuật viên. *@
 @using QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels
 @model TaiCongViecViewModel
 @{
     ViewData["Title"] = "Tải công việc kỹ thuật viên";
+    int soSapDay = Model.KyThuatViens.Count(k => !k.VuotMuc && k.SoCongViecDangXuLy == Model.NguongCongViec - 1);
 }
 
-<h2>Tải công việc kỹ thuật viên</h2>
-<p class="text-muted mb-0">
-    Đếm số yêu cầu đang ở trạng thái <strong>Chờ sửa chữa</strong> của từng kỹ thuật viên. Mức quy định tối đa:
-    <strong>@Model.NguongCongViec</strong> yêu cầu. Khi đã đủ mức, lập thêm lịch cho kỹ thuật viên đó sẽ bị cảnh báo.
-</p>
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+    <div>
+        <h2>Tải công việc kỹ thuật viên</h2>
+        <p class="text-muted mb-0">
+            Đếm số yêu cầu đang ở trạng thái <strong>Chờ sửa chữa</strong> của từng kỹ thuật viên. Mức quy định tối đa:
+            <strong>@Model.NguongCongViec</strong> yêu cầu. Khi đã đủ mức, lập thêm lịch cho kỹ thuật viên đó sẽ bị cảnh báo.
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="ThietBiHongLap" class="btn btn-sm btn-outline-primary"><i class="bi bi-exclamation-triangle"></i> Thiết bị hỏng lặp lại</a>
+        <a asp-action="Index" class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-left"></i> Danh sách yêu cầu</a>
+    </div>
+</div>
 
 <div class="qt-stats">
     <div class="qt-stat">
@@ -23,17 +32,24 @@
         <div><div class="qt-stat-num">@Model.TongCongViecDangXuLy</div><div class="qt-stat-label">Yêu cầu đang chờ sửa chữa</div></div>
     </div>
     <div class="qt-stat">
+        <div class="qt-stat-icon @(soSapDay > 0 ? "amber" : "green")"><i class="bi bi-hourglass-split"></i></div>
+        <div><div class="qt-stat-num">@soSapDay</div><div class="qt-stat-label">Kỹ thuật viên sắp đầy (@(Model.NguongCongViec - 1)/@Model.NguongCongViec)</div></div>
+    </div>
+    <div class="qt-stat">
         <div class="qt-stat-icon @(Model.SoKyThuatVienDayViec > 0 ? "red" : "green")"><i class="bi bi-exclamation-octagon"></i></div>
         <div><div class="qt-stat-num">@Model.SoKyThuatVienDayViec</div><div class="qt-stat-label">Kỹ thuật viên đã đủ @Model.NguongCongViec việc</div></div>
     </div>
 </div>
 
 <div class="qt-panel-head">
+    <h2 class="qt-section-title">Kiểm tra trước khi lập lịch</h2>
+</div>
+<div class="qt-panel py-3">
+    <partial name="_KiemTraTaiKtv" model="Model.KyThuatViens.Select(k => k.KyThuatVien).ToList()" />
+</div>
+
+<div class="qt-panel-head">
     <h2 class="qt-section-title">Danh sách kỹ thuật viên</h2>
-    <div class="d-flex gap-2">
-        <a asp-action="ThietBiHongLap" class="btn btn-sm btn-outline-primary"><i class="bi bi-exclamation-triangle"></i> Thiết bị hỏng lặp lại</a>
-        <a asp-action="Index" class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-left"></i> Danh sách yêu cầu</a>
-    </div>
 </div>
 <div class="qt-panel">
     <div class="table-responsive">
@@ -51,12 +67,15 @@
                 @foreach (var k in Model.KyThuatViens)
                 {
                     int phanTram = Math.Min(100, k.SoCongViecDangXuLy * 100 / Math.Max(1, Model.NguongCongViec));
+                    bool sapDay = !k.VuotMuc && k.SoCongViecDangXuLy == Model.NguongCongViec - 1;
                     <tr>
                         <td class="fw-semibold">@k.KyThuatVien</td>
                         <td>
                             <div class="d-flex align-items-center gap-2">
-                                <div class="progress flex-grow-1" style="height: 8px" role="progressbar" aria-valuenow="@k.SoCongViecDangXuLy" aria-valuemin="0" aria-valuemax="@Model.NguongCongViec">
-                                    <div class="progress-bar @(k.VuotMuc ? "bg-danger" : "")" style="width: @(phanTram)%"></div>
+                                <div class="progress flex-grow-1" role="progressbar"
+                                     aria-valuenow="@k.SoCongViecDangXuLy" aria-valuemin="0" aria-valuemax="@Model.NguongCongViec"
+                                     aria-label="Tải công việc của @k.KyThuatVien">
+                                    <div class="progress-bar" style="width: @(phanTram)%"></div>
                                 </div>
                                 <span class="fw-semibold">@k.SoCongViecDangXuLy / @Model.NguongCongViec</span>
                             </div>
@@ -66,7 +85,11 @@
                         <td>
                             @if (k.VuotMuc)
                             {
-                                <span class="qt-pill tu-choi">Đã đủ @Model.NguongCongViec việc - lập thêm sẽ vượt mức</span>
+                                <span class="qt-pill tu-choi"><i class="bi bi-exclamation-triangle-fill"></i> Đã đủ @Model.NguongCongViec việc - lập thêm sẽ vượt mức</span>
+                            }
+                            else if (sapDay)
+                            {
+                                <span class="qt-pill cho">Sắp đầy - còn nhận được 1 việc</span>
                             }
                             else
                             {
@@ -83,3 +106,6 @@
         </table>
     </div>
 </div>
+
+@section Scripts {
+}

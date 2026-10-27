@@ -14,6 +14,10 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Repositories
         Task<List<LichSuThietBiItem>> GetLichSuThietBiAsync(int maThietBi, int loaiTruMaYeuCau, int soLuong);
         Task<List<LoaiThietBi>> GetDanhSachLoaiThietBiAsync();
 
+        // Thống kê nhanh cho đầu trang danh sách (đếm trên SQL, không tải dữ liệu về)
+        Task<Dictionary<string, int>> DemYeuCauTheoTrangThaiAsync();
+        Task<int> DemKhanCapDangXuLyAsync();
+
         // Đếm số lần sửa chữa Hoàn thành trong khoảng thời gian (dựa trên KetQuaSuaChua)
         Task<int> CountSoLanSuaThanhCongAsync(int maThietBi, DateTime fromDate);
         Task<Dictionary<int, int>> CountSoLanSuaThanhCongTheoThietBiAsync(IEnumerable<int> maThietBis, DateTime fromDate);

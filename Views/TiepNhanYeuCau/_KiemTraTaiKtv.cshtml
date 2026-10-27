@@ -1,0 +1,57 @@
+@* Họ và tên: Ngô Phương Anh *@
+@* Mã sinh viên: 23103100014 *@
+@* Nội dung thực hiện: Module 4 - Khối kiểm tra tải kỹ thuật viên trước khi lập lịch (gọi JSON, hiển thị cảnh báo). *@
+@model IEnumerable<string>
+<div class="mb-2" data-tn-ktv-check data-url="@Url.Action("KiemTraTaiKyThuatVien", "TiepNhanYeuCau")">
+    <label class="form-label fw-semibold" for="tn-ktv-input"><i class="bi bi-person-check"></i> Kiểm tra tải kỹ thuật viên trước khi lập lịch</label>
+    <input id="tn-ktv-input" type="text" class="form-control" list="tn-ktv-list" maxlength="100" autocomplete="off"
+           placeholder="Nhập hoặc chọn tên kỹ thuật viên..." data-tn-ktv-input />
+    <datalist id="tn-ktv-list">
+        @foreach (var ten in Model)
+        {
+            <option value="@ten"></option>
+        }
+    </datalist>
+    <div class="mt-2" data-tn-ktv-result aria-live="polite"></div>
+</div>
+
+<script>
+    (() => {
+        document.querySelectorAll('[data-tn-ktv-check]').forEach(root => {
+            const input = root.querySelector('[data-tn-ktv-input]');
+            const result = root.querySelector('[data-tn-ktv-result]');
+            const url = root.dataset.url;
+            if (!input || !result || !url) return;
+            let timer;
+            let requestId = 0;
+            const check = async () => {
+                const name = input.value.trim();
+                result.replaceChildren();
+                if (!name) return;
+                const currentId = ++requestId;
+                try {
+                    const response = await fetch(`${url}${url.includes('?') ? '&' : '?'}ten=${encodeURIComponent(name)}`, {
+                        headers: { Accept: 'application/json' }, credentials: 'same-origin'
+                    });
+                    if (!response.ok || !(response.headers.get('content-type') || '').includes('json')) throw new Error();
+                    const data = await response.json();
+                    if (currentId !== requestId || !data.kyThuatVien) return;
+                    const warning = !!data.vuotMuc;
+                    const alert = document.createElement('div');
+                    alert.className = `alert ${warning ? 'alert-danger' : 'alert-success'} mb-0`;
+                    alert.setAttribute('role', 'alert');
+                    alert.textContent = warning ? (data.thongBao || '') : `Kỹ thuật viên "${data.kyThuatVien}" đang xử lý ${data.soCongViecDangXuLy}/${data.nguong} yêu cầu - có thể lập thêm lịch.`;
+                    result.append(alert);
+                } catch {
+                    if (currentId !== requestId) return;
+                    const alert = document.createElement('div');
+                    alert.className = 'alert alert-warning mb-0';
+                    alert.textContent = 'Không kiểm tra được tải công việc (phiên đăng nhập có thể đã hết hạn).';
+                    result.append(alert);
+                }
+            };
+            input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(check, 350); });
+            input.addEventListener('change', check);
+        });
+    })();
+</script>
