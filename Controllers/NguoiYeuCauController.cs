@@ -166,12 +166,14 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
             return View(nguoiYeuCau);
         }
 
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ChinhSuaHoSo(
             [Bind("HoTen,DonVi,ChucVu,SoDienThoai,Email,ViTriLamViec")] NguoiYeuCau model)
         {
             var maTaiKhoan = MaTaiKhoanDangNhap();
+
             if (maTaiKhoan == null)
                 return ChuyenDenDangNhap();
 
@@ -181,26 +183,45 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
             if (nguoiYeuCau == null)
                 return NotFound();
 
+            // Nếu dữ liệu không hợp lệ, hiển thị lại lỗi trên biểu mẫu.
             if (!ModelState.IsValid)
             {
                 model.MaNguoiYeuCau = nguoiYeuCau.MaNguoiYeuCau;
                 model.MaTaiKhoan = nguoiYeuCau.MaTaiKhoan;
                 model.TrangThai = nguoiYeuCau.TrangThai;
+
                 return View(model);
             }
 
-            nguoiYeuCau.HoTen = model.HoTen.Trim();
-            nguoiYeuCau.DonVi = model.DonVi.Trim();
+            // Cập nhật hồ sơ đang thuộc tài khoản đăng nhập.
+            nguoiYeuCau.HoTen = model.HoTen?.Trim() ?? "";
+            nguoiYeuCau.DonVi = model.DonVi?.Trim() ?? "";
             nguoiYeuCau.ChucVu = model.ChucVu?.Trim();
             nguoiYeuCau.SoDienThoai = model.SoDienThoai?.Trim();
             nguoiYeuCau.Email = model.Email?.Trim();
             nguoiYeuCau.ViTriLamViec = model.ViTriLamViec?.Trim();
 
-            await _context.SaveChangesAsync();
+            try
+            {
+                await _context.SaveChangesAsync();
 
-            TempData["ThongBao"] = "Cập nhật hồ sơ cá nhân thành công.";
-            return RedirectToAction(nameof(HoSoCuaToi));
+                TempData["ThongBao"] = "Cập nhật hồ sơ cá nhân thành công.";
+                return RedirectToAction(nameof(HoSoCuaToi));
+            }
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError(
+                    "",
+                    "Không thể lưu hồ sơ vào cơ sở dữ liệu. Vui lòng kiểm tra dữ liệu và thử lại.");
+
+                model.MaNguoiYeuCau = nguoiYeuCau.MaNguoiYeuCau;
+                model.MaTaiKhoan = nguoiYeuCau.MaTaiKhoan;
+                model.TrangThai = nguoiYeuCau.TrangThai;
+
+                return View(model);
+            }
         }
+
 
         private int? MaTaiKhoanDangNhap()
         {
