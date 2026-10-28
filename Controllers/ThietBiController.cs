@@ -181,6 +181,7 @@ public class ThietBiController : Controller
         ViewBag.NhaSanXuat = nhaSanXuat;
         ViewBag.TinhTrangBaoHanh = tinhTrangBaoHanh;
         ViewBag.SapXep = sapXep;
+        ViewBag.TrangThai = trangThai;
         ViewBag.TrangHienTai = trang;
         ViewBag.TongSoTrang = tongSoTrang;
         ViewBag.TongSoThietBi = tongSoThietBi;
@@ -213,6 +214,7 @@ public class ThietBiController : Controller
     public async Task<IActionResult> Create()
     {
         await NapDanhSachLoaiThietBi();
+        await NapDanhSachGoiYAsync();
 
         return View(new ThietBi());
     }
@@ -227,6 +229,11 @@ public class ThietBiController : Controller
         "HanBaoHanh,DonViQuanLy,ViTriLapDat,MoTaThongSo,GhiChu,TrangThai")]
     ThietBi thietbi)
     {
+        if (await _context.ThietBi.AnyAsync(t => t.SoSeri == thietbi.SoSeri))
+        {
+            ModelState.AddModelError(nameof(thietbi.SoSeri),
+                "Số seri này đã tồn tại. Vui lòng nhập số seri khác.");
+        }
         if (ModelState.IsValid)
         {
             _context.Add(thietbi);
@@ -234,6 +241,7 @@ public class ThietBiController : Controller
             return RedirectToAction(nameof(Index));
         }
         await NapDanhSachLoaiThietBi(thietbi.MaLoaiThietBi);
+        await NapDanhSachGoiYAsync();
         return View(thietbi);
     }
 
@@ -376,5 +384,22 @@ public class ThietBiController : Controller
     private bool ThietBiExists(int? mathietbi)
     {
         return _context.ThietBi.Any(e => e.MaThietBi == mathietbi);
+    }
+    private async Task NapDanhSachGoiYAsync()
+    {
+        ViewBag.DanhSachDonViQuanLy = await _context.ThietBi
+            .AsNoTracking()
+            .Where(t => t.DonViQuanLy != null && t.DonViQuanLy != "")
+            .Select(t => t.DonViQuanLy)
+            .Distinct()
+            .OrderBy(t => t)
+            .ToListAsync();
+        ViewBag.DanhSachViTriLapDat = await _context.ThietBi
+            .AsNoTracking()
+            .Where(t => t.ViTriLapDat != null && t.ViTriLapDat != "")
+            .Select(t => t.ViTriLapDat)
+            .Distinct()
+            .OrderBy(t => t)
+            .ToListAsync();
     }
 }
