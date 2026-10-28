@@ -183,6 +183,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
             if (nguoiYeuCau == null)
                 return NotFound();
 
+            ModelState.Remove(nameof(NguoiYeuCau.TaiKhoan));
             // Nếu dữ liệu không hợp lệ, hiển thị lại lỗi trên biểu mẫu.
             if (!ModelState.IsValid)
             {
