@@ -1,4 +1,4 @@
-﻿// Họ và tên: Ngô Phương Anh
+// Họ và tên: Ngô Phương Anh
 // Mã sinh viên: 23103100014
 // Nội dung thực hiện: Module 4 - Danh sách yêu cầu (tìm kiếm, lọc, sắp xếp, phân trang), chi tiết, kiểm tra điều kiện
 // tiếp nhận, xét tiếp nhận/từ chối, kiểm soát tải kỹ thuật viên và thiết bị hỏng lặp lại
@@ -187,7 +187,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services
                         MaLich = l.MaLich,
                         ThoiGianBatDau = l.ThoiGianBatDau,
                         ThoiGianKetThuc = l.ThoiGianKetThuc,
-                        KyThuatVien = l.KyThuatVien,
+                        KyThuatVien = l.KyThuatVien!.HoTen,
                         DiaDiem = l.DiaDiem,
                         TrangThai = l.TrangThai
                     }).ToList(),

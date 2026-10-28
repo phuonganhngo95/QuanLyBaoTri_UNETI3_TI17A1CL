@@ -1,0 +1,54 @@
+@model QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels.KyThuatVienViewModel
+@{
+    ViewData["Title"] = "Công việc của tôi";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Xin chào, @Model.KyThuatVien.HoTen</h1>
+        <div class="text-muted">Theo dõi lịch được phân công và báo hoàn tất phiên sửa chữa.</div>
+    </div>
+    <span class="badge text-bg-success">@Model.KyThuatVien.TrangThai</span>
+</div>
+
+@if (TempData["SuccessMessage"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6"><div class="card h-100"><div class="card-body"><div class="text-muted">Lịch đang chờ</div><div class="display-6">@Model.SoLichDangCho</div></div></div></div>
+    <div class="col-md-6"><div class="card h-100"><div class="card-body"><div class="text-muted">Phiên đã hoàn thành</div><div class="display-6">@Model.SoLichDaHoanThanh</div></div></div></div>
+</div>
+
+<section class="card">
+    <div class="card-header fw-semibold">Lịch sửa chữa được giao</div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Thiết bị</th><th>Thời gian</th><th>Địa điểm</th><th>Ghi chú</th><th>Trạng thái</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var lich in Model.LichSuaChuas)
+            {
+                <tr>
+                    <td><div class="fw-semibold">@lich.YeuCauSuaChua?.ThietBi?.TenThietBi</div><small class="text-muted">Yêu cầu #@lich.MaYeuCau</small></td>
+                    <td class="text-nowrap">@lich.ThoiGianBatDau.ToString("dd/MM/yyyy HH:mm")<br /><small class="text-muted">đến @lich.ThoiGianKetThuc.ToString("HH:mm")</small></td>
+                    <td>@(lich.DiaDiem ?? "Chưa ghi")</td>
+                    <td>@(lich.GhiChu ?? "—")</td>
+                    <td><span class="badge text-bg-@(lich.TrangThai == "Đã lên lịch" ? "primary" : lich.TrangThai == "Đã hoàn thành" ? "success" : "secondary")">@lich.TrangThai</span></td>
+                    <td class="text-nowrap">
+                        <a asp-controller="LichSuaChua" asp-action="Details" asp-route-id="@lich.MaLich" class="btn btn-sm btn-outline-secondary">Chi tiết</a>
+                        @if (lich.TrangThai == "Đã lên lịch" && lich.YeuCauSuaChua?.TrangThai == "Chờ sửa chữa" && lich.ThoiGianBatDau <= DateTime.Now)
+                        {
+                            <a asp-controller="KetQuaSuaChua" asp-action="Create" asp-route-maLich="@lich.MaLich" class="btn btn-sm btn-success">Xác nhận</a>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (Model.LichSuaChuas.Count == 0)
+            {
+                <tr><td colspan="6" class="text-center text-muted py-4">Bạn chưa được phân công lịch sửa chữa nào.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</section>

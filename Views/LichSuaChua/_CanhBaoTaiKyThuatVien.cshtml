@@ -6,7 +6,7 @@
 
 <script>
     (() => {
-        const chonKtv = document.getElementById("KyThuatVien");
+        const chonKtv = document.getElementById("MaKyThuatVien");
         const vungCanhBao = document.getElementById("kiemTraTaiKyThuatVien");
         if (!chonKtv || !vungCanhBao) return;
 
@@ -19,7 +19,7 @@
         }
 
         async function kiemTraTai() {
-            const ten = chonKtv.value.trim();
+            const ten = chonKtv.selectedOptions[0]?.textContent.trim() || "";
             vungCanhBao.replaceChildren();
             if (!ten) return;
 

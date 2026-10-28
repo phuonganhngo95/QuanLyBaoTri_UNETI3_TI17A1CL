@@ -24,6 +24,7 @@
     //  - Admin: quản lý tài khoản, loại thiết bị, dữ liệu dùng chung và toàn bộ hệ thống
     //  - Điều phối kỹ thuật: thiết bị, yêu cầu sửa chữa, lịch, kết quả, Dashboard và thống kê
     //  - Người dùng: hồ sơ cá nhân, thiết bị của đơn vị, yêu cầu / lịch / kết quả của chính mình
+    //  - Kỹ thuật viên: lịch được phân công và kết quả sửa chữa phụ trách
     // Đây CHỈ là phần giao diện; quyền thật vẫn do PhanQuyenAttribute kiểm tra trong Controller.
     if (vaiTro == "Admin")
     {
@@ -56,6 +57,11 @@
         menu.Add(("Của tôi", "Yêu cầu sửa chữa của tôi", "bi-clipboard-check", "YeuCauSuaChua"));
         menu.Add(("Của tôi", "Lịch sửa chữa", "bi-calendar-week", "LichSuaChua"));
         menu.Add(("Của tôi", "Kết quả sửa chữa", "bi-check2-circle", "KetQuaSuaChua"));
+    }
+    else if (vaiTro == "Kỹ thuật viên")
+    {
+        menu.Add(("Công việc", "Lịch được giao", "bi-calendar-check", "KyThuatVien"));
+        menu.Add(("Công việc", "Kết quả sửa chữa", "bi-check2-circle", "KetQuaSuaChua"));
     }
 
 

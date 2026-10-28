@@ -5,6 +5,10 @@
 }
 
 <h1>Kết quả sửa chữa</h1>
+@if (ViewBag.LaKyThuatVien == true)
+{
+    <p class="text-muted">Danh sách kết quả thuộc các lịch sửa chữa được phân công cho bạn.</p>
+}
 @if (TempData["SuccessMessage"] is string success) { <div class="alert alert-success">@success</div> }
 @if (TempData["ErrorMessage"] is string error) { <div class="alert alert-danger">@error</div> }
 @if (ViewBag.CoQuyenQuanLy == true) { <p><a class="btn btn-primary" asp-action="Create">Ghi nhận kết quả</a></p> }
@@ -28,6 +32,10 @@
             </td>
             <td><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.MaKetQua">Chi tiết</a></td>
         </tr>
+    }
+    @if (!Model.Any())
+    {
+        <tr><td colspan="11" class="text-center text-muted py-4">Chưa có kết quả sửa chữa nào được ghi nhận.</td></tr>
     }
     </tbody>
 </table>

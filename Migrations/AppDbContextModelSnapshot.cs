@@ -181,6 +181,89 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         });
                 });
 
+            modelBuilder.Entity("QuanLyBaoTri_UNETI3_TI17A1CL.Models.KyThuatVien", b =>
+                {
+                    b.Property<int>("MaKyThuatVien")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MaKyThuatVien"));
+
+                    b.Property<string>("ChuyenMon")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("HoTen")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("MaTaiKhoan")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SoDienThoai")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("TrangThai")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("MaKyThuatVien");
+
+                    b.HasIndex("MaTaiKhoan")
+                        .IsUnique();
+
+                    b.ToTable("KyThuatVien");
+
+                    b.HasData(
+                        new
+                        {
+                            MaKyThuatVien = 1,
+                            ChuyenMon = "Máy tính, thiết bị mạng",
+                            Email = "ktv01@uneti.edu.vn",
+                            HoTen = "Nguyễn Văn Hùng",
+                            MaTaiKhoan = 24,
+                            SoDienThoai = "0901000001",
+                            TrangThai = "Hoạt động"
+                        },
+                        new
+                        {
+                            MaKyThuatVien = 2,
+                            ChuyenMon = "Máy in, máy chiếu",
+                            Email = "ktv02@uneti.edu.vn",
+                            HoTen = "Trần Quang Minh",
+                            MaTaiKhoan = 25,
+                            SoDienThoai = "0901000002",
+                            TrangThai = "Hoạt động"
+                        },
+                        new
+                        {
+                            MaKyThuatVien = 3,
+                            ChuyenMon = "Thiết bị điện, điều hòa",
+                            Email = "ktv03@uneti.edu.vn",
+                            HoTen = "Lê Thị Hạnh",
+                            MaTaiKhoan = 26,
+                            SoDienThoai = "0901000003",
+                            TrangThai = "Hoạt động"
+                        },
+                        new
+                        {
+                            MaKyThuatVien = 4,
+                            ChuyenMon = "Thiết bị văn phòng",
+                            Email = "ktv04@uneti.edu.vn",
+                            HoTen = "Phạm Đức Anh",
+                            MaTaiKhoan = 27,
+                            SoDienThoai = "0901000004",
+                            TrangThai = "Hoạt động"
+                        });
+                });
+
             modelBuilder.Entity("QuanLyBaoTri_UNETI3_TI17A1CL.Models.LichSuaChua", b =>
                 {
                     b.Property<int>("MaLich")
@@ -197,10 +280,8 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
-                    b.Property<string>("KyThuatVien")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                    b.Property<int>("MaKyThuatVien")
+                        .HasColumnType("int");
 
                     b.Property<int>("MaYeuCau")
                         .HasColumnType("int");
@@ -222,7 +303,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         .IsUnique()
                         .HasFilter("[TrangThai] <> N'Đã hủy'");
 
-                    b.HasIndex("KyThuatVien", "ThoiGianBatDau", "ThoiGianKetThuc");
+                    b.HasIndex("MaKyThuatVien", "ThoiGianBatDau", "ThoiGianKetThuc");
 
                     b.ToTable("LichSuaChua", t =>
                         {
@@ -237,7 +318,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             MaLich = 1,
                             DiaDiem = "Phòng 101",
                             GhiChu = "Mang theo dụng cụ và linh kiện thay thế cơ bản",
-                            KyThuatVien = "Nguyễn Văn Hùng",
+                            MaKyThuatVien = 1,
                             MaYeuCau = 1,
                             ThoiGianBatDau = new DateTime(2026, 2, 7, 8, 0, 0, 0, DateTimeKind.Unspecified),
                             ThoiGianKetThuc = new DateTime(2026, 2, 7, 11, 0, 0, 0, DateTimeKind.Unspecified),
@@ -248,7 +329,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             MaLich = 2,
                             DiaDiem = "Phòng 101",
                             GhiChu = "Mang theo dụng cụ và linh kiện thay thế cơ bản",
-                            KyThuatVien = "Trần Quang Minh",
+                            MaKyThuatVien = 2,
                             MaYeuCau = 2,
                             ThoiGianBatDau = new DateTime(2026, 5, 8, 11, 0, 0, 0, DateTimeKind.Unspecified),
                             ThoiGianKetThuc = new DateTime(2026, 5, 8, 14, 0, 0, 0, DateTimeKind.Unspecified),
@@ -259,7 +340,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             MaLich = 3,
                             DiaDiem = "Phòng 101",
                             GhiChu = "Mang theo dụng cụ và linh kiện thay thế cơ bản",
-                            KyThuatVien = "Lê Thị Hạnh",
+                            MaKyThuatVien = 3,
                             MaYeuCau = 3,
                             ThoiGianBatDau = new DateTime(2026, 8, 6, 14, 0, 0, 0, DateTimeKind.Unspecified),
                             ThoiGianKetThuc = new DateTime(2026, 8, 6, 17, 0, 0, 0, DateTimeKind.Unspecified),
@@ -270,7 +351,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             MaLich = 4,
                             DiaDiem = "Phòng 102",
                             GhiChu = "Mang theo dụng cụ và linh kiện thay thế cơ bản",
-                            KyThuatVien = "Phạm Đức Anh",
+                            MaKyThuatVien = 4,
                             MaYeuCau = 4,
                             ThoiGianBatDau = new DateTime(2025, 12, 9, 8, 0, 0, 0, DateTimeKind.Unspecified),
                             ThoiGianKetThuc = new DateTime(2025, 12, 9, 11, 0, 0, 0, DateTimeKind.Unspecified),
@@ -281,7 +362,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             MaLich = 5,
                             DiaDiem = "Phòng 103",
                             GhiChu = "Mang theo dụng cụ và linh kiện thay thế cơ bản",
-                            KyThuatVien = "Nguyễn Văn Hùng",
+                            MaKyThuatVien = 1,
                             MaYeuCau = 5,
                             ThoiGianBatDau = new DateTime(2026, 1, 8, 11, 0, 0, 0, DateTimeKind.Unspecified),
                             ThoiGianKetThuc = new DateTime(2026, 1, 8, 14, 0, 0, 0, DateTimeKind.Unspecified),
@@ -292,7 +373,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             MaLich = 6,
                             DiaDiem = "Phòng 106",
                             GhiChu = "Mang theo dụng cụ và linh kiện thay thế cơ bản",
-                            KyThuatVien = "Trần Quang Minh",
+                            MaKyThuatVien = 2,
                             MaYeuCau = 6,
                             ThoiGianBatDau = new DateTime(2026, 3, 19, 14, 0, 0, 0, DateTimeKind.Unspecified),
                             ThoiGianKetThuc = new DateTime(2026, 3, 19, 17, 0, 0, 0, DateTimeKind.Unspecified),
@@ -303,7 +384,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             MaLich = 7,
                             DiaDiem = "Phòng 111",
                             GhiChu = "Mang theo dụng cụ và linh kiện thay thế cơ bản",
-                            KyThuatVien = "Lê Thị Hạnh",
+                            MaKyThuatVien = 3,
                             MaYeuCau = 7,
                             ThoiGianBatDau = new DateTime(2026, 6, 7, 8, 0, 0, 0, DateTimeKind.Unspecified),
                             ThoiGianKetThuc = new DateTime(2026, 6, 7, 11, 0, 0, 0, DateTimeKind.Unspecified),
@@ -314,7 +395,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             MaLich = 8,
                             DiaDiem = "Phòng 115",
                             GhiChu = "Mang theo dụng cụ và linh kiện thay thế cơ bản",
-                            KyThuatVien = "Phạm Đức Anh",
+                            MaKyThuatVien = 4,
                             MaYeuCau = 8,
                             ThoiGianBatDau = new DateTime(2026, 7, 7, 11, 0, 0, 0, DateTimeKind.Unspecified),
                             ThoiGianKetThuc = new DateTime(2026, 7, 7, 14, 0, 0, 0, DateTimeKind.Unspecified),
@@ -325,7 +406,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             MaLich = 9,
                             DiaDiem = "Phòng 129",
                             GhiChu = "Mang theo dụng cụ và linh kiện thay thế cơ bản",
-                            KyThuatVien = "Trần Quang Minh",
+                            MaKyThuatVien = 2,
                             MaYeuCau = 9,
                             ThoiGianBatDau = new DateTime(2026, 6, 17, 15, 0, 0, 0, DateTimeKind.Unspecified),
                             ThoiGianKetThuc = new DateTime(2026, 6, 17, 17, 0, 0, 0, DateTimeKind.Unspecified),
@@ -336,7 +417,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             MaLich = 10,
                             DiaDiem = "Phòng 130",
                             GhiChu = "Mang theo dụng cụ và linh kiện thay thế cơ bản",
-                            KyThuatVien = "Lê Thị Hạnh",
+                            MaKyThuatVien = 3,
                             MaYeuCau = 10,
                             ThoiGianBatDau = new DateTime(2026, 7, 22, 15, 0, 0, 0, DateTimeKind.Unspecified),
                             ThoiGianKetThuc = new DateTime(2026, 7, 22, 17, 0, 0, 0, DateTimeKind.Unspecified),
@@ -347,7 +428,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             MaLich = 11,
                             DiaDiem = "Phòng 119",
                             GhiChu = "Mang theo dụng cụ và linh kiện thay thế cơ bản",
-                            KyThuatVien = "Nguyễn Văn Hùng",
+                            MaKyThuatVien = 1,
                             MaYeuCau = 11,
                             ThoiGianBatDau = new DateTime(2026, 10, 4, 8, 0, 0, 0, DateTimeKind.Unspecified),
                             ThoiGianKetThuc = new DateTime(2026, 10, 4, 11, 0, 0, 0, DateTimeKind.Unspecified),
@@ -358,7 +439,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             MaLich = 12,
                             DiaDiem = "Phòng 120",
                             GhiChu = "Mang theo dụng cụ và linh kiện thay thế cơ bản",
-                            KyThuatVien = "Nguyễn Văn Hùng",
+                            MaKyThuatVien = 1,
                             MaYeuCau = 12,
                             ThoiGianBatDau = new DateTime(2026, 10, 5, 8, 0, 0, 0, DateTimeKind.Unspecified),
                             ThoiGianKetThuc = new DateTime(2026, 10, 5, 11, 0, 0, 0, DateTimeKind.Unspecified),
@@ -369,7 +450,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             MaLich = 13,
                             DiaDiem = "Phòng 121",
                             GhiChu = "Mang theo dụng cụ và linh kiện thay thế cơ bản",
-                            KyThuatVien = "Nguyễn Văn Hùng",
+                            MaKyThuatVien = 1,
                             MaYeuCau = 13,
                             ThoiGianBatDau = new DateTime(2026, 10, 6, 8, 0, 0, 0, DateTimeKind.Unspecified),
                             ThoiGianKetThuc = new DateTime(2026, 10, 6, 11, 0, 0, 0, DateTimeKind.Unspecified),
@@ -380,7 +461,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             MaLich = 14,
                             DiaDiem = "Phòng 122",
                             GhiChu = "Mang theo dụng cụ và linh kiện thay thế cơ bản",
-                            KyThuatVien = "Nguyễn Văn Hùng",
+                            MaKyThuatVien = 1,
                             MaYeuCau = 14,
                             ThoiGianBatDau = new DateTime(2026, 10, 7, 8, 0, 0, 0, DateTimeKind.Unspecified),
                             ThoiGianKetThuc = new DateTime(2026, 10, 7, 11, 0, 0, 0, DateTimeKind.Unspecified),
@@ -391,7 +472,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             MaLich = 15,
                             DiaDiem = "Phòng 123",
                             GhiChu = "Mang theo dụng cụ và linh kiện thay thế cơ bản",
-                            KyThuatVien = "Nguyễn Văn Hùng",
+                            MaKyThuatVien = 1,
                             MaYeuCau = 15,
                             ThoiGianBatDau = new DateTime(2026, 10, 8, 8, 0, 0, 0, DateTimeKind.Unspecified),
                             ThoiGianKetThuc = new DateTime(2026, 10, 8, 11, 0, 0, 0, DateTimeKind.Unspecified),
@@ -402,7 +483,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             MaLich = 16,
                             DiaDiem = "Phòng 124",
                             GhiChu = "Mang theo dụng cụ và linh kiện thay thế cơ bản",
-                            KyThuatVien = "Trần Quang Minh",
+                            MaKyThuatVien = 2,
                             MaYeuCau = 16,
                             ThoiGianBatDau = new DateTime(2026, 10, 9, 8, 0, 0, 0, DateTimeKind.Unspecified),
                             ThoiGianKetThuc = new DateTime(2026, 10, 9, 11, 0, 0, 0, DateTimeKind.Unspecified),
@@ -413,7 +494,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             MaLich = 17,
                             DiaDiem = "Phòng 125",
                             GhiChu = "Mang theo dụng cụ và linh kiện thay thế cơ bản",
-                            KyThuatVien = "Trần Quang Minh",
+                            MaKyThuatVien = 2,
                             MaYeuCau = 17,
                             ThoiGianBatDau = new DateTime(2026, 9, 28, 8, 0, 0, 0, DateTimeKind.Unspecified),
                             ThoiGianKetThuc = new DateTime(2026, 9, 28, 11, 0, 0, 0, DateTimeKind.Unspecified),
@@ -424,7 +505,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             MaLich = 18,
                             DiaDiem = "Phòng 126",
                             GhiChu = "Mang theo dụng cụ và linh kiện thay thế cơ bản",
-                            KyThuatVien = "Lê Thị Hạnh",
+                            MaKyThuatVien = 3,
                             MaYeuCau = 18,
                             ThoiGianBatDau = new DateTime(2026, 9, 27, 8, 0, 0, 0, DateTimeKind.Unspecified),
                             ThoiGianKetThuc = new DateTime(2026, 9, 27, 11, 0, 0, 0, DateTimeKind.Unspecified),
@@ -435,7 +516,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             MaLich = 19,
                             DiaDiem = "Phòng 127",
                             GhiChu = "Mang theo dụng cụ và linh kiện thay thế cơ bản",
-                            KyThuatVien = "Phạm Đức Anh",
+                            MaKyThuatVien = 4,
                             MaYeuCau = 19,
                             ThoiGianBatDau = new DateTime(2026, 9, 26, 8, 0, 0, 0, DateTimeKind.Unspecified),
                             ThoiGianKetThuc = new DateTime(2026, 9, 26, 11, 0, 0, 0, DateTimeKind.Unspecified),
@@ -446,7 +527,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             MaLich = 20,
                             DiaDiem = "Phòng 104",
                             GhiChu = "Đã hủy do kỹ thuật viên bận đột xuất",
-                            KyThuatVien = "Lê Thị Hạnh",
+                            MaKyThuatVien = 3,
                             MaYeuCau = 20,
                             ThoiGianBatDau = new DateTime(2026, 10, 6, 14, 0, 0, 0, DateTimeKind.Unspecified),
                             ThoiGianKetThuc = new DateTime(2026, 10, 6, 17, 0, 0, 0, DateTimeKind.Unspecified),
@@ -1091,6 +1172,46 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                             TenDangNhap = "user20",
                             TrangThai = "Bị khóa",
                             VaiTro = "Người dùng"
+                        },
+                        new
+                        {
+                            MaTaiKhoan = 24,
+                            Email = "ktv01@uneti.edu.vn",
+                            HoTen = "Nguyễn Văn Hùng",
+                            MatKhau = "123456",
+                            TenDangNhap = "ktv01",
+                            TrangThai = "Hoạt động",
+                            VaiTro = "Kỹ thuật viên"
+                        },
+                        new
+                        {
+                            MaTaiKhoan = 25,
+                            Email = "ktv02@uneti.edu.vn",
+                            HoTen = "Trần Quang Minh",
+                            MatKhau = "123456",
+                            TenDangNhap = "ktv02",
+                            TrangThai = "Hoạt động",
+                            VaiTro = "Kỹ thuật viên"
+                        },
+                        new
+                        {
+                            MaTaiKhoan = 26,
+                            Email = "ktv03@uneti.edu.vn",
+                            HoTen = "Lê Thị Hạnh",
+                            MatKhau = "123456",
+                            TenDangNhap = "ktv03",
+                            TrangThai = "Hoạt động",
+                            VaiTro = "Kỹ thuật viên"
+                        },
+                        new
+                        {
+                            MaTaiKhoan = 27,
+                            Email = "ktv04@uneti.edu.vn",
+                            HoTen = "Phạm Đức Anh",
+                            MatKhau = "123456",
+                            TenDangNhap = "ktv04",
+                            TrangThai = "Hoạt động",
+                            VaiTro = "Kỹ thuật viên"
                         });
                 });
 
@@ -2232,13 +2353,32 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                     b.Navigation("YeuCauSuaChua");
                 });
 
+            modelBuilder.Entity("QuanLyBaoTri_UNETI3_TI17A1CL.Models.KyThuatVien", b =>
+                {
+                    b.HasOne("QuanLyBaoTri_UNETI3_TI17A1CL.Models.TaiKhoan", "TaiKhoan")
+                        .WithOne("KyThuatVien")
+                        .HasForeignKey("QuanLyBaoTri_UNETI3_TI17A1CL.Models.KyThuatVien", "MaTaiKhoan")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("TaiKhoan");
+                });
+
             modelBuilder.Entity("QuanLyBaoTri_UNETI3_TI17A1CL.Models.LichSuaChua", b =>
                 {
+                    b.HasOne("QuanLyBaoTri_UNETI3_TI17A1CL.Models.KyThuatVien", "KyThuatVien")
+                        .WithMany("LichSuaChuas")
+                        .HasForeignKey("MaKyThuatVien")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("QuanLyBaoTri_UNETI3_TI17A1CL.Models.YeuCauSuaChua", "YeuCauSuaChua")
                         .WithMany("LichSuaChuas")
                         .HasForeignKey("MaYeuCau")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("KyThuatVien");
 
                     b.Navigation("YeuCauSuaChua");
                 });
@@ -2288,6 +2428,11 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                     b.Navigation("ThietBi");
                 });
 
+            modelBuilder.Entity("QuanLyBaoTri_UNETI3_TI17A1CL.Models.KyThuatVien", b =>
+                {
+                    b.Navigation("LichSuaChuas");
+                });
+
             modelBuilder.Entity("QuanLyBaoTri_UNETI3_TI17A1CL.Models.LoaiThietBi", b =>
                 {
                     b.Navigation("ThietBis");
@@ -2300,6 +2445,8 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
 
             modelBuilder.Entity("QuanLyBaoTri_UNETI3_TI17A1CL.Models.TaiKhoan", b =>
                 {
+                    b.Navigation("KyThuatVien");
+
                     b.Navigation("NguoiYeuCau");
                 });
 

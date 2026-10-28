@@ -22,37 +22,39 @@ public class LichSuaChuaController : Controller
         ViewBag.MaYeuCau = new SelectList(rows, "MaYeuCau", "Text", selected);
     }
 
-    private async Task<List<string>> GetDanhSachKyThuatVienAsync()
+    private async Task<List<KyThuatVien>> GetDanhSachKyThuatVienAsync()
     {
-        return await _context.LichSuaChua
+        return await _context.KyThuatVien
             .AsNoTracking()
-            .Where(l => l.KyThuatVien != null && l.KyThuatVien != string.Empty)
-            .Select(l => l.KyThuatVien)
-            .Distinct()
-            .OrderBy(ten => ten)
+            .Where(k => k.TrangThai == "Hoạt động")
+            .OrderBy(k => k.HoTen)
             .ToListAsync();
     }
 
-    private async Task NapDanhSachKyThuatVienAsync(string? selected = null)
+    private async Task NapDanhSachKyThuatVienAsync(int? selected = null)
     {
         var kyThuatViens = await GetDanhSachKyThuatVienAsync();
-        ViewBag.KyThuatVien = new SelectList(kyThuatViens, selected);
+        ViewBag.KyThuatVien = new SelectList(kyThuatViens, "MaKyThuatVien", "HoTen", selected);
     }
 
     private async Task<bool> CoLichChong(LichSuaChua lich, int maThietBi, int? excludeId = null) =>
         await _context.LichSuaChua.AnyAsync(x => x.TrangThai != "Đã hủy" &&
             x.MaLich != excludeId && x.ThoiGianBatDau < lich.ThoiGianKetThuc &&
             x.ThoiGianKetThuc > lich.ThoiGianBatDau &&
-            (x.KyThuatVien == lich.KyThuatVien || x.YeuCauSuaChua!.MaThietBi == maThietBi));
+            (x.MaKyThuatVien == lich.MaKyThuatVien || x.YeuCauSuaChua!.MaThietBi == maThietBi));
 
     public async Task<IActionResult> Index()
     {
         ViewBag.CoQuyenQuanLy = CoQuyenQuanLy;
-        var query = _context.LichSuaChua.Include(l => l.YeuCauSuaChua).ThenInclude(y => y!.ThietBi).AsNoTracking();
+        ViewBag.LaKyThuatVien = VaiTro == "Kỹ thuật viên";
+        var query = _context.LichSuaChua.Include(l => l.KyThuatVien).Include(l => l.YeuCauSuaChua).ThenInclude(y => y!.ThietBi).AsNoTracking();
         if (!CoQuyenQuanLy)
         {
             var maTaiKhoan = HttpContext.Session.GetInt32("MaTaiKhoan");
-            query = query.Where(l => l.YeuCauSuaChua!.NguoiYeuCau.MaTaiKhoan == maTaiKhoan);
+            if (VaiTro == "Kỹ thuật viên")
+                query = query.Where(l => l.KyThuatVien!.MaTaiKhoan == maTaiKhoan);
+            else
+                query = query.Where(l => l.YeuCauSuaChua!.NguoiYeuCau.MaTaiKhoan == maTaiKhoan);
         }
         return View(await query.OrderByDescending(l => l.ThoiGianBatDau).ToListAsync());
     }
@@ -60,10 +62,17 @@ public class LichSuaChuaController : Controller
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null) return NotFound();
-        var schedule = await _context.LichSuaChua.Include(l => l.YeuCauSuaChua).ThenInclude(y => y!.ThietBi)
+        var schedule = await _context.LichSuaChua.Include(l => l.KyThuatVien).Include(l => l.YeuCauSuaChua).ThenInclude(y => y!.ThietBi)
             .FirstOrDefaultAsync(l => l.MaLich == id);
         if (schedule == null) return NotFound();
-        if (!CoQuyenQuanLy && schedule.YeuCauSuaChua?.NguoiYeuCau.MaTaiKhoan != HttpContext.Session.GetInt32("MaTaiKhoan")) return Forbid();
+        if (!CoQuyenQuanLy)
+        {
+            var maTaiKhoan = HttpContext.Session.GetInt32("MaTaiKhoan");
+            var coQuyenXem = VaiTro == "Kỹ thuật viên"
+                ? schedule.KyThuatVien?.MaTaiKhoan == maTaiKhoan
+                : schedule.YeuCauSuaChua?.NguoiYeuCau.MaTaiKhoan == maTaiKhoan;
+            if (!coQuyenXem) return Forbid();
+        }
         return View(schedule);
     }
 
@@ -76,24 +85,23 @@ public class LichSuaChuaController : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("MaYeuCau,ThoiGianBatDau,ThoiGianKetThuc,KyThuatVien,DiaDiem,GhiChu")] LichSuaChua input)
+    public async Task<IActionResult> Create([Bind("MaYeuCau,ThoiGianBatDau,ThoiGianKetThuc,MaKyThuatVien,DiaDiem,GhiChu")] LichSuaChua input)
     {
         if (!CoQuyenQuanLy) return Forbid();
-        input.KyThuatVien = input.KyThuatVien?.Trim() ?? string.Empty;
         var request = await _context.YeuCauSuaChua.Include(y => y.ThietBi).FirstOrDefaultAsync(y => y.MaYeuCau == input.MaYeuCau);
         if (request == null || request.TrangThai != "Đã tiếp nhận")
             ModelState.AddModelError(nameof(input.MaYeuCau), "Chỉ yêu cầu ở trạng thái 'Đã tiếp nhận' mới được lập lịch.");
         if (request != null && await _context.LichSuaChua.AnyAsync(l => l.MaYeuCau == request.MaYeuCau && l.TrangThai != "Đã hủy"))
             ModelState.AddModelError(nameof(input.MaYeuCau), "Yêu cầu này đã có lịch đang hiệu lực.");
         var kyThuatViens = await GetDanhSachKyThuatVienAsync();
-        if (!kyThuatViens.Contains(input.KyThuatVien, StringComparer.Ordinal))
-            ModelState.AddModelError(nameof(input.KyThuatVien), "Vui lòng chọn kỹ thuật viên trong danh sách.");
+        if (!kyThuatViens.Any(k => k.MaKyThuatVien == input.MaKyThuatVien))
+            ModelState.AddModelError(nameof(input.MaKyThuatVien), "Vui lòng chọn kỹ thuật viên đang hoạt động.");
         if (request != null && await CoLichChong(input, request.MaThietBi))
             ModelState.AddModelError(string.Empty, "Kỹ thuật viên hoặc thiết bị đã có lịch trùng thời gian.");
         if (!ModelState.IsValid || request == null)
         {
             await NapYeuCauCoTheLapLich(input.MaYeuCau);
-            ViewBag.KyThuatVien = new SelectList(kyThuatViens, input.KyThuatVien);
+            ViewBag.KyThuatVien = new SelectList(kyThuatViens, "MaKyThuatVien", "HoTen", input.MaKyThuatVien);
             return View(input);
         }
 
@@ -115,12 +123,12 @@ public class LichSuaChuaController : Controller
         var schedule = await _context.LichSuaChua.FindAsync(id);
         if (schedule == null) return NotFound();
         if (schedule.TrangThai != "Đã lên lịch") return BadRequest("Không thể sửa lịch đã hoàn thành hoặc đã hủy.");
-        await NapDanhSachKyThuatVienAsync(schedule.KyThuatVien);
+        await NapDanhSachKyThuatVienAsync(schedule.MaKyThuatVien);
         return View(schedule);
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, [Bind("MaLich,MaYeuCau,ThoiGianBatDau,ThoiGianKetThuc,KyThuatVien,DiaDiem,GhiChu")] LichSuaChua input)
+    public async Task<IActionResult> Edit(int id, [Bind("MaLich,MaYeuCau,ThoiGianBatDau,ThoiGianKetThuc,MaKyThuatVien,DiaDiem,GhiChu")] LichSuaChua input)
     {
         if (!CoQuyenQuanLy) return Forbid();
         if (id != input.MaLich) return NotFound();
@@ -131,25 +139,24 @@ public class LichSuaChuaController : Controller
 
         input.MaYeuCau = schedule.MaYeuCau;
         ModelState.Remove(nameof(input.MaYeuCau));
-        input.KyThuatVien = input.KyThuatVien?.Trim() ?? string.Empty;
         var kyThuatViens = await GetDanhSachKyThuatVienAsync();
-        if (!kyThuatViens.Contains(input.KyThuatVien, StringComparer.Ordinal))
-            ModelState.AddModelError(nameof(input.KyThuatVien), "Vui lòng chọn kỹ thuật viên trong danh sách.");
+        if (!kyThuatViens.Any(k => k.MaKyThuatVien == input.MaKyThuatVien))
+            ModelState.AddModelError(nameof(input.MaKyThuatVien), "Vui lòng chọn kỹ thuật viên đang hoạt động.");
         if (!TryValidateModel(input))
         {
-            ViewBag.KyThuatVien = new SelectList(kyThuatViens, input.KyThuatVien);
+            ViewBag.KyThuatVien = new SelectList(kyThuatViens, "MaKyThuatVien", "HoTen", input.MaKyThuatVien);
             return View(input);
         }
         var deviceId = schedule.YeuCauSuaChua.MaThietBi;
         if (await CoLichChong(input, deviceId, schedule.MaLich))
         {
             ModelState.AddModelError(string.Empty, "Kỹ thuật viên hoặc thiết bị đã có lịch trùng thời gian.");
-            ViewBag.KyThuatVien = new SelectList(kyThuatViens, input.KyThuatVien);
+            ViewBag.KyThuatVien = new SelectList(kyThuatViens, "MaKyThuatVien", "HoTen", input.MaKyThuatVien);
             return View(input);
         }
         schedule.ThoiGianBatDau = input.ThoiGianBatDau;
         schedule.ThoiGianKetThuc = input.ThoiGianKetThuc;
-        schedule.KyThuatVien = input.KyThuatVien;
+        schedule.MaKyThuatVien = input.MaKyThuatVien;
         schedule.DiaDiem = input.DiaDiem;
         schedule.GhiChu = input.GhiChu;
         await _context.SaveChangesAsync();
@@ -161,7 +168,7 @@ public class LichSuaChuaController : Controller
     {
         if (!CoQuyenQuanLy) return Forbid();
         if (id == null) return NotFound();
-        var schedule = await _context.LichSuaChua.Include(l => l.YeuCauSuaChua).ThenInclude(y => y!.ThietBi)
+        var schedule = await _context.LichSuaChua.Include(l => l.KyThuatVien).Include(l => l.YeuCauSuaChua).ThenInclude(y => y!.ThietBi)
             .FirstOrDefaultAsync(l => l.MaLich == id);
         if (schedule == null) return NotFound();
         if (schedule.TrangThai != "Đã lên lịch" || schedule.YeuCauSuaChua?.TrangThai != "Chờ sửa chữa")

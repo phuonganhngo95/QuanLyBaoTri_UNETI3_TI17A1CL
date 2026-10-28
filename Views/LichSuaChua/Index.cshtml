@@ -18,9 +18,13 @@
             <td>@item.MaYeuCau</td><td>@item.YeuCauSuaChua?.ThietBi?.TenThietBi</td>
             <td class="text-nowrap">@item.ThoiGianBatDau.ToString("dd/MM/yyyy HH:mm")</td>
             <td class="text-nowrap">@item.ThoiGianKetThuc.ToString("dd/MM/yyyy HH:mm")</td>
-            <td>@item.KyThuatVien</td><td>@item.DiaDiem</td><td>@item.TrangThai</td>
+            <td>@item.KyThuatVien?.HoTen</td><td>@item.DiaDiem</td><td>@item.TrangThai</td>
             <td class="text-nowrap">
                 <a asp-action="Details" asp-route-id="@item.MaLich">Chi tiết</a>
+                @if (ViewBag.LaKyThuatVien == true && item.TrangThai == "Đã lên lịch" && item.YeuCauSuaChua?.TrangThai == "Chờ sửa chữa" && item.ThoiGianBatDau <= DateTime.Now)
+                {
+                    <text> | </text><a class="btn btn-sm btn-success" asp-controller="KetQuaSuaChua" asp-action="Create" asp-route-maLich="@item.MaLich">Xác nhận</a>
+                }
                 @if (ViewBag.CoQuyenQuanLy == true && item.TrangThai == "Đã lên lịch")
                 {
                     <text> | </text><a asp-action="Edit" asp-route-id="@item.MaLich">Sửa</a>
