@@ -137,9 +137,18 @@
 
             <div class="schedule-field">
                 <label asp-for="MaYeuCau" class="form-label"></label>
-                <select asp-for="MaYeuCau" asp-items="ViewBag.MaYeuCau" class="form-select">
-                    <option value="">-- Chọn yêu cầu đã tiếp nhận --</option>
-                </select>
+                @if (ViewBag.YeuCauCoDinh == true)
+                {
+                    <input type="hidden" asp-for="MaYeuCau" />
+                    <input value="@ViewBag.YeuCauHienThi" class="form-control" readonly />
+                    <input type="hidden" name="yeuCauCoDinh" value="true" />
+                }
+                else
+                {
+                    <select asp-for="MaYeuCau" asp-items="ViewBag.MaYeuCau" class="form-select">
+                        <option value="">-- Chọn yêu cầu đã tiếp nhận --</option>
+                    </select>
+                }
                 <span asp-validation-for="MaYeuCau" class="text-danger"></span>
             </div>
 

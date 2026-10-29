@@ -15,7 +15,9 @@ public class LichSuaChuaController : Controller
     private async Task NapYeuCauCoTheLapLich(int? selected = null)
     {
         var rows = await _context.YeuCauSuaChua
-            .Where(y => y.TrangThai == "Đã tiếp nhận" || y.MaYeuCau == selected)
+            .Where(y => selected.HasValue
+                ? y.MaYeuCau == selected.Value
+                : y.TrangThai == "Đã tiếp nhận")
             .OrderBy(y => y.MaYeuCau)
             .Select(y => new { y.MaYeuCau, Text = $"#{y.MaYeuCau} - {y.ThietBi.TenThietBi} ({y.ThietBi.SoSeri})" })
             .ToListAsync();
@@ -73,19 +75,28 @@ public class LichSuaChuaController : Controller
                 : schedule.YeuCauSuaChua?.NguoiYeuCau.MaTaiKhoan == maTaiKhoan;
             if (!coQuyenXem) return Forbid();
         }
+        ViewBag.LaKyThuatVien = VaiTro == "Kỹ thuật viên";
         return View(schedule);
     }
 
-    public async Task<IActionResult> Create()
+    public async Task<IActionResult> Create(int? maYeuCau)
     {
         if (!CoQuyenQuanLy) return Forbid();
-        await NapYeuCauCoTheLapLich();
+        await NapYeuCauCoTheLapLich(maYeuCau);
         await NapDanhSachKyThuatVienAsync();
-        return View(new LichSuaChua());
+        ViewBag.YeuCauCoDinh = maYeuCau.HasValue;
+        if (maYeuCau.HasValue)
+        {
+            ViewBag.YeuCauHienThi = await _context.YeuCauSuaChua
+                .Where(y => y.MaYeuCau == maYeuCau.Value)
+                .Select(y => $"#{y.MaYeuCau} - {y.ThietBi.TenThietBi} ({y.ThietBi.SoSeri})")
+                .FirstOrDefaultAsync();
+        }
+        return View(new LichSuaChua { MaYeuCau = maYeuCau ?? 0 });
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("MaYeuCau,ThoiGianBatDau,ThoiGianKetThuc,MaKyThuatVien,DiaDiem,GhiChu")] LichSuaChua input)
+    public async Task<IActionResult> Create([Bind("MaYeuCau,ThoiGianBatDau,ThoiGianKetThuc,MaKyThuatVien,DiaDiem,GhiChu")] LichSuaChua input, bool yeuCauCoDinh = false)
     {
         if (!CoQuyenQuanLy) return Forbid();
         var request = await _context.YeuCauSuaChua.Include(y => y.ThietBi).FirstOrDefaultAsync(y => y.MaYeuCau == input.MaYeuCau);
@@ -102,6 +113,9 @@ public class LichSuaChuaController : Controller
         {
             await NapYeuCauCoTheLapLich(input.MaYeuCau);
             ViewBag.KyThuatVien = new SelectList(kyThuatViens, "MaKyThuatVien", "HoTen", input.MaKyThuatVien);
+            ViewBag.YeuCauCoDinh = yeuCauCoDinh;
+            if (yeuCauCoDinh && request != null)
+                ViewBag.YeuCauHienThi = $"#{request.MaYeuCau} - {request.ThietBi.TenThietBi} ({request.ThietBi.SoSeri})";
             return View(input);
         }
 

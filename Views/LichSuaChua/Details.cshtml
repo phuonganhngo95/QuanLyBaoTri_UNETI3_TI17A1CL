@@ -1,73 +1,52 @@
 @model QuanLyBaoTri_UNETI3_TI17A1CL.Models.LichSuaChua
 
 @{
-    ViewData["Title"] = "Details";
+    var laKyThuatVien = ViewBag.LaKyThuatVien == true;
+    ViewData["Title"] = "Chi tiết lịch sửa chữa";
 }
 
-<h1>Details</h1>
+<main class="container py-4" style="max-width: 900px">
+    <div class="mb-4">
+        <h1 class="h3 mb-1">Chi tiết lịch sửa chữa</h1>
+        <p class="text-muted mb-0">Thông tin lịch sửa chữa thiết bị #@Model.MaYeuCau.</p>
+    </div>
 
-<div>
-    <h4>LichSuaChua</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.MaYeuCau)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.MaYeuCau)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ThoiGianBatDau)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ThoiGianBatDau)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ThoiGianKetThuc)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ThoiGianKetThuc)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.KyThuatVien)
-        </dt>
-        <dd class = "col-sm-10">
-            @Model.KyThuatVien?.HoTen
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.DiaDiem)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.DiaDiem)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.GhiChu)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.GhiChu)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.TrangThai)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.TrangThai)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.YeuCauSuaChua)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.YeuCauSuaChua)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.MaLich">Edit</a> |
-    <a asp-action="Index">Back to List</a>
-</div>
+    <section class="card shadow-sm">
+        <div class="card-header fw-semibold">Thông tin công việc</div>
+        <dl class="row card-body mb-0">
+            <dt class="col-sm-4">Thiết bị</dt>
+            <dd class="col-sm-8">@(Model.YeuCauSuaChua?.ThietBi?.TenThietBi ?? "—")</dd>
+
+            <dt class="col-sm-4">Mã yêu cầu</dt>
+            <dd class="col-sm-8">#@Model.MaYeuCau</dd>
+
+            <dt class="col-sm-4">Thời gian bắt đầu</dt>
+            <dd class="col-sm-8">@Model.ThoiGianBatDau.ToString("dd/MM/yyyy HH:mm")</dd>
+
+            <dt class="col-sm-4">Thời gian kết thúc</dt>
+            <dd class="col-sm-8">@Model.ThoiGianKetThuc.ToString("dd/MM/yyyy HH:mm")</dd>
+
+            <dt class="col-sm-4">Kỹ thuật viên</dt>
+            <dd class="col-sm-8">@(Model.KyThuatVien?.HoTen ?? "—")</dd>
+
+            <dt class="col-sm-4">Địa điểm</dt>
+            <dd class="col-sm-8">@(Model.DiaDiem ?? "Chưa ghi")</dd>
+
+            <dt class="col-sm-4">Ghi chú</dt>
+            <dd class="col-sm-8">@(Model.GhiChu ?? "—")</dd>
+
+            <dt class="col-sm-4">Trạng thái</dt>
+            <dd class="col-sm-8"><span class="badge text-bg-@(Model.TrangThai == "Đã hoàn thành" ? "success" : Model.TrangThai == "Đã hủy" ? "secondary" : "primary")">@Model.TrangThai</span></dd>
+        </dl>
+        <div class="card-footer bg-white">
+            @if (laKyThuatVien)
+            {
+                <a asp-controller="KyThuatVien" asp-action="Index" class="btn btn-outline-secondary">Quay lại công việc của tôi</a>
+            }
+            else
+            {
+                <a asp-controller="LichSuaChua" asp-action="Index" class="btn btn-outline-secondary">Quay lại danh sách lịch</a>
+            }
+        </div>
+    </section>
+</main>

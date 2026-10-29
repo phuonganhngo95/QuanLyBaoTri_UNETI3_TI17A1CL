@@ -31,7 +31,7 @@
             {
                 <tr>
                     <td><div class="fw-semibold">@lich.YeuCauSuaChua?.ThietBi?.TenThietBi</div><small class="text-muted">Yêu cầu #@lich.MaYeuCau</small></td>
-                    <td class="text-nowrap">@lich.ThoiGianBatDau.ToString("dd/MM/yyyy HH:mm")<br /><small class="text-muted">đến @lich.ThoiGianKetThuc.ToString("HH:mm")</small></td>
+                    <td class="text-nowrap">@lich.ThoiGianBatDau.ToString("dd/MM/yyyy HH:mm")<br /><small class="text-muted">đến @lich.ThoiGianKetThuc.ToString("dd/MM/yyyy HH:mm")</small></td>
                     <td>@(lich.DiaDiem ?? "Chưa ghi")</td>
                     <td>@(lich.GhiChu ?? "—")</td>
                     <td><span class="badge text-bg-@(lich.TrangThai == "Đã lên lịch" ? "primary" : lich.TrangThai == "Đã hoàn thành" ? "success" : "secondary")">@lich.TrangThai</span></td>
