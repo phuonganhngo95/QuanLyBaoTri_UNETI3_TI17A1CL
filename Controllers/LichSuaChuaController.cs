@@ -28,7 +28,10 @@ public class LichSuaChuaController : Controller
     {
         return await _context.KyThuatVien
             .AsNoTracking()
-            .Where(k => k.TrangThai == "Hoạt động")
+            .Where(k => k.TrangThai == "Hoạt động"
+                     && k.TaiKhoan != null
+                     && k.TaiKhoan.TrangThai == "Hoạt động"
+                     && k.TaiKhoan.VaiTro == "Kỹ thuật viên")
             .OrderBy(k => k.HoTen)
             .ToListAsync();
     }

@@ -19,9 +19,21 @@
 </dl>
 @if (ViewBag.ChoXacNhan == true)
 {
-    <div class="alert alert-warning">Chờ Điều phối kỹ thuật xác nhận trước khi thiết bị được chuyển sang trạng thái ngừng sử dụng.</div>
-    <form asp-action="XacNhanKhongSuaDuoc" asp-route-id="@Model.MaKetQua" method="post">
-        <button type="submit" class="btn btn-warning">Xác nhận không sửa được</button>
+    <div class="alert alert-warning">
+        <strong>Chờ Điều phối duyệt kết quả “Không sửa được”.</strong>
+        Khi duyệt, yêu cầu sẽ được chốt ở trạng thái “Không sửa được”. Thiết bị sẽ chuyển sang “Ngừng sử dụng” nếu không còn yêu cầu khác đang xử lý.
+    </div>
+    <form asp-action="XacNhanKhongSuaDuoc" asp-route-id="@Model.MaKetQua" method="post" data-confirm-nonrepairable>
+        <button type="submit" class="btn btn-warning">Duyệt không sửa được</button>
     </form>
 }
 <div class="mt-3"><a class="btn btn-outline-secondary" asp-action="Index">Quay lại danh sách</a></div>
+<script>
+    document.querySelectorAll('form[data-confirm-nonrepairable]').forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!confirm('Duyệt kết quả Không sửa được? Yêu cầu sẽ được chốt. Thiết bị sẽ chuyển sang Ngừng sử dụng nếu không còn yêu cầu khác đang xử lý.')) {
+                event.preventDefault();
+            }
+        });
+    });
+</script>

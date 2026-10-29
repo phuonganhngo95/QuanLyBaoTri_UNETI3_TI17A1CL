@@ -11,7 +11,7 @@ public class TaiKhoanController : Controller
     private readonly AppDbContext _context;
 
     // Giá trị hợp lệ của Vai trò / Trạng thái (khớp với SeedData và LoginController)
-    private static readonly string[] VaiTroHopLe = { "Admin", "Điều phối kỹ thuật", "Người dùng" };
+    private static readonly string[] VaiTroHopLe = { "Admin", "Điều phối kỹ thuật", "Kỹ thuật viên", "Người dùng" };
     private static readonly string[] TrangThaiHopLe = { "Hoạt động", "Bị khóa" };
 
     public TaiKhoanController(AppDbContext context)
@@ -122,6 +122,15 @@ public class TaiKhoanController : Controller
 
         taikhoan.TenDangNhap = taikhoan.TenDangNhap?.Trim() ?? string.Empty;
         KiemTraVaiTroVaTrangThai(taikhoan);
+
+        // Tài khoản đã gắn hồ sơ kỹ thuật viên phải giữ đúng vai trò KTV.
+        // Nếu không, một form thiếu lựa chọn vai trò có thể vô tình đổi KTV thành Admin.
+        bool laTaiKhoanKyThuatVien = await _context.KyThuatVien
+            .AnyAsync(k => k.MaTaiKhoan == taikhoan.MaTaiKhoan);
+        if (laTaiKhoanKyThuatVien && taikhoan.VaiTro != "Kỹ thuật viên")
+        {
+            ModelState.AddModelError(nameof(taikhoan.VaiTro), "Tài khoản đã liên kết với hồ sơ kỹ thuật viên phải giữ vai trò Kỹ thuật viên.");
+        }
 
         // Tên đăng nhập không được trùng, loại trừ chính tài khoản đang sửa
         if (!string.IsNullOrEmpty(taikhoan.TenDangNhap))

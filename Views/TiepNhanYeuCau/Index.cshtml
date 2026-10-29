@@ -78,7 +78,7 @@
     }
 </div>
 <div class="qt-panel pt-3">
-    <form method="get" asp-action="Index">
+    <form id="locYeuCauForm" method="get" asp-action="Index">
         <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
         <div class="row g-3">
             <div class="col-md-3">
@@ -120,12 +120,22 @@
                 </select>
             </div>
             <div class="col-md-2">
-                <label class="form-label" for="NgayGuiTu">Gửi từ ngày</label>
-                <input type="date" id="NgayGuiTu" name="NgayGuiTu" value="@(Model.NgayGuiTu?.ToString("yyyy-MM-dd"))" class="form-control" />
+                <label class="form-label" for="NgayGuiTuDisplay">Gửi từ ngày</label>
+                <input type="hidden" id="NgayGuiTu" name="NgayGuiTu" value="@(Model.NgayGuiTu?.ToString("yyyy-MM-dd"))" />
+                <div class="date-filter-wrap">
+                    <input type="text" id="NgayGuiTuDisplay" value="@(Model.NgayGuiTu?.ToString("dd/MM/yyyy"))" class="form-control date-filter-text" inputmode="numeric" autocomplete="off" placeholder="dd/MM/yyyy" maxlength="10" data-date-filter="NgayGuiTu" />
+                    <button type="button" class="date-picker-button" data-open-date-picker="NgayGuiTuPicker" aria-label="Chọn ngày bắt đầu"><i class="bi bi-calendar3"></i></button>
+                </div>
+                <input type="date" id="NgayGuiTuPicker" class="date-picker-native" tabindex="-1" aria-hidden="true" lang="en-GB" />
             </div>
             <div class="col-md-2">
-                <label class="form-label" for="NgayGuiDen">Gửi đến ngày</label>
-                <input type="date" id="NgayGuiDen" name="NgayGuiDen" value="@(Model.NgayGuiDen?.ToString("yyyy-MM-dd"))" class="form-control" />
+                <label class="form-label" for="NgayGuiDenDisplay">Gửi đến ngày</label>
+                <input type="hidden" id="NgayGuiDen" name="NgayGuiDen" value="@(Model.NgayGuiDen?.ToString("yyyy-MM-dd"))" />
+                <div class="date-filter-wrap">
+                    <input type="text" id="NgayGuiDenDisplay" value="@(Model.NgayGuiDen?.ToString("dd/MM/yyyy"))" class="form-control date-filter-text" inputmode="numeric" autocomplete="off" placeholder="dd/MM/yyyy" maxlength="10" data-date-filter="NgayGuiDen" />
+                    <button type="button" class="date-picker-button" data-open-date-picker="NgayGuiDenPicker" aria-label="Chọn ngày kết thúc"><i class="bi bi-calendar3"></i></button>
+                </div>
+                <input type="date" id="NgayGuiDenPicker" class="date-picker-native" tabindex="-1" aria-hidden="true" lang="en-GB" />
             </div>
             <div class="col-md-4">
                 <label class="form-label" for="SortOrder">Sắp xếp</label>
@@ -278,3 +288,110 @@
         </li>
     </ul>
 </nav>
+
+@section Scripts {
+    <style>
+        .date-filter-wrap {
+            position: relative;
+        }
+
+        .date-picker-button {
+            position: absolute;
+            top: 50%;
+            right: .25rem;
+            transform: translateY(-50%);
+            z-index: 3;
+            padding: .375rem .5rem;
+            border: 0;
+            background: transparent;
+            color: #6c757d;
+        }
+
+        .date-picker-button:hover,
+        .date-picker-button:focus-visible {
+            color: #0d6efd;
+        }
+
+        .date-picker-native {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            border: 0;
+            opacity: 0;
+            pointer-events: none;
+        }
+    </style>
+    <script>
+        (() => {
+            const form = document.getElementById('locYeuCauForm');
+            if (!form) return;
+
+            form.querySelectorAll('.date-picker-native').forEach(picker => {
+                picker.addEventListener('change', () => {
+                    if (!picker.value) return;
+                    const fieldName = picker.id.replace('Picker', '');
+                    const display = form.querySelector(`[data-date-filter="${fieldName}"]`);
+                    const hidden = document.getElementById(fieldName);
+                    const [year, month, day] = picker.value.split('-');
+                    if (display) {
+                        display.value = `${day}/${month}/${year}`;
+                        display.setCustomValidity('');
+                    }
+                    if (hidden) hidden.value = picker.value;
+                });
+            });
+
+            form.querySelectorAll('[data-open-date-picker]').forEach(button => {
+                button.addEventListener('click', () => {
+                    const picker = document.getElementById(button.dataset.openDatePicker);
+                    if (!picker) return;
+                    const hidden = document.getElementById(picker.id.replace('Picker', ''));
+                    if (hidden?.value) picker.value = hidden.value;
+
+                    try {
+                        if (typeof picker.showPicker === 'function') picker.showPicker();
+                        else picker.click();
+                    } catch {
+                        picker.click();
+                    }
+                });
+            });
+
+            form.addEventListener('submit', event => {
+                for (const display of form.querySelectorAll('[data-date-filter]')) {
+                    const hidden = document.getElementById(display.dataset.dateFilter);
+                    const value = display.value.trim();
+                    display.setCustomValidity('');
+
+                    if (!value) {
+                        hidden.value = '';
+                        continue;
+                    }
+
+                    const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
+                    if (!match) {
+                        display.setCustomValidity('Vui lòng nhập ngày theo định dạng dd/MM/yyyy.');
+                        event.preventDefault();
+                        display.reportValidity();
+                        return;
+                    }
+
+                    const [, dayText, monthText, yearText] = match;
+                    const day = Number(dayText);
+                    const month = Number(monthText);
+                    const year = Number(yearText);
+                    const date = new Date(Date.UTC(year, month - 1, day));
+                    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+                        display.setCustomValidity('Ngày không hợp lệ. Vui lòng kiểm tra lại.');
+                        event.preventDefault();
+                        display.reportValidity();
+                        return;
+                    }
+
+                    hidden.value = `${yearText}-${monthText}-${dayText}`;
+                }
+            });
+        })();
+    </script>
+}

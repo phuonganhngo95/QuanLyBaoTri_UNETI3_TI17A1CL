@@ -1,17 +1,16 @@
 @* Họ và tên: Ngô Phương Anh *@
 @* Mã sinh viên: 23103100014 *@
 @* Nội dung thực hiện: Module 4 - Khối kiểm tra tải kỹ thuật viên trước khi lập lịch (gọi JSON, hiển thị cảnh báo). *@
-@model IEnumerable<string>
+@model IEnumerable<QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels.TaiKyThuatVienItem>
 <div class="mb-2" data-tn-ktv-check data-url="@Url.Action("KiemTraTaiKyThuatVien", "TiepNhanYeuCau")">
     <label class="form-label fw-semibold" for="tn-ktv-input"><i class="bi bi-person-check"></i> Kiểm tra tải kỹ thuật viên trước khi lập lịch</label>
-    <input id="tn-ktv-input" type="text" class="form-control" list="tn-ktv-list" maxlength="100" autocomplete="off"
-           placeholder="Nhập hoặc chọn tên kỹ thuật viên..." data-tn-ktv-input />
-    <datalist id="tn-ktv-list">
-        @foreach (var ten in Model)
+    <select id="tn-ktv-input" class="form-select" data-tn-ktv-input>
+        <option value="">-- Chọn kỹ thuật viên đang hoạt động --</option>
+        @foreach (var ktv in Model.Where(k => k.TrangThai == "Hoạt động" && k.TrangThaiTaiKhoan == "Hoạt động"))
         {
-            <option value="@ten"></option>
+            <option value="@ktv.MaKyThuatVien">@ktv.KyThuatVien</option>
         }
-    </datalist>
+    </select>
     <div class="mt-2" data-tn-ktv-result aria-live="polite"></div>
 </div>
 
@@ -25,12 +24,12 @@
             let timer;
             let requestId = 0;
             const check = async () => {
-                const name = input.value.trim();
+                const maKyThuatVien = input.value;
                 result.replaceChildren();
-                if (!name) return;
+                if (!maKyThuatVien) return;
                 const currentId = ++requestId;
                 try {
-                    const response = await fetch(`${url}${url.includes('?') ? '&' : '?'}ten=${encodeURIComponent(name)}`, {
+                    const response = await fetch(`${url}${url.includes('?') ? '&' : '?'}maKyThuatVien=${encodeURIComponent(maKyThuatVien)}`, {
                         headers: { Accept: 'application/json' }, credentials: 'same-origin'
                     });
                     if (!response.ok || !(response.headers.get('content-type') || '').includes('json')) throw new Error();
@@ -50,7 +49,6 @@
                     result.append(alert);
                 }
             };
-            input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(check, 350); });
             input.addEventListener('change', check);
         });
     })();

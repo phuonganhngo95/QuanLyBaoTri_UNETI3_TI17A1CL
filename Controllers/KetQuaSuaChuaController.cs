@@ -216,7 +216,7 @@ public class KetQuaSuaChuaController : Controller
         if (!otherRequests && !otherSchedules) request.ThietBi!.TrangThai = "Ngừng sử dụng";
         await _context.SaveChangesAsync();
         await transaction.CommitAsync();
-        TempData["SuccessMessage"] = "Đã xác nhận kết quả không sửa được.";
+        TempData["SuccessMessage"] = "Đã duyệt kết quả 'Không sửa được'. Thiết bị chỉ chuyển sang 'Ngừng sử dụng' khi không còn yêu cầu hoặc lịch sửa chữa khác đang xử lý.";
         return RedirectToAction(nameof(Index));
     }
 }

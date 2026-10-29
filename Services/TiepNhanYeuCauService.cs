@@ -380,15 +380,19 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services
             var gan = await _repository.GetLichGanNhatAsync();
 
             var ktvs = tatCa
-                .Select(ten =>
+                .Select(ktv =>
                 {
-                    int so = dangXuLy.TryGetValue(ten, out var a) ? a : 0;
+                    int ma = ktv.MaKyThuatVien;
+                    int so = dangXuLy.TryGetValue(ma, out var a) ? a : 0;
                     return new TaiKyThuatVienItem
                     {
-                        KyThuatVien = ten,
+                        MaKyThuatVien = ma,
+                        KyThuatVien = ktv.HoTen,
+                        TrangThai = ktv.TrangThai,
+                        TrangThaiTaiKhoan = ktv.TaiKhoan?.TrangThai ?? "Không rõ",
                         SoCongViecDangXuLy = so,
-                        SoLichDaHoanThanh = daHoanThanh.TryGetValue(ten, out var b) ? b : 0,
-                        LichGanNhat = gan.TryGetValue(ten, out var c) ? c : null,
+                        SoLichDaHoanThanh = daHoanThanh.TryGetValue(ma, out var b) ? b : 0,
+                        LichGanNhat = gan.TryGetValue(ma, out var c) ? c : null,
                         VuotMuc = so >= nguong
                     };
                 })
@@ -413,21 +417,25 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services
             };
         }
 
-        public async Task<CanhBaoTaiKyThuatVien> KiemTraTaiKyThuatVienAsync(string kyThuatVien)
+        public async Task<CanhBaoTaiKyThuatVien> KiemTraTaiKyThuatVienAsync(int maKyThuatVien)
         {
-            var ktv = (kyThuatVien ?? string.Empty).Trim();
-            int so = ktv.Length == 0 ? 0 : await _repository.CountCongViecDangXuLyAsync(ktv);
+            var hoSo = maKyThuatVien > 0 ? await _repository.GetKyThuatVienAsync(maKyThuatVien) : null;
+            var ten = hoSo?.HoTen ?? string.Empty;
+            int so = hoSo is null ? 0 : await _repository.CountCongViecDangXuLyAsync(maKyThuatVien);
             int nguong = HangSoNghiepVu.QuyDinh.SoCongViecToiDaMoiKyThuatVien;
 
             var kq = new CanhBaoTaiKyThuatVien
             {
-                KyThuatVien = ktv,
+                MaKyThuatVien = maKyThuatVien,
+                KyThuatVien = ten,
                 SoCongViecDangXuLy = so,
                 Nguong = nguong,
-                VuotMuc = so >= nguong      // đã đủ mức quy định => lập thêm sẽ vượt mức
+                VuotMuc = hoSo is null || so >= nguong      // đã đủ mức quy định => lập thêm sẽ vượt mức
             };
             if (kq.VuotMuc)
-                kq.ThongBao = $"Cảnh báo: kỹ thuật viên \"{ktv}\" đang xử lý {so} yêu cầu (mức quy định tối đa {nguong}). " +
+                kq.ThongBao = hoSo is null
+                    ? "Không tìm thấy kỹ thuật viên. Vui lòng tải lại danh sách."
+                    : $"Cảnh báo: kỹ thuật viên \"{ten}\" đang xử lý {so} yêu cầu (mức quy định tối đa {nguong}). " +
                               "Lập thêm lịch sẽ vượt mức, hãy cân nhắc phân công kỹ thuật viên khác.";
             return kq;
         }

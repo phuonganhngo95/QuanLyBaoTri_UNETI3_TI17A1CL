@@ -45,7 +45,7 @@
     <h2 class="qt-section-title">Kiểm tra trước khi lập lịch</h2>
 </div>
 <div class="qt-panel py-3">
-    <partial name="_KiemTraTaiKtv" model="Model.KyThuatViens.Select(k => k.KyThuatVien).ToList()" />
+    <partial name="_KiemTraTaiKtv" model="Model.KyThuatViens" />
 </div>
 
 <div class="qt-panel-head">
@@ -69,7 +69,16 @@
                     int phanTram = Math.Min(100, k.SoCongViecDangXuLy * 100 / Math.Max(1, Model.NguongCongViec));
                     bool sapDay = !k.VuotMuc && k.SoCongViecDangXuLy == Model.NguongCongViec - 1;
                     <tr>
-                        <td class="fw-semibold">@k.KyThuatVien</td>
+                        <td class="fw-semibold">
+                            <span class="@(k.TrangThaiTaiKhoan != "Hoạt động" ? "text-muted opacity-50" : string.Empty)"
+                                  title="@(k.TrangThaiTaiKhoan != "Hoạt động" ? "Tài khoản đã bị khóa" : null)">
+                                @k.KyThuatVien
+                            </span>
+                            @if (k.TrangThai != "Hoạt động")
+                            {
+                                <span class="badge bg-secondary ms-1">Hồ sơ ngừng hoạt động · còn việc</span>
+                            }
+                        </td>
                         <td>
                             <div class="d-flex align-items-center gap-2">
                                 <div class="progress flex-grow-1" role="progressbar"

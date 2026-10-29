@@ -91,12 +91,11 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
         // 8.5: kiểm tra tải của một kỹ thuật viên (JSON). Dùng ở trang Chi tiết/Tải công việc;
         // Module 5 có thể gọi cùng endpoint này khi lập lịch (xem HuongDanTichHop_Module4.md).
         [HttpGet]
-        public async Task<IActionResult> KiemTraTaiKyThuatVien(string? ten)
+        public async Task<IActionResult> KiemTraTaiKyThuatVien(int maKyThuatVien)
         {
-            var kyThuatVien = (ten ?? string.Empty).Trim();
-            if (kyThuatVien.Length > 100) kyThuatVien = kyThuatVien[..100];
+            if (maKyThuatVien <= 0) return BadRequest();
 
-            return Json(await _service.KiemTraTaiKyThuatVienAsync(kyThuatVien));
+            return Json(await _service.KiemTraTaiKyThuatVienAsync(maKyThuatVien));
         }
 
         // Sau lỗi validation, chỉ lấy lại dữ liệu hiển thị từ DB; chỉ giữ hai trường do điều phối nhập.

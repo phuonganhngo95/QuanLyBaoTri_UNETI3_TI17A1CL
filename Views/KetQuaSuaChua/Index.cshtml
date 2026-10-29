@@ -22,11 +22,19 @@
             <td>@item.MaYeuCau</td><td>@item.YeuCauSuaChua?.ThietBi?.TenThietBi</td><td>@item.NguyenNhan</td><td>@item.CachKhacPhuc</td>
             <td class="text-nowrap">@item.ChiPhiLinhKien.ToString("N0") ₫</td><td class="text-nowrap">@item.ChiPhiNhanCong.ToString("N0") ₫</td>
             <td class="text-nowrap">@item.TongChiPhi.ToString("N0") ₫</td><td>@item.KetQua</td><td class="text-nowrap">@item.NgayCapNhat.ToString("dd/MM/yyyy HH:mm")</td>
-            <td>@item.YeuCauSuaChua?.TrangThai
+            <td>
+                @if (item.KetQua == "Không sửa được" && item.YeuCauSuaChua?.TrangThai == "Đã sửa chữa")
+                {
+                    <div class="small text-muted mt-1">Kỹ thuật viên ghi nhận: Không sửa được</div>
+                }
+                else
+                {
+                    @item.YeuCauSuaChua?.TrangThai
+                }
                 @if (ViewBag.LaDieuPhoi == true && item.KetQua == "Không sửa được" && item.YeuCauSuaChua?.TrangThai == "Đã sửa chữa")
                 {
-                    <form asp-action="XacNhanKhongSuaDuoc" asp-route-id="@item.MaKetQua" method="post" class="mt-1">
-                        <button type="submit" class="btn btn-sm btn-warning">Xác nhận không sửa được</button>
+                    <form asp-action="XacNhanKhongSuaDuoc" asp-route-id="@item.MaKetQua" method="post" class="mt-1" data-confirm-nonrepairable>
+                        <button type="submit" class="btn btn-sm btn-warning" title="Duyệt kết quả và chốt hướng xử lý thiết bị">Duyệt không sửa được</button>
                     </form>
                 }
             </td>
@@ -40,3 +48,12 @@
     </tbody>
 </table>
 </div>
+<script>
+    document.querySelectorAll('form[data-confirm-nonrepairable]').forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!confirm('Duyệt kết quả Không sửa được? Yêu cầu sẽ được chốt. Thiết bị sẽ chuyển sang Ngừng sử dụng nếu không còn yêu cầu khác đang xử lý.')) {
+                event.preventDefault();
+            }
+        });
+    });
+</script>

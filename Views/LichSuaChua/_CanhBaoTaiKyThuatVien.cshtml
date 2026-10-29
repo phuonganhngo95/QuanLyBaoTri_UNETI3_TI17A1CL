@@ -19,12 +19,12 @@
         }
 
         async function kiemTraTai() {
-            const ten = chonKtv.selectedOptions[0]?.textContent.trim() || "";
+            const maKyThuatVien = chonKtv.value;
             vungCanhBao.replaceChildren();
-            if (!ten) return;
+            if (!maKyThuatVien) return;
 
             try {
-                const url = `${vungCanhBao.dataset.url}?ten=${encodeURIComponent(ten)}`;
+                const url = `${vungCanhBao.dataset.url}?maKyThuatVien=${encodeURIComponent(maKyThuatVien)}`;
                 const response = await fetch(url, {
                     headers: { Accept: "application/json" },
                     credentials: "same-origin"
