@@ -1,0 +1,107 @@
+@model QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels.KyThuatVienViewModel
+
+@{
+    ViewData["Title"] = "Lịch sửa chữa";
+}
+
+<link rel="stylesheet" href="~/css/lich-sua-chua.css" asp-append-version="true" />
+
+<main class="schedule-list-page">
+    <header class="schedule-list-header">
+        <div class="schedule-list-heading">
+            <h1>Lịch sửa chữa</h1>
+            <p>Quản lý và theo dõi các lịch sửa chữa thiết bị</p>
+        </div>
+        <span class="schedule-status status-completed">@Model.KyThuatVien.TrangThai</span>
+    </header>
+
+    @if (TempData["SuccessMessage"] is string success)
+    {
+        <div class="schedule-alerts alert alert-success" role="alert">@success</div>
+    }
+
+    @{
+        var thongKe = new[]
+        {
+            new { Ten = "Lịch đang chờ", SoLuong = Model.SoLichDangCho, Icon = "bi-calendar-check", Mau = "blue", GhiChu = "" },
+            new { Ten = "Cần xác nhận", SoLuong = Model.SoLichCanXacNhan, Icon = "bi-clipboard-check", Mau = "amber", GhiChu = "" },
+            new { Ten = "Đã hoàn thành", SoLuong = Model.SoLichDaHoanThanh, Icon = "bi-check2-circle", Mau = "green", GhiChu = "" },
+            new { Ten = "Tổng lịch được giao", SoLuong = Model.TongLichDuocGiao, Icon = "bi-wrench-adjustable", Mau = "violet", GhiChu = "" }
+        };
+    }
+    <div class="qt-stats">
+        @foreach (var s in thongKe)
+        {
+            <div class="qt-stat">
+                <div class="qt-stat-icon @s.Mau"><i class="bi @s.Icon"></i></div>
+                <div>
+                    <div class="qt-stat-num">@s.SoLuong</div>
+                    <div class="qt-stat-label">@s.Ten</div>
+                    <div class="qt-stat-note">@s.GhiChu</div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <section class="schedule-table-card" aria-label="Lịch sửa chữa được giao">
+        @if (Model.LichSuaChuas.Count == 0)
+        {
+            <div class="schedule-empty">Bạn chưa được phân công lịch sửa chữa nào.</div>
+        }
+        else
+        {
+            <div class="schedule-table-scroll">
+                <table class="schedule-table schedule-technician-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Thiết bị</th>
+                            <th scope="col">Thời gian</th>
+                            <th scope="col">Địa điểm</th>
+                            <th scope="col">Ghi chú</th>
+                            <th scope="col">Trạng thái</th>
+                            <th scope="col">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var lich in Model.LichSuaChuas)
+                        {
+                            var statusClass = lich.TrangThai switch
+                            {
+                                "Đã lên lịch" => "status-scheduled",
+                                "Đã hoàn thành" => "status-completed",
+                                "Đã hủy" => "status-cancelled",
+                                _ => "status-default"
+                            };
+                            <tr>
+                                <td>
+                                    <span class="cell-truncate" title="@lich.YeuCauSuaChua?.ThietBi?.TenThietBi">@lich.YeuCauSuaChua?.ThietBi?.TenThietBi</span>
+                                    <small class="schedule-request-id">Yêu cầu #@lich.MaYeuCau</small>
+                                </td>
+                                <td class="text-nowrap">
+                                    @lich.ThoiGianBatDau.ToString("dd/MM/yyyy HH:mm")<br />
+                                    <small class="text-muted">đến @lich.ThoiGianKetThuc.ToString("dd/MM/yyyy HH:mm")</small>
+                                </td>
+                                <td><span class="cell-truncate" title="@lich.DiaDiem">@(lich.DiaDiem ?? "Chưa ghi")</span></td>
+                                <td><span class="cell-truncate" title="@lich.GhiChu">@(lich.GhiChu ?? "—")</span></td>
+                                <td><span class="schedule-status @statusClass">@lich.TrangThai</span></td>
+                                <td>
+                                    <div class="schedule-actions">
+                                        <a asp-controller="LichSuaChua" asp-action="Details" asp-route-id="@lich.MaLich" class="btn btn-sm btn-outline-secondary action-details">
+                                            <i class="bi bi-eye" aria-hidden="true"></i><span>Chi tiết</span>
+                                        </a>
+                                        @if (lich.TrangThai == "Đã lên lịch" && lich.YeuCauSuaChua?.TrangThai == "Chờ sửa chữa" && lich.ThoiGianBatDau <= DateTime.Now)
+                                        {
+                                            <a asp-controller="KetQuaSuaChua" asp-action="Create" asp-route-maLich="@lich.MaLich" class="btn btn-sm btn-success">
+                                                <i class="bi bi-check2-circle" aria-hidden="true"></i><span>Xác nhận</span>
+                                            </a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</main>

@@ -1,0 +1,74 @@
+﻿@model QuanLyBaoTri_UNETI3_TI17A1CL.Models.NguoiYeuCau
+
+@{
+    ViewData["Title"] = "Hồ sơ của tôi";
+}
+
+@if (TempData["ThongBao"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["ThongBao"]
+    </div>
+}
+
+@if (TempData["Loi"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Loi"]
+    </div>
+}
+
+
+<div class="container mt-4">
+    <h2>Hồ sơ của tôi</h2>
+    <hr />
+
+    @if (Model == null)
+    {
+        <div class="alert alert-info">
+            Bạn chưa có hồ sơ người yêu cầu.
+        </div>
+
+        <a asp-controller="NguoiYeuCau"
+           asp-action="TaoHoSo"
+           class="btn btn-primary">
+            Tạo hồ sơ
+        </a>
+    }
+    else
+    {
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-3">Họ tên</dt>
+                    <dd class="col-sm-9">@Model.HoTen</dd>
+
+                    <dt class="col-sm-3">Đơn vị</dt>
+                    <dd class="col-sm-9">@Model.DonVi</dd>
+
+                    <dt class="col-sm-3">Chức vụ</dt>
+                    <dd class="col-sm-9">@Model.ChucVu</dd>
+
+                    <dt class="col-sm-3">Số điện thoại</dt>
+                    <dd class="col-sm-9">@Model.SoDienThoai</dd>
+
+                    <dt class="col-sm-3">Email</dt>
+                    <dd class="col-sm-9">@Model.Email</dd>
+
+                    <dt class="col-sm-3">Vị trí làm việc</dt>
+                    <dd class="col-sm-9">@Model.ViTriLamViec</dd>
+
+                    <dt class="col-sm-3">Trạng thái</dt>
+                    <dd class="col-sm-9">@Model.TrangThai</dd>
+                </dl>
+
+                <a asp-controller="NguoiYeuCau"
+                   asp-action="ChinhSuaHoSo"
+                   asp-route-id="@Model.MaNguoiYeuCau"
+                   class="btn btn-primary">
+                    Chỉnh sửa hồ sơ
+                </a>
+            </div>
+        </div>
+    }
+</div>

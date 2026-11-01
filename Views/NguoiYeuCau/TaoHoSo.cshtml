@@ -1,0 +1,78 @@
+@model QuanLyBaoTri_UNETI3_TI17A1CL.Models.NguoiYeuCau
+
+@{
+    ViewData["Title"] = "Tạo hồ sơ người yêu cầu";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white text-center">
+                    <h4 class="mb-0">Khai báo Hồ sơ Người Yêu Cầu</h4>
+                </div>
+                <div class="card-body p-4">
+                    @if (TempData["ThongBao"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            @TempData["ThongBao"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <form asp-action="TaoHoSo" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6 form-group">
+                                <label asp-for="HoTen" class="control-label fw-bold">Họ và Tên <span class="text-danger">*</span></label>
+                                <input asp-for="HoTen" class="form-control" placeholder="Nhập họ và tên..." />
+                                <span asp-validation-for="HoTen" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label asp-for="Email" class="control-label fw-bold">Địa chỉ Email</label>
+                                <input asp-for="Email" class="form-control" type="email" placeholder="example@uneti.edu.vn" />
+                                <span asp-validation-for="Email" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6 form-group">
+                                <label asp-for="SoDienThoai" class="control-label fw-bold">Số điện thoại</label>
+                                <input asp-for="SoDienThoai" class="form-control" placeholder="Nhập số điện thoại..." />
+                                <span asp-validation-for="SoDienThoai" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label asp-for="DonVi" class="control-label fw-bold">Đơn vị trực thuộc <span class="text-danger">*</span></label>
+                                <input asp-for="DonVi" class="form-control" placeholder="Ví dụ: Khoa CNTT, Phòng Hành chính..." />
+                                <span asp-validation-for="DonVi" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6 form-group">
+                                <label asp-for="ChucVu" class="control-label fw-bold">Chức vụ</label>
+                                <input asp-for="ChucVu" class="form-control" placeholder="Nhập chức vụ..." />
+                                <span asp-validation-for="ChucVu" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label asp-for="ViTriLamViec" class="control-label fw-bold">Vị trí làm việc</label>
+                                <input asp-for="ViTriLamViec" class="form-control" placeholder="Ví dụ: Phòng 302 Nhà HA8..." />
+                                <span asp-validation-for="ViTriLamViec" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-success px-4 py-2">Lưu Hồ Sơ</button>
+                            <a asp-action="Index" asp-controller="Home" class="btn btn-secondary px-4 py-2 ms-2">Quay lại</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

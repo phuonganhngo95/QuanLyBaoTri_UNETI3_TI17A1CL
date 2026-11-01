@@ -133,7 +133,7 @@ public class ThongKeController : Controller
         // Technician workload: use schedules within selected year
         model.CacNhom.Add(await TaoNhom("12. Số công việc theo kỹ thuật viên (không gồm lịch hủy)", "Số công việc",
             _context.LichSuaChua.AsNoTracking().Where(l => l.TrangThai != "Đã hủy" && l.ThoiGianBatDau.Year == model.SelectedYear)
-                .GroupBy(l => l.KyThuatVien).OrderByDescending(g => g.Count()).ThenBy(g => g.Key)
+                .GroupBy(l => l.KyThuatVien!.HoTen).OrderByDescending(g => g.Count()).ThenBy(g => g.Key)
                 .Select(g => new ThongKeMucViewModel { Nhan = g.Key, GiaTri = g.Count() })));
         return View(model);
     }

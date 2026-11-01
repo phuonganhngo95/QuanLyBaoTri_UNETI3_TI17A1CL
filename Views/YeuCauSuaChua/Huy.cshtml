@@ -1,0 +1,40 @@
+﻿@model QuanLyBaoTri_UNETI3_TI17A1CL.Models.YeuCauSuaChua
+
+@{
+    ViewData["Title"] = "Xác nhận hủy yêu cầu";
+}
+
+<h1>Xác nhận hủy yêu cầu</h1>
+
+<div class="alert alert-warning">
+    Bạn có chắc chắn muốn hủy yêu cầu này không?
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Mã yêu cầu</dt>
+    <dd class="col-sm-9">@Model.MaYeuCau</dd>
+
+    <dt class="col-sm-3">Thiết bị</dt>
+    <dd class="col-sm-9">
+        @(Model.ThietBi?.TenThietBi ?? $"Mã thiết bị {Model.MaThietBi}")
+    </dd>
+
+    <dt class="col-sm-3">Mô tả sự cố</dt>
+    <dd class="col-sm-9">@Model.MoTaSuCo</dd>
+
+    <dt class="col-sm-3">Trạng thái hiện tại</dt>
+    <dd class="col-sm-9">@Model.TrangThai</dd>
+</dl>
+
+<form asp-action="XacNhanHuy" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="id" value="@Model.MaYeuCau" />
+
+    <button type="submit" class="btn btn-danger">
+        Xác nhận hủy
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Quay lại
+    </a>
+</form>

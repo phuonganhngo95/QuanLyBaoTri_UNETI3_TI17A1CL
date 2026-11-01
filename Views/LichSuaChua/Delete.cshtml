@@ -9,7 +9,7 @@
 <dl class="row">
     <dt class="col-sm-3">Mã yêu cầu</dt><dd class="col-sm-9">@Model.MaYeuCau</dd>
     <dt class="col-sm-3">Thiết bị</dt><dd class="col-sm-9">@Model.YeuCauSuaChua?.ThietBi?.TenThietBi</dd>
-    <dt class="col-sm-3">Kỹ thuật viên</dt><dd class="col-sm-9">@Model.KyThuatVien</dd>
+    <dt class="col-sm-3">Kỹ thuật viên</dt><dd class="col-sm-9">@Model.KyThuatVien?.HoTen</dd>
     <dt class="col-sm-3">Thời gian</dt><dd class="col-sm-9">@Model.ThoiGianBatDau.ToString("dd/MM/yyyy HH:mm") – @Model.ThoiGianKetThuc.ToString("dd/MM/yyyy HH:mm")</dd>
 </dl>
 <form asp-action="Delete" asp-route-id="@Model.MaLich" method="post">

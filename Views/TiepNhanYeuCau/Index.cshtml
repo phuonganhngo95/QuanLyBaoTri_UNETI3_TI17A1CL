@@ -1,4 +1,4 @@
-﻿@* Họ và tên: Ngô Phương Anh *@
+@* Họ và tên: Ngô Phương Anh *@
 @* Mã sinh viên: 23103100014 *@
 @* Nội dung thực hiện: Module 4 - Danh sách yêu cầu cần xử lý (tìm kiếm, lọc, sắp xếp, phân trang). *@
 @using QuanLyBaoTri_UNETI3_TI17A1CL.Services
@@ -9,46 +9,89 @@
     ViewData["Title"] = "Tiếp nhận yêu cầu sửa chữa";
     int tu = Model.TotalItems == 0 ? 0 : (Model.PageIndex - 1) * Model.PageSize + 1;
     int den = Math.Min(Model.PageIndex * Model.PageSize, Model.TotalItems);
+    var tk = Model.ThongKe;
+    bool locCho = Model.TrangThai == HangSoNghiepVu.TrangThaiYeuCau.ChoTiepNhan;
+    bool locChoSua = Model.TrangThai == HangSoNghiepVu.TrangThaiYeuCau.ChoSuaChua;
+    bool locKhanCap = Model.MucDoUuTien == HangSoNghiepVu.MucUuTien.KhanCap;
 }
 
-<h2>Tiếp nhận &amp; xét duyệt yêu cầu sửa chữa</h2>
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+    <div>
+        <h2>Tiếp nhận &amp; xét duyệt yêu cầu sửa chữa</h2>
+        <p class="text-muted mb-0">Xem, lọc và xét tiếp nhận/từ chối các yêu cầu sửa chữa. Yêu cầu Khẩn cấp còn đang xử lý được tô nổi bật.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="TaiCongViec" class="btn btn-sm btn-outline-primary"><i class="bi bi-speedometer2"></i> Tải công việc KTV</a>
+        <a asp-action="ThietBiHongLap" class="btn btn-sm btn-outline-primary"><i class="bi bi-exclamation-triangle"></i> Thiết bị hỏng lặp lại</a>
+    </div>
+</div>
+
 @if (TempData["SuccessMessage"] != null)
 {
     <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
         <i class="bi bi-check-circle-fill"></i> @TempData["SuccessMessage"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
     </div>
 }
 @if (TempData["ErrorMessage"] != null)
 {
     <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
         <i class="bi bi-exclamation-triangle-fill"></i> @TempData["ErrorMessage"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
     </div>
 }
 
+@* Thống kê nhanh toàn bộ yêu cầu - bấm vào thẻ để lọc *@
+<div class="qt-stats">
+    <a class="text-decoration-none text-body" asp-action="Index">
+        <div class="qt-stat">
+            <div class="qt-stat-icon blue"><i class="bi bi-inboxes"></i></div>
+            <div><div class="qt-stat-num">@tk.TongSo</div><div class="qt-stat-label">Tổng số yêu cầu</div></div>
+        </div>
+    </a>
+    <a class="text-decoration-none text-body" asp-action="Index" asp-route-TrangThai="@HangSoNghiepVu.TrangThaiYeuCau.ChoTiepNhan">
+        <div class="qt-stat">
+            <div class="qt-stat-icon amber"><i class="bi bi-hourglass-split"></i></div>
+            <div><div class="qt-stat-num">@tk.ChoTiepNhan</div><div class="qt-stat-label">Chờ tiếp nhận (cần xét duyệt)</div></div>
+        </div>
+    </a>
+    <a class="text-decoration-none text-body" asp-action="Index" asp-route-TrangThai="@HangSoNghiepVu.TrangThaiYeuCau.ChoSuaChua">
+        <div class="qt-stat">
+            <div class="qt-stat-icon violet"><i class="bi bi-tools"></i></div>
+            <div><div class="qt-stat-num">@tk.ChoSuaChua</div><div class="qt-stat-label">Đang chờ sửa chữa</div></div>
+        </div>
+    </a>
+    <a class="text-decoration-none text-body" asp-action="Index" asp-route-MucDoUuTien="@HangSoNghiepVu.MucUuTien.KhanCap" asp-route-SortOrder="@DanhSachYeuCauXuLyViewModel.SapXepNgayCu"
+       title="Lọc các yêu cầu có mức ưu tiên Khẩn cấp (số trên thẻ chỉ đếm các yêu cầu còn đang xử lý)">
+        <div class="qt-stat">
+            <div class="qt-stat-icon @(tk.KhanCapDangXuLy > 0 ? "red" : "green")"><i class="bi bi-exclamation-octagon"></i></div>
+            <div><div class="qt-stat-num">@tk.KhanCapDangXuLy</div><div class="qt-stat-label">Khẩn cấp đang xử lý</div></div>
+        </div>
+    </a>
+</div>
+
 <div class="qt-panel-head">
     <h2 class="qt-section-title">Tìm kiếm &amp; bộ lọc</h2>
-    <div class="d-flex gap-2">
-        <a asp-action="TaiCongViec" class="btn btn-sm btn-outline-primary"><i class="bi bi-speedometer2"></i> Tải công việc KTV</a>
-        <a asp-action="ThietBiHongLap" class="btn btn-sm btn-outline-primary"><i class="bi bi-exclamation-triangle"></i> Thiết bị hỏng lặp lại</a>
-    </div>
+    @if (Model.CoBoLoc)
+    {
+        <span class="badge text-bg-primary"><i class="bi bi-funnel-fill"></i> Đang áp dụng bộ lọc</span>
+    }
 </div>
 <div class="qt-panel pt-3">
-    <form method="get" asp-action="Index">
+    <form id="locYeuCauForm" method="get" asp-action="Index">
         <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
         <div class="row g-3">
             <div class="col-md-3">
-                <label class="form-label">Họ tên người yêu cầu</label>
-                <input type="text" name="TenNguoiYeuCau" value="@Model.TenNguoiYeuCau" class="form-control" placeholder="Nhập họ tên..." />
+                <label class="form-label" for="TenNguoiYeuCau">Họ tên người yêu cầu</label>
+                <input type="text" id="TenNguoiYeuCau" name="TenNguoiYeuCau" value="@Model.TenNguoiYeuCau" class="form-control" placeholder="Nhập họ tên..." />
             </div>
             <div class="col-md-3">
-                <label class="form-label">Tên thiết bị</label>
-                <input type="text" name="TenThietBi" value="@Model.TenThietBi" class="form-control" placeholder="Nhập tên thiết bị..." />
+                <label class="form-label" for="TenThietBi">Tên thiết bị</label>
+                <input type="text" id="TenThietBi" name="TenThietBi" value="@Model.TenThietBi" class="form-control" placeholder="Nhập tên thiết bị..." />
             </div>
             <div class="col-md-2">
-                <label class="form-label">Loại thiết bị</label>
-                <select name="MaLoaiThietBi" class="form-select">
+                <label class="form-label" for="MaLoaiThietBi">Loại thiết bị</label>
+                <select id="MaLoaiThietBi" name="MaLoaiThietBi" class="form-select">
                     <option value="">-- Tất cả --</option>
                     @foreach (var loai in Model.DanhSachLoaiThietBi)
                     {
@@ -57,8 +100,8 @@
                 </select>
             </div>
             <div class="col-md-2">
-                <label class="form-label">Trạng thái</label>
-                <select name="TrangThai" class="form-select">
+                <label class="form-label" for="TrangThai">Trạng thái</label>
+                <select id="TrangThai" name="TrangThai" class="form-select">
                     <option value="">-- Tất cả --</option>
                     @foreach (var tt in HangSoNghiepVu.TrangThaiYeuCau.TatCa)
                     {
@@ -67,8 +110,8 @@
                 </select>
             </div>
             <div class="col-md-2">
-                <label class="form-label">Mức ưu tiên</label>
-                <select name="MucDoUuTien" class="form-select">
+                <label class="form-label" for="MucDoUuTien">Mức ưu tiên</label>
+                <select id="MucDoUuTien" name="MucDoUuTien" class="form-select">
                     <option value="">-- Tất cả --</option>
                     @foreach (var m in HangSoNghiepVu.MucUuTien.TatCa)
                     {
@@ -77,25 +120,35 @@
                 </select>
             </div>
             <div class="col-md-2">
-                <label class="form-label">Gửi từ ngày</label>
-                <input type="date" name="NgayGuiTu" value="@(Model.NgayGuiTu?.ToString("yyyy-MM-dd"))" class="form-control" />
+                <label class="form-label" for="NgayGuiTuDisplay">Gửi từ ngày</label>
+                <input type="hidden" id="NgayGuiTu" name="NgayGuiTu" value="@(Model.NgayGuiTu?.ToString("yyyy-MM-dd"))" />
+                <div class="date-filter-wrap">
+                    <input type="text" id="NgayGuiTuDisplay" value="@(Model.NgayGuiTu?.ToString("dd/MM/yyyy"))" class="form-control date-filter-text" inputmode="numeric" autocomplete="off" placeholder="dd/MM/yyyy" maxlength="10" data-date-filter="NgayGuiTu" />
+                    <button type="button" class="date-picker-button" data-open-date-picker="NgayGuiTuPicker" aria-label="Chọn ngày bắt đầu"><i class="bi bi-calendar3"></i></button>
+                </div>
+                <input type="date" id="NgayGuiTuPicker" class="date-picker-native" tabindex="-1" aria-hidden="true" lang="en-GB" />
             </div>
             <div class="col-md-2">
-                <label class="form-label">Gửi đến ngày</label>
-                <input type="date" name="NgayGuiDen" value="@(Model.NgayGuiDen?.ToString("yyyy-MM-dd"))" class="form-control" />
+                <label class="form-label" for="NgayGuiDenDisplay">Gửi đến ngày</label>
+                <input type="hidden" id="NgayGuiDen" name="NgayGuiDen" value="@(Model.NgayGuiDen?.ToString("yyyy-MM-dd"))" />
+                <div class="date-filter-wrap">
+                    <input type="text" id="NgayGuiDenDisplay" value="@(Model.NgayGuiDen?.ToString("dd/MM/yyyy"))" class="form-control date-filter-text" inputmode="numeric" autocomplete="off" placeholder="dd/MM/yyyy" maxlength="10" data-date-filter="NgayGuiDen" />
+                    <button type="button" class="date-picker-button" data-open-date-picker="NgayGuiDenPicker" aria-label="Chọn ngày kết thúc"><i class="bi bi-calendar3"></i></button>
+                </div>
+                <input type="date" id="NgayGuiDenPicker" class="date-picker-native" tabindex="-1" aria-hidden="true" lang="en-GB" />
             </div>
             <div class="col-md-4">
-                <label class="form-label">Sắp xếp</label>
-                <select name="SortOrder" class="form-select">
-                    <option value="ngaygui_desc" selected="@(Model.SortOrder == "ngaygui_desc")">Ngày gửi: mới nhất</option>
-                    <option value="ngaygui_asc" selected="@(Model.SortOrder == "ngaygui_asc")">Ngày gửi: cũ nhất</option>
-                    <option value="uutien_desc" selected="@(Model.SortOrder == "uutien_desc")">Mức ưu tiên: Khẩn cấp → Thấp</option>
-                    <option value="uutien_asc" selected="@(Model.SortOrder == "uutien_asc")">Mức ưu tiên: Thấp → Khẩn cấp</option>
+                <label class="form-label" for="SortOrder">Sắp xếp</label>
+                <select id="SortOrder" name="SortOrder" class="form-select">
+                    <option value="@DanhSachYeuCauXuLyViewModel.SapXepNgayMoi" selected="@(Model.SortOrder == DanhSachYeuCauXuLyViewModel.SapXepNgayMoi)">Ngày gửi: mới nhất</option>
+                    <option value="@DanhSachYeuCauXuLyViewModel.SapXepNgayCu" selected="@(Model.SortOrder == DanhSachYeuCauXuLyViewModel.SapXepNgayCu)">Ngày gửi: cũ nhất</option>
+                    <option value="@DanhSachYeuCauXuLyViewModel.SapXepUuTienGiam" selected="@(Model.SortOrder == DanhSachYeuCauXuLyViewModel.SapXepUuTienGiam)">Mức ưu tiên: Khẩn cấp → Thấp</option>
+                    <option value="@DanhSachYeuCauXuLyViewModel.SapXepUuTienTang" selected="@(Model.SortOrder == DanhSachYeuCauXuLyViewModel.SapXepUuTienTang)">Mức ưu tiên: Thấp → Khẩn cấp</option>
                 </select>
             </div>
             <div class="col-md-4 d-flex align-items-end gap-2">
                 <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Tìm kiếm</button>
-                <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-counterclockwise"></i> Làm mới</a>
+                <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-counterclockwise"></i> Xóa bộ lọc</a>
             </div>
         </div>
     </form>
@@ -103,7 +156,7 @@
 
 @if (!string.IsNullOrWhiteSpace(Model.LoiBoLoc))
 {
-    <div class="alert alert-danger mt-3" role="alert">@Model.LoiBoLoc</div>
+    <div class="alert alert-danger mt-3" role="alert"><i class="bi bi-exclamation-triangle-fill"></i> @Model.LoiBoLoc</div>
 }
 
 <div class="qt-panel-head">
@@ -112,15 +165,25 @@
 </div>
 <div class="qt-panel">
     <div class="table-responsive">
-        <table class="table align-middle">
+        <table class="table table-hover align-middle">
             <thead>
                 <tr>
                     <th>Mã</th>
                     <th>Người yêu cầu</th>
                     <th>Thiết bị</th>
                     <th>Loại yêu cầu</th>
-                    <th>Mức ưu tiên</th>
-                    <th>Ngày gửi</th>
+                    <th>
+                        <a class="link-secondary text-decoration-none" title="Sắp xếp theo mức ưu tiên"
+                           asp-action="Index" asp-all-route-data="Model.ToRouteValues(1, Model.SapXepKeTiep(true))">
+                            Mức ưu tiên <i class="bi @(Model.IconSapXep(true) != "" ? Model.IconSapXep(true) : "bi-arrow-down-up")"></i>
+                        </a>
+                    </th>
+                    <th>
+                        <a class="link-secondary text-decoration-none" title="Sắp xếp theo ngày gửi"
+                           asp-action="Index" asp-all-route-data="Model.ToRouteValues(1, Model.SapXepKeTiep(false))">
+                            Ngày gửi <i class="bi @(Model.IconSapXep(false) != "" ? Model.IconSapXep(false) : "bi-arrow-down-up")"></i>
+                        </a>
+                    </th>
                     <th>Trạng thái</th>
                     <th>Cảnh báo thiết bị</th>
                     <th class="text-end">Thao tác</th>
@@ -131,7 +194,7 @@
                 {
                     bool khanCap = YeuCauHienThi.LaKhanCap(item.MucDoUuTien) && HangSoNghiepVu.TrangThaiYeuCau.DangXuLy.Contains(item.TrangThai);
                     <tr class="@(khanCap ? "table-danger" : "")">
-                        <td class="fw-semibold">#@item.MaYeuCau</td>
+                        <td><span class="fw-semibold">#@item.MaYeuCau</span></td>
                         <td>@item.HoTenNguoiYeuCau</td>
                         <td>
                             @item.TenThietBi
@@ -144,14 +207,23 @@
                                 <div class="small text-danger"><i class="bi bi-shield-x"></i> Hết bảo hành</div>
                             }
                         </td>
-                        <td><span class="qt-pill @YeuCauHienThi.PillUuTien(item.MucDoUuTien)">@item.MucDoUuTien</span></td>
+                        <td>
+                            @if (YeuCauHienThi.LaKhanCap(item.MucDoUuTien))
+                            {
+                                <span class="qt-pill tu-choi"><i class="bi bi-exclamation-octagon-fill"></i> @item.MucDoUuTien</span>
+                            }
+                            else
+                            {
+                                <span class="qt-pill @YeuCauHienThi.PillUuTien(item.MucDoUuTien)">@item.MucDoUuTien</span>
+                            }
+                        </td>
                         <td>@item.NgayGui.ToString("dd/MM/yyyy HH:mm")</td>
                         <td><span class="qt-pill @YeuCauHienThi.PillTrangThai(item.TrangThai)">@item.TrangThai</span></td>
                         <td>
                             @if (item.SoLanSuaTrong12Thang >= HangSoNghiepVu.QuyDinh.SoLanHongDeCanhBao)
                             {
                                 <span class="qt-pill cho" title="Đã sửa @item.SoLanSuaTrong12Thang lần trong 12 tháng qua">
-                                    Hỏng @item.SoLanSuaTrong12Thang lần/năm
+                                    <i class="bi bi-exclamation-triangle-fill"></i> Hỏng @item.SoLanSuaTrong12Thang lần/năm
                                 </span>
                             }
                             else
@@ -174,29 +246,152 @@
                 }
                 @if (Model.DanhSachYeuCau.Count == 0)
                 {
-                    <tr><td colspan="9" class="text-center text-muted py-4">Không tìm thấy yêu cầu sửa chữa nào.</td></tr>
+                    <tr><td colspan="9" class="text-center text-muted py-4">Không tìm thấy yêu cầu sửa chữa nào phù hợp với điều kiện tìm kiếm/lọc.</td></tr>
                 }
             </tbody>
         </table>
     </div>
 </div>
 
-@if (Model.TotalPages > 1)
-{
-    <nav class="mt-3">
-        <ul class="pagination justify-content-center">
-            <li class="page-item @(Model.PageIndex == 1 ? "disabled" : "")">
-                <a class="page-link" asp-action="Index" asp-all-route-data="Model.ToRouteValues(Model.PageIndex - 1)">&laquo; Trước</a>
+@* Phân trang: luôn hiển thị; nút Trước/Sau bị vô hiệu ở trang đầu/trang cuối; giữ nguyên từ khóa, bộ lọc, sắp xếp *@
+@{
+    int tuTrang = Math.Max(1, Model.PageIndex - 2);
+    int denTrang = Math.Min(Model.TotalPages, Model.PageIndex + 2);
+}
+<nav class="mt-3" aria-label="Phân trang danh sách yêu cầu">
+    <ul class="pagination justify-content-center flex-wrap">
+        <li class="page-item @(Model.PageIndex <= 1 ? "disabled" : "")">
+            <a class="page-link" asp-action="Index" asp-all-route-data="Model.ToRouteValues(1)" aria-label="Trang đầu">&laquo;</a>
+        </li>
+        <li class="page-item @(Model.PageIndex <= 1 ? "disabled" : "")">
+            <a class="page-link" asp-action="Index" asp-all-route-data="Model.ToRouteValues(Math.Max(1, Model.PageIndex - 1))">&lsaquo; Trước</a>
+        </li>
+        @if (tuTrang > 1)
+        {
+            <li class="page-item disabled"><span class="page-link">…</span></li>
+        }
+        @for (int i = tuTrang; i <= denTrang; i++)
+        {
+            <li class="page-item @(i == Model.PageIndex ? "active" : "")" aria-current="@(i == Model.PageIndex ? "page" : null)">
+                <a class="page-link" asp-action="Index" asp-all-route-data="Model.ToRouteValues(i)">@i</a>
             </li>
-            @for (int i = Math.Max(1, Model.PageIndex - 2); i <= Math.Min(Model.TotalPages, Model.PageIndex + 2); i++)
-            {
-                <li class="page-item @(i == Model.PageIndex ? "active" : "")">
-                    <a class="page-link" asp-action="Index" asp-all-route-data="Model.ToRouteValues(i)">@i</a>
-                </li>
-            }
-            <li class="page-item @(Model.PageIndex == Model.TotalPages ? "disabled" : "")">
-                <a class="page-link" asp-action="Index" asp-all-route-data="Model.ToRouteValues(Model.PageIndex + 1)">Sau &raquo;</a>
-            </li>
-        </ul>
-    </nav>
+        }
+        @if (denTrang < Model.TotalPages)
+        {
+            <li class="page-item disabled"><span class="page-link">…</span></li>
+        }
+        <li class="page-item @(Model.PageIndex >= Model.TotalPages ? "disabled" : "")">
+            <a class="page-link" asp-action="Index" asp-all-route-data="Model.ToRouteValues(Math.Min(Model.TotalPages, Model.PageIndex + 1))">Sau &rsaquo;</a>
+        </li>
+        <li class="page-item @(Model.PageIndex >= Model.TotalPages ? "disabled" : "")">
+            <a class="page-link" asp-action="Index" asp-all-route-data="Model.ToRouteValues(Model.TotalPages)" aria-label="Trang cuối">&raquo;</a>
+        </li>
+    </ul>
+</nav>
+
+@section Scripts {
+    <style>
+        .date-filter-wrap {
+            position: relative;
+        }
+
+        .date-picker-button {
+            position: absolute;
+            top: 50%;
+            right: .25rem;
+            transform: translateY(-50%);
+            z-index: 3;
+            padding: .375rem .5rem;
+            border: 0;
+            background: transparent;
+            color: #6c757d;
+        }
+
+        .date-picker-button:hover,
+        .date-picker-button:focus-visible {
+            color: #0d6efd;
+        }
+
+        .date-picker-native {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            border: 0;
+            opacity: 0;
+            pointer-events: none;
+        }
+    </style>
+    <script>
+        (() => {
+            const form = document.getElementById('locYeuCauForm');
+            if (!form) return;
+
+            form.querySelectorAll('.date-picker-native').forEach(picker => {
+                picker.addEventListener('change', () => {
+                    if (!picker.value) return;
+                    const fieldName = picker.id.replace('Picker', '');
+                    const display = form.querySelector(`[data-date-filter="${fieldName}"]`);
+                    const hidden = document.getElementById(fieldName);
+                    const [year, month, day] = picker.value.split('-');
+                    if (display) {
+                        display.value = `${day}/${month}/${year}`;
+                        display.setCustomValidity('');
+                    }
+                    if (hidden) hidden.value = picker.value;
+                });
+            });
+
+            form.querySelectorAll('[data-open-date-picker]').forEach(button => {
+                button.addEventListener('click', () => {
+                    const picker = document.getElementById(button.dataset.openDatePicker);
+                    if (!picker) return;
+                    const hidden = document.getElementById(picker.id.replace('Picker', ''));
+                    if (hidden?.value) picker.value = hidden.value;
+
+                    try {
+                        if (typeof picker.showPicker === 'function') picker.showPicker();
+                        else picker.click();
+                    } catch {
+                        picker.click();
+                    }
+                });
+            });
+
+            form.addEventListener('submit', event => {
+                for (const display of form.querySelectorAll('[data-date-filter]')) {
+                    const hidden = document.getElementById(display.dataset.dateFilter);
+                    const value = display.value.trim();
+                    display.setCustomValidity('');
+
+                    if (!value) {
+                        hidden.value = '';
+                        continue;
+                    }
+
+                    const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
+                    if (!match) {
+                        display.setCustomValidity('Vui lòng nhập ngày theo định dạng dd/MM/yyyy.');
+                        event.preventDefault();
+                        display.reportValidity();
+                        return;
+                    }
+
+                    const [, dayText, monthText, yearText] = match;
+                    const day = Number(dayText);
+                    const month = Number(monthText);
+                    const year = Number(yearText);
+                    const date = new Date(Date.UTC(year, month - 1, day));
+                    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+                        display.setCustomValidity('Ngày không hợp lệ. Vui lòng kiểm tra lại.');
+                        event.preventDefault();
+                        display.reportValidity();
+                        return;
+                    }
+
+                    hidden.value = `${yearText}-${monthText}-${dayText}`;
+                }
+            });
+        })();
+    </script>
 }

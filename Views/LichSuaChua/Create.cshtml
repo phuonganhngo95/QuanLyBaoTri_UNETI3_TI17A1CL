@@ -2,25 +2,232 @@
 
 @{
     ViewData["Title"] = "Lập lịch sửa chữa";
+    var startValue = Model.ThoiGianBatDau.ToString("yyyy-MM-ddTHH:mm");
+    var endValue = Model.ThoiGianKetThuc.ToString("yyyy-MM-ddTHH:mm");
 }
 
-<h1>Lập lịch sửa chữa</h1>
-<hr />
-<div class="row"><div class="col-md-6">
-    <form asp-action="Create" method="post">
-        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-        <div class="mb-3">
-            <label asp-for="MaYeuCau" class="form-label"></label>
-            <select asp-for="MaYeuCau" asp-items="ViewBag.MaYeuCau" class="form-select"><option value="">-- Chọn yêu cầu đã tiếp nhận --</option></select>
-            <span asp-validation-for="MaYeuCau" class="text-danger"></span>
-        </div>
-        <div class="mb-3"><label asp-for="ThoiGianBatDau" class="form-label"></label><input asp-for="ThoiGianBatDau" type="datetime-local" class="form-control" /><span asp-validation-for="ThoiGianBatDau" class="text-danger"></span></div>
-        <div class="mb-3"><label asp-for="ThoiGianKetThuc" class="form-label"></label><input asp-for="ThoiGianKetThuc" type="datetime-local" class="form-control" /><span asp-validation-for="ThoiGianKetThuc" class="text-danger"></span></div>
-        <div class="mb-3"><label asp-for="KyThuatVien" class="form-label"></label><input asp-for="KyThuatVien" class="form-control" /><span asp-validation-for="KyThuatVien" class="text-danger"></span></div>
-        <div class="mb-3"><label asp-for="DiaDiem" class="form-label"></label><input asp-for="DiaDiem" class="form-control" /><span asp-validation-for="DiaDiem" class="text-danger"></span></div>
-        <div class="mb-3"><label asp-for="GhiChu" class="form-label"></label><textarea asp-for="GhiChu" class="form-control"></textarea><span asp-validation-for="GhiChu" class="text-danger"></span></div>
-        <button type="submit" class="btn btn-primary">Lập lịch</button>
-        <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
-    </form>
-</div></div>
-@section Scripts { @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); } }
+<style>
+    .schedule-page {
+        width: 94%;
+        margin: 0 auto;
+        padding: 1.5rem 1rem 2rem;
+    }
+
+    .schedule-header {
+        margin-bottom: 1rem;
+    }
+
+    .schedule-header h1 {
+        margin: 0;
+        color: #163a63;
+        font-size: 1.55rem;
+        font-weight: 700;
+    }
+
+    .schedule-header p {
+        margin: .25rem 0 0;
+        color: #6b7280;
+        font-size: .9rem;
+    }
+
+    .schedule-card {
+        padding: 1.75rem 2rem;
+        border: 1px solid #e3ebf5;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 5px 16px rgba(22, 58, 99, .07);
+    }
+
+    .schedule-form {
+        display: grid;
+        gap: 1.2rem;
+    }
+
+    .schedule-section {
+        display: grid;
+        gap: .85rem;
+        padding-bottom: 1.15rem;
+        border-bottom: 1px solid #edf2f7;
+    }
+
+    .schedule-section:last-of-type {
+        padding-bottom: 0;
+        border-bottom: 0;
+    }
+
+    .schedule-section-title {
+        margin: 0;
+        color: #163a63;
+        font-size: .98rem;
+        font-weight: 700;
+    }
+
+    .schedule-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .9rem;
+    }
+
+    .schedule-field {
+        min-width: 0;
+    }
+
+    .schedule-field .form-label {
+        margin-bottom: .35rem;
+        color: #294766;
+        font-size: .88rem;
+        font-weight: 600;
+    }
+
+    .schedule-field .form-control,
+    .schedule-field .form-select {
+        min-height: 42px;
+        border-color: #d7e2ee;
+        border-radius: 8px;
+    }
+
+    .schedule-field .form-control:focus,
+    .schedule-field .form-select:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 .2rem rgba(37, 99, 235, .12);
+    }
+
+    .schedule-field textarea.form-control {
+        min-height: 78px;
+        resize: vertical;
+    }
+
+    .schedule-form .form-text {
+        margin-top: .35rem;
+        font-size: .78rem;
+    }
+
+    .schedule-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: .6rem;
+        padding-top: .25rem;
+        border-top: 1px solid #edf2f7;
+    }
+
+    .schedule-actions .btn {
+        min-width: 112px;
+        border-radius: 8px;
+    }
+
+    .schedule-form .validation-summary-errors,
+    .schedule-form .field-validation-error {
+        font-size: .82rem;
+    }
+
+    @@media (max-width: 640px) {
+        .schedule-page {
+            width: 100%;
+            padding: 1rem .75rem 1.5rem;
+        }
+
+        .schedule-card {
+            padding: 1.1rem;
+        }
+
+        .schedule-grid {
+            grid-template-columns: 1fr;
+            gap: .8rem;
+        }
+
+        .schedule-actions {
+            justify-content: stretch;
+        }
+
+        .schedule-actions .btn {
+            flex: 1;
+        }
+    }
+</style>
+
+<main class="schedule-page">
+    <header class="schedule-header">
+        <h1>Lập lịch sửa chữa</h1>
+        <p>Chọn yêu cầu, thời gian và kỹ thuật viên để tạo lịch sửa chữa.</p>
+    </header>
+
+    <section class="schedule-card">
+        <form asp-action="Create" method="post" class="schedule-form">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <section class="schedule-section">
+                <h2 class="schedule-section-title">1. Yêu cầu sửa chữa</h2>
+                <div class="schedule-field">
+                <label asp-for="MaYeuCau" class="form-label"></label>
+                @if (ViewBag.YeuCauCoDinh == true)
+                {
+                    <input type="hidden" asp-for="MaYeuCau" />
+                    <input value="@ViewBag.YeuCauHienThi" class="form-control" readonly />
+                    <input type="hidden" name="yeuCauCoDinh" value="true" />
+                }
+                else
+                {
+                    <select asp-for="MaYeuCau" asp-items="ViewBag.MaYeuCau" class="form-select">
+                        <option value="">-- Chọn yêu cầu đã tiếp nhận --</option>
+                    </select>
+                }
+                <span asp-validation-for="MaYeuCau" class="text-danger"></span>
+                </div>
+            </section>
+
+            <section class="schedule-section">
+                <h2 class="schedule-section-title">2. Thời gian sửa chữa</h2>
+                <div class="schedule-grid">
+                    <div class="schedule-field">
+                    <label asp-for="ThoiGianBatDau" class="form-label"></label>
+                    <input asp-for="ThoiGianBatDau" type="datetime-local" value="@startValue" step="60" class="form-control" />
+                    <span asp-validation-for="ThoiGianBatDau" class="text-danger"></span>
+                    </div>
+                    <div class="schedule-field">
+                    <label asp-for="ThoiGianKetThuc" class="form-label"></label>
+                    <input asp-for="ThoiGianKetThuc" type="datetime-local" value="@endValue" step="60" class="form-control" />
+                    <span asp-validation-for="ThoiGianKetThuc" class="text-danger"></span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="schedule-section">
+                <h2 class="schedule-section-title">3. Phân công</h2>
+                <div class="schedule-grid">
+                    <div class="schedule-field">
+                    <label asp-for="MaKyThuatVien" class="form-label"></label>
+                    <select asp-for="MaKyThuatVien" asp-items="ViewBag.KyThuatVien" class="form-select">
+                        <option value="">-- Chọn kỹ thuật viên --</option>
+                    </select>
+                    <span asp-validation-for="MaKyThuatVien" class="text-danger"></span>
+                    <div class="form-text">Chọn tên trong danh sách để kiểm tra tải công việc trước khi lập lịch.</div>
+                    <partial name="_CanhBaoTaiKyThuatVien" />
+                    </div>
+                    <div class="schedule-field">
+                    <label asp-for="DiaDiem" class="form-label"></label>
+                    <input asp-for="DiaDiem" class="form-control" />
+                    <span asp-validation-for="DiaDiem" class="text-danger"></span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="schedule-section">
+                <h2 class="schedule-section-title">4. Ghi chú</h2>
+                <div class="schedule-field">
+                    <label asp-for="GhiChu" class="form-label"></label>
+                    <textarea asp-for="GhiChu" class="form-control" rows="4"></textarea>
+                    <span asp-validation-for="GhiChu" class="text-danger"></span>
+                </div>
+            </section>
+
+            <div class="schedule-actions">
+                <button type="submit" class="btn btn-primary">Lập lịch</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+            </div>
+        </form>
+    </section>
+</main>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

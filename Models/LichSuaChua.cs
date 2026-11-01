@@ -30,10 +30,11 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Models
         [Display(Name = "Thời gian kết thúc")]
         public DateTime ThoiGianKetThuc { get; set; } = DateTime.Now.AddHours(2);
 
-        [Required(ErrorMessage = "Vui lòng nhập tên kỹ thuật viên")]
-        [StringLength(100, ErrorMessage = "Tên kỹ thuật viên tối đa 100 ký tự")]
+        [Range(1, int.MaxValue, ErrorMessage = "Vui lòng chọn kỹ thuật viên")]
         [Display(Name = "Kỹ thuật viên")]
-        public string KyThuatVien { get; set; } = string.Empty;
+        public int MaKyThuatVien { get; set; }
+
+        public KyThuatVien? KyThuatVien { get; set; }
 
         [StringLength(200, ErrorMessage = "Địa điểm tối đa 200 ký tự")]
         [Display(Name = "Địa điểm")]

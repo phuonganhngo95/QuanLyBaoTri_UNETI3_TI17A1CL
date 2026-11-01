@@ -1,74 +1,63 @@
-@model QuanLyBaoTri_UNETI3_TI17A1CL.Models.KetQuaSuaChua
+@model QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels.KetQuaSuaChuaEditViewModel
 
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Sửa kết quả sửa chữa";
 }
 
-<h1>Edit</h1>
+<link rel="stylesheet" href="~/css/ket-qua-sua-chua.css" asp-append-version="true" />
 
-<h4>KetQuaSuaChua</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="MaKetQua" />
-            <div class="form-group">
-                <label asp-for="MaYeuCau" class="control-label"></label>
-                <input asp-for="MaYeuCau" class="form-control" />
-                <span asp-validation-for="MaYeuCau" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="NguyenNhan" class="control-label"></label>
-                <input asp-for="NguyenNhan" class="form-control" />
-                <span asp-validation-for="NguyenNhan" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="CachKhacPhuc" class="control-label"></label>
-                <input asp-for="CachKhacPhuc" class="form-control" />
-                <span asp-validation-for="CachKhacPhuc" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="ChiPhiLinhKien" class="control-label"></label>
-                <input asp-for="ChiPhiLinhKien" class="form-control" />
-                <span asp-validation-for="ChiPhiLinhKien" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="ChiPhiNhanCong" class="control-label"></label>
-                <input asp-for="ChiPhiNhanCong" class="form-control" />
-                <span asp-validation-for="ChiPhiNhanCong" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="KetQua" class="control-label"></label>
-                <input asp-for="KetQua" class="form-control" />
-                <span asp-validation-for="KetQua" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="NgayCapNhat" class="control-label"></label>
-                <input asp-for="NgayCapNhat" class="form-control" />
-                <span asp-validation-for="NgayCapNhat" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="TongChiPhi" class="control-label"></label>
-                <input asp-for="TongChiPhi" class="form-control" />
-                <span asp-validation-for="TongChiPhi" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="YeuCauSuaChua" class="control-label"></label>
-                <input asp-for="YeuCauSuaChua" class="form-control" />
-                <span asp-validation-for="YeuCauSuaChua" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
+<main class="repair-results-page repair-create-page">
+    <header class="repair-details-header repair-create-header">
+        <div class="repair-details-heading">
+            <div class="repair-details-breadcrumb"><a asp-action="Index">Kết quả sửa chữa</a><i class="bi bi-chevron-right" aria-hidden="true"></i> Sửa kết quả</div>
+            <h1>Sửa kết quả sửa chữa</h1>
+            <p>Cập nhật thông tin của kết quả sửa chữa đã chọn.</p>
+        </div>
+        <a class="btn btn-outline-secondary repair-details-back" asp-action="Details" asp-route-id="@ViewBag.MaKetQua"><i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại chi tiết</a>
+    </header>
+
+    <section class="repair-create-card">
+        <form asp-action="Edit" asp-route-id="@ViewBag.MaKetQua" method="post" class="repair-create-form">
+            <div asp-validation-summary="ModelOnly" class="repair-create-validation text-danger"></div>
+            <div class="repair-create-workspace">
+                <div class="repair-create-main">
+                    <section class="repair-create-section repair-create-section-card">
+                        <div class="repair-create-section-heading"><div><h2 class="repair-create-section-title"><span class="repair-details-title-icon"><i class="bi bi-clipboard-data" aria-hidden="true"></i></span> Thông tin liên kết</h2><p class="repair-create-section-description">Thông tin định danh của kết quả được giữ nguyên khi chỉnh sửa.</p></div></div>
+                        <div class="repair-create-context"><div class="repair-create-context-icon"><i class="bi bi-pc-display" aria-hidden="true"></i></div><div><span class="repair-create-context-label">Mã kết quả #@ViewBag.MaKetQua · Mã yêu cầu #@ViewBag.MaYeuCau</span><strong>@ViewBag.TenThietBi</strong></div></div>
+                    </section>
+                    <section class="repair-create-section repair-create-section-card">
+                        <div class="repair-create-section-heading"><div><h2 class="repair-create-section-title"><span class="repair-details-title-icon"><i class="bi bi-tools" aria-hidden="true"></i></span> Thông tin sửa chữa</h2><p class="repair-create-section-description">Cập nhật nguyên nhân, phương án xử lý và kết quả thực tế.</p></div></div>
+                        <div class="repair-create-grid repair-create-grid-text">
+                            <div class="repair-create-field"><label asp-for="NguyenNhan" class="form-label"></label><textarea asp-for="NguyenNhan" rows="4" class="form-control"></textarea><span asp-validation-for="NguyenNhan" class="text-danger"></span></div>
+                            <div class="repair-create-field"><label asp-for="CachKhacPhuc" class="form-label"></label><textarea asp-for="CachKhacPhuc" rows="4" class="form-control"></textarea><span asp-validation-for="CachKhacPhuc" class="text-danger"></span></div>
+                        </div>
+                        <div class="repair-create-result-field"><label asp-for="KetQua" class="form-label"></label><select asp-for="KetQua" class="form-select"><option value="Hoàn thành">Hoàn thành</option><option value="Không sửa được">Không sửa được</option></select><span asp-validation-for="KetQua" class="text-danger"></span></div>
+                    </section>
+                </div>
+                <aside class="repair-create-side">
+                    <section class="repair-create-section repair-create-section-card repair-create-cost-section" id="vungChiPhi">
+                        <div class="repair-create-section-heading"><div><h2 class="repair-create-section-title"><span class="repair-details-title-icon"><i class="bi bi-wallet2" aria-hidden="true"></i></span> Chi phí sửa chữa</h2><p class="repair-create-section-description">Cập nhật chi phí thực tế phát sinh.</p></div></div>
+                        <div class="repair-create-grid repair-create-cost-grid">
+                            <div class="repair-create-field"><label asp-for="ChiPhiLinhKien" class="form-label"></label><div class="repair-create-money-input"><input asp-for="ChiPhiLinhKien" type="number" min="0" step="1000" class="form-control" /><span>₫</span></div><span asp-validation-for="ChiPhiLinhKien" class="text-danger"></span></div>
+                            <div class="repair-create-field"><label asp-for="ChiPhiNhanCong" class="form-label"></label><div class="repair-create-money-input"><input asp-for="ChiPhiNhanCong" type="number" min="0" step="1000" class="form-control" /><span>₫</span></div><span asp-validation-for="ChiPhiNhanCong" class="text-danger"></span></div>
+                        </div>
+                        <div class="repair-create-total" aria-live="polite"><div><span class="repair-create-total-label">Tổng chi phí</span><span class="repair-create-total-caption">Chi phí linh kiện + chi phí nhân công</span></div><strong id="tongChiPhiHienThi">0 ₫</strong></div>
+                    </section>
+                    <div class="repair-create-actions"><a asp-action="Details" asp-route-id="@ViewBag.MaKetQua" class="btn btn-outline-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Hủy</a><button type="submit" class="btn btn-primary"><i class="bi bi-check2-circle" aria-hidden="true"></i> Lưu thay đổi</button></div>
+                </aside>
             </div>
         </form>
-    </div>
-</div>
-
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
+    </section>
+</main>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script>
+        (() => {
+            const ketQua = document.getElementById("KetQua"), vungChiPhi = document.getElementById("vungChiPhi"), linhKien = document.getElementById("ChiPhiLinhKien"), nhanCong = document.getElementById("ChiPhiNhanCong"), tong = document.getElementById("tongChiPhiHienThi");
+            const capNhat = () => { const a = Number.parseFloat(linhKien?.value) || 0, b = Number.parseFloat(nhanCong?.value) || 0; if (tong) tong.textContent = new Intl.NumberFormat("vi-VN").format(a + b) + " ₫"; };
+            const capNhatVung = () => { const enabled = ketQua?.value === "Hoàn thành"; if (vungChiPhi) vungChiPhi.hidden = !enabled; vungChiPhi?.querySelectorAll("input").forEach(input => input.disabled = !enabled); capNhat(); };
+            ketQua?.addEventListener("change", capNhatVung); linhKien?.addEventListener("input", capNhat); nhanCong?.addEventListener("input", capNhat); capNhatVung();
+        })();
+    </script>
 }

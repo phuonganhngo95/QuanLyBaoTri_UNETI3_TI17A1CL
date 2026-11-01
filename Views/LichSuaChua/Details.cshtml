@@ -1,73 +1,55 @@
 @model QuanLyBaoTri_UNETI3_TI17A1CL.Models.LichSuaChua
 
 @{
-    ViewData["Title"] = "Details";
+    var laKyThuatVien = ViewBag.LaKyThuatVien == true;
+    ViewData["Title"] = "Chi tiết lịch sửa chữa";
 }
 
-<h1>Details</h1>
+<link rel="stylesheet" href="~/css/lich-sua-chua.css" asp-append-version="true" />
 
-<div>
-    <h4>LichSuaChua</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.MaYeuCau)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.MaYeuCau)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ThoiGianBatDau)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ThoiGianBatDau)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ThoiGianKetThuc)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ThoiGianKetThuc)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.KyThuatVien)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.KyThuatVien)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.DiaDiem)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.DiaDiem)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.GhiChu)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.GhiChu)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.TrangThai)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.TrangThai)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.YeuCauSuaChua)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.YeuCauSuaChua)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.MaLich">Edit</a> |
-    <a asp-action="Index">Back to List</a>
-</div>
+<main class="schedule-details-page">
+    <header class="schedule-details-header">
+        <div class="schedule-details-heading">
+            <div class="schedule-details-breadcrumb"><a asp-controller="LichSuaChua" asp-action="Index">Lịch sửa chữa</a><i class="bi bi-chevron-right" aria-hidden="true"></i> Chi tiết</div>
+            <h1>Chi tiết lịch sửa chữa</h1>
+            <p>Thông tin lịch sửa chữa thiết bị #@Model.MaYeuCau.</p>
+        </div>
+        <div class="schedule-details-header-id"><span>Mã yêu cầu</span><strong>#@Model.MaYeuCau</strong></div>
+    </header>
+
+    <section class="schedule-details-summary" aria-label="Tổng quan lịch sửa chữa">
+        <div class="schedule-details-summary-icon"><i class="bi bi-calendar-check" aria-hidden="true"></i></div>
+        <div class="schedule-details-summary-item device"><span>Thiết bị</span><strong><i class="bi bi-pc-display" aria-hidden="true"></i> @(Model.YeuCauSuaChua?.ThietBi?.TenThietBi ?? "—")</strong></div>
+        <div class="schedule-details-summary-divider" aria-hidden="true"></div>
+        <div class="schedule-details-summary-item"><span>Kỹ thuật viên</span><strong>@(Model.KyThuatVien?.HoTen ?? "—")</strong></div>
+        <div class="schedule-details-summary-divider" aria-hidden="true"></div>
+        <div class="schedule-details-summary-item"><span>Trạng thái</span><strong><span class="schedule-details-status badge text-bg-@(Model.TrangThai == "Đã hoàn thành" ? "success" : Model.TrangThai == "Đã hủy" ? "secondary" : "primary")">@Model.TrangThai</span></strong></div>
+    </section>
+
+    <section class="schedule-details-card" aria-labelledby="schedule-info-title">
+        <div class="schedule-details-card-header">
+            <div class="schedule-details-card-icon"><i class="bi bi-clipboard-data" aria-hidden="true"></i></div>
+            <div><h2 id="schedule-info-title">Thông tin công việc</h2><p>Chi tiết thời gian, địa điểm và người phụ trách phiên sửa chữa.</p></div>
+        </div>
+        <div class="schedule-details-grid">
+            <div class="schedule-details-field equipment"><span class="schedule-details-label">Thiết bị</span><strong><i class="bi bi-pc-display" aria-hidden="true"></i> @(Model.YeuCauSuaChua?.ThietBi?.TenThietBi ?? "—")</strong></div>
+            <div class="schedule-details-field"><span class="schedule-details-label">Mã yêu cầu</span><strong class="schedule-details-request-id">#@Model.MaYeuCau</strong></div>
+            <div class="schedule-details-field"><span class="schedule-details-label">Thời gian bắt đầu</span><strong><i class="bi bi-clock" aria-hidden="true"></i> @Model.ThoiGianBatDau.ToString("dd/MM/yyyy HH:mm")</strong></div>
+            <div class="schedule-details-field"><span class="schedule-details-label">Thời gian kết thúc</span><strong><i class="bi bi-clock-history" aria-hidden="true"></i> @Model.ThoiGianKetThuc.ToString("dd/MM/yyyy HH:mm")</strong></div>
+            <div class="schedule-details-field"><span class="schedule-details-label">Kỹ thuật viên</span><strong><i class="bi bi-person-badge" aria-hidden="true"></i> @(Model.KyThuatVien?.HoTen ?? "—")</strong></div>
+            <div class="schedule-details-field"><span class="schedule-details-label">Địa điểm</span><strong><i class="bi bi-geo-alt" aria-hidden="true"></i> @(Model.DiaDiem ?? "Chưa ghi")</strong></div>
+            <div class="schedule-details-field full"><span class="schedule-details-label">Ghi chú</span><strong class="schedule-details-note">@(Model.GhiChu ?? "—")</strong></div>
+            <div class="schedule-details-field"><span class="schedule-details-label">Trạng thái</span><strong><span class="schedule-details-status badge text-bg-@(Model.TrangThai == "Đã hoàn thành" ? "success" : Model.TrangThai == "Đã hủy" ? "secondary" : "primary")">@Model.TrangThai</span></strong></div>
+        </div>
+        <footer class="schedule-details-actions">
+            @if (laKyThuatVien)
+            {
+                <a asp-controller="LichSuaChua" asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại công việc của tôi</a>
+            }
+            else
+            {
+                <a asp-controller="LichSuaChua" asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại danh sách lịch</a>
+            }
+        </footer>
+    </section>
+</main>

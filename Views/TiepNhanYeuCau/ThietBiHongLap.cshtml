@@ -1,4 +1,4 @@
-﻿@* Họ và tên: Ngô Phương Anh *@
+@* Họ và tên: Ngô Phương Anh *@
 @* Mã sinh viên: 23103100014 *@
 @* Nội dung thực hiện: Module 4 - Trang thiết bị hỏng lặp lại trong 12 tháng gần nhất. *@
 @using QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels
@@ -7,11 +7,19 @@
     ViewData["Title"] = "Thiết bị hỏng lặp lại";
 }
 
-<h2>Thiết bị hỏng lặp lại</h2>
-<p class="text-muted mb-0">
-    Số lần sửa chữa <strong>Hoàn thành</strong> của từng thiết bị trong @Model.SoThangXet tháng gần nhất. Từ <strong>@Model.NguongSoLanHong</strong> lần trở lên,
-    Điều phối kỹ thuật cân nhắc thay thế hoặc thanh lý. Hệ thống chỉ cảnh báo, không tự động đổi trạng thái hay xóa thiết bị.
-</p>
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+    <div>
+        <h2>Thiết bị hỏng lặp lại</h2>
+        <p class="text-muted mb-0">
+            Số lần sửa chữa <strong>Hoàn thành</strong> của từng thiết bị trong @Model.SoThangXet tháng gần nhất. Từ <strong>@Model.NguongSoLanHong</strong> lần trở lên,
+            Điều phối kỹ thuật cân nhắc thay thế hoặc thanh lý. Hệ thống chỉ cảnh báo, không tự động đổi trạng thái hay xóa thiết bị.
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="TaiCongViec" class="btn btn-sm btn-outline-primary"><i class="bi bi-speedometer2"></i> Tải công việc KTV</a>
+        <a asp-action="Index" class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-left"></i> Danh sách yêu cầu</a>
+    </div>
+</div>
 
 <div class="qt-stats">
     <div class="qt-stat">
@@ -30,10 +38,7 @@
 
 <div class="qt-panel-head">
     <h2 class="qt-section-title">Danh sách thiết bị</h2>
-    <div class="d-flex gap-2">
-        <a asp-action="TaiCongViec" class="btn btn-sm btn-outline-primary"><i class="bi bi-speedometer2"></i> Tải công việc KTV</a>
-        <a asp-action="Index" class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-left"></i> Danh sách yêu cầu</a>
-    </div>
+    <span class="text-muted small">Sắp theo số lần sửa giảm dần (tối đa 20 thiết bị)</span>
 </div>
 <div class="qt-panel">
     <div class="table-responsive">
@@ -44,34 +49,51 @@
                     <th>Số seri</th>
                     <th>Đơn vị quản lý</th>
                     <th>Trạng thái</th>
-                    <th class="text-center">Số lần sửa</th>
+                    <th style="min-width: 180px">Số lần sửa / ngưỡng</th>
                     <th>Cảnh báo</th>
+                    <th class="text-end">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var t in Model.ThietBis)
                 {
-                    <tr>
+                    int pt = Math.Min(100, t.SoLanSuaChuaHoanThanh * 100 / Math.Max(1, Model.NguongSoLanHong));
+                    <tr class="@(t.CanhBao ? "table-warning" : "")">
                         <td class="fw-semibold">@t.TenThietBi</td>
                         <td>@t.SoSeri</td>
                         <td>@t.DonViQuanLy</td>
                         <td>@t.TrangThaiThietBi</td>
-                        <td class="text-center fw-semibold">@t.SoLanSuaChuaHoanThanh</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="progress flex-grow-1"
+                                     role="progressbar" aria-valuenow="@t.SoLanSuaChuaHoanThanh" aria-valuemin="0" aria-valuemax="@Model.NguongSoLanHong"
+                                     aria-label="Số lần sửa của @t.TenThietBi">
+                                    <div class="progress-bar" style="width: @(pt)%"></div>
+                                </div>
+                                <span class="fw-semibold">@t.SoLanSuaChuaHoanThanh / @Model.NguongSoLanHong</span>
+                            </div>
+                        </td>
                         <td>
                             @if (t.CanhBao)
                             {
-                                <span class="qt-pill cho">Cân nhắc thay thế/thanh lý</span>
+                                <span class="qt-pill cho"><i class="bi bi-exclamation-triangle-fill"></i> Cân nhắc thay thế/thanh lý</span>
                             }
                             else
                             {
                                 <span class="text-muted">—</span>
                             }
                         </td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Index" asp-route-TenThietBi="@t.TenThietBi"
+                               title="Xem các yêu cầu sửa chữa của thiết bị này">
+                                <i class="bi bi-list-ul"></i> Xem yêu cầu
+                            </a>
+                        </td>
                     </tr>
                 }
                 @if (!Model.ThietBis.Any())
                 {
-                    <tr><td colspan="6" class="text-center text-muted py-4">Chưa có thiết bị nào sửa chữa Hoàn thành trong @Model.SoThangXet tháng gần nhất.</td></tr>
+                    <tr><td colspan="7" class="text-center text-muted py-4">Chưa có thiết bị nào sửa chữa Hoàn thành trong @Model.SoThangXet tháng gần nhất.</td></tr>
                 }
             </tbody>
         </table>

@@ -4,7 +4,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
-using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Rendering;
+
 public class YeuCauSuaChuaController : Controller
 {
     private readonly AppDbContext _context;
@@ -12,148 +13,331 @@ public class YeuCauSuaChuaController : Controller
     public YeuCauSuaChuaController(AppDbContext context)
     {
         _context = context;
+
+}
+    [HttpGet]
+    public async Task<IActionResult> Huy(int? id)
+    {
+        if (id == null)
+            return NotFound();
+
+        var hoSo = await LayHoSoNguoiDungAsync();
+
+        if (hoSo == null)
+            return RedirectToAction("HoSoCuaToi", "NguoiYeuCau");
+
+        var yeuCau = await _context.YeuCauSuaChua
+            .Include(y => y.ThietBi)
+            .FirstOrDefaultAsync(y =>
+                y.MaYeuCau == id.Value &&
+                y.MaNguoiYeuCau == hoSo.MaNguoiYeuCau);
+
+        if (yeuCau == null)
+            return NotFound();
+
+        if (yeuCau.TrangThai != "Chờ tiếp nhận")
+        {
+            TempData["ThongBao"] =
+                "Chỉ được hủy yêu cầu đang ở trạng thái Chờ tiếp nhận.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        return View(yeuCau);
     }
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> XacNhanHuy(int id)
+    {
+        var hoSo = await LayHoSoNguoiDungAsync();
+
+        if (hoSo == null)
+            return RedirectToAction("HoSoCuaToi", "NguoiYeuCau");
+
+        var yeuCau = await _context.YeuCauSuaChua
+            .FirstOrDefaultAsync(y =>
+                y.MaYeuCau == id &&
+                y.MaNguoiYeuCau == hoSo.MaNguoiYeuCau);
+
+        if (yeuCau == null)
+            return NotFound();
+
+        if (yeuCau.TrangThai != "Chờ tiếp nhận")
+        {
+            TempData["ThongBao"] =
+                "Không thể hủy yêu cầu vì trạng thái đã thay đổi.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        yeuCau.TrangThai = "Đã hủy";
+
+        await _context.SaveChangesAsync();
+
+        TempData["ThongBao"] = "Đã hủy yêu cầu thành công.";
+
+        return RedirectToAction(nameof(Index));
+    }
+
+
+    private async Task NapDanhSachThietBiAsync(NguoiYeuCau hoSo)
+    {
+        var trangThaiDangXuLy = new[]
+        {
+        "Chờ tiếp nhận",
+        "Đã tiếp nhận",
+        "Chờ sửa chữa"
+    };
+
+        // Thiết bị đã có yêu cầu sửa chữa đang xử lý
+        var maThietBiDangCoYeuCau = _context.YeuCauSuaChua
+            .Where(y => trangThaiDangXuLy.Contains(y.TrangThai))
+            .Select(y => y.MaThietBi);
+
+        // Thiết bị đã có lịch sửa chữa chưa hoàn thành hoặc chưa hủy
+        var maThietBiDangCoLich = _context.LichSuaChua
+            .Where(l =>
+                l.TrangThai != "Đã hoàn thành" &&
+                l.TrangThai != "Đã hủy")
+            .Select(l => l.YeuCauSuaChua!.MaThietBi);
+
+        var danhSachThietBi = await _context.ThietBi
+            .Where(t =>
+                t.DonViQuanLy == hoSo.DonVi &&
+                t.TrangThai == "Đang sử dụng" &&
+                !maThietBiDangCoYeuCau.Contains(t.MaThietBi) &&
+                !maThietBiDangCoLich.Contains(t.MaThietBi))
+            .OrderBy(t => t.TenThietBi)
+            .Select(t => new
+            {
+                t.MaThietBi,
+                TenHienThi = t.MaThietBi + " - " + t.TenThietBi
+            })
+            .ToListAsync();
+
+        ViewBag.DanhSachThietBi = new SelectList(
+            danhSachThietBi,
+            "MaThietBi",
+            "TenHienThi");
+    }
+
+
+    private async Task<NguoiYeuCau?> LayHoSoNguoiDungAsync()
+{
+    int? maTaiKhoan = HttpContext.Session.GetInt32("MaTaiKhoan");
+
+    if (maTaiKhoan == null)
+        return null;
+
+    return await _context.NguoiYeuCau
+        .FirstOrDefaultAsync(n =>
+            n.MaTaiKhoan == maTaiKhoan.Value &&
+            n.TrangThai == "Hoạt động");
+}
 
     // GET: YEUCAUSUACHUAS
-    public async Task<IActionResult> Index()    
+
+    public async Task<IActionResult> Index()
     {
-        return View(await _context.YeuCauSuaChua.ToListAsync());
+        var hoSo = await LayHoSoNguoiDungAsync();
+
+        if (hoSo == null)
+            return RedirectToAction("HoSoCuaToi", "NguoiYeuCau");
+
+        var danhSach = await _context.YeuCauSuaChua
+            .Include(y => y.ThietBi)
+            .Where(y => y.MaNguoiYeuCau == hoSo.MaNguoiYeuCau)
+            .OrderByDescending(y => y.NgayGui)
+            .ToListAsync();
+
+        return View(danhSach);
     }
 
+
     // GET: YEUCAUSUACHUAS/Details/5
-    public async Task<IActionResult> Details(int? mayeucau)
+    public async Task<IActionResult> Details(int? id)
     {
-        if (mayeucau == null)
-        {
+        if (id == null)
             return NotFound();
-        }
 
-        var yeucausuachua = await _context.YeuCauSuaChua
-            .FirstOrDefaultAsync(m => m.MaYeuCau == mayeucau);
-        if (yeucausuachua == null)
-        {
+        var hoSo = await LayHoSoNguoiDungAsync();
+
+        if (hoSo == null)
+            return RedirectToAction("HoSoCuaToi", "NguoiYeuCau");
+
+        var yeuCau = await _context.YeuCauSuaChua
+            .Include(y => y.ThietBi)
+            .FirstOrDefaultAsync(y =>
+                y.MaYeuCau == id.Value &&
+                y.MaNguoiYeuCau == hoSo.MaNguoiYeuCau);
+
+        if (yeuCau == null)
             return NotFound();
-        }
 
-        return View(yeucausuachua);
+        return View(yeuCau);
     }
 
     // GET: YEUCAUSUACHUAS/Create
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
+        var hoSo = await LayHoSoNguoiDungAsync();
+
+        if (hoSo == null)
+            return RedirectToAction("HoSoCuaToi", "NguoiYeuCau");
+
+        await NapDanhSachThietBiAsync(hoSo);
+
         return View();
     }
 
     // POST: YEUCAUSUACHUAS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("MaThietBi,LoaiYeuCau,MoTaSuCo,MucDoUuTien")] YeuCauSuaChua yeucausuachua)
+    public async Task<IActionResult> Create(
+        [Bind("MaThietBi,LoaiYeuCau,MoTaSuCo,MucDoUuTien")]
+    YeuCauSuaChua yeucausuachua)
     {
-        // 1. Bắt buộc đăng nhập
-        int? maTaiKhoan = HttpContext.Session.GetInt32("MaTaiKhoan");
-        if (maTaiKhoan == null)
-            return RedirectToAction("Index", "Login");
-        // 2. Tìm hồ sơ người yêu cầu của tài khoản đang đăng nhập
-        var nguoiYeuCau = await _context.NguoiYeuCau
-            .FirstOrDefaultAsync(n => n.MaTaiKhoan == maTaiKhoan.Value);
+        // Lấy hồ sơ người yêu cầu đang đăng nhập
+        var hoSo = await LayHoSoNguoiDungAsync();
 
-        if (nguoiYeuCau == null || nguoiYeuCau.TrangThai != "Hoạt động")
+        if (hoSo == null)
         {
-            ModelState.AddModelError("", "Hồ sơ người yêu cầu không tồn tại hoặc chưa hoạt động.");
+            await NapDanhSachThietBiAsync(hoSo);
+            ModelState.AddModelError(string.Empty,
+                "Không tìm thấy hồ sơ người yêu cầu đang hoạt động.");
             return View(yeucausuachua);
         }
-        // 3. Kiểm tra thông tin hồ sơ bắt buộc
-        if (string.IsNullOrWhiteSpace(nguoiYeuCau.HoTen) ||
-            string.IsNullOrWhiteSpace(nguoiYeuCau.DonVi) ||
-            string.IsNullOrWhiteSpace(nguoiYeuCau.Email) ||
-            string.IsNullOrWhiteSpace(nguoiYeuCau.SoDienThoai) ||
-            string.IsNullOrWhiteSpace(nguoiYeuCau.ViTriLamViec))
+
+        // Kiểm tra loại yêu cầu hợp lệ
+        var cacLoaiYeuCau = new[]
         {
-            ModelState.AddModelError("", "Vui lòng hoàn thiện hồ sơ cá nhân trước khi gửi yêu cầu.");
-            return View(yeucausuachua);
+        "Bảo hành",
+        "Sửa chữa",
+        "Bảo trì định kỳ"
+    };
+
+        if (!cacLoaiYeuCau.Contains(yeucausuachua.LoaiYeuCau))
+        {
+            ModelState.AddModelError(
+                nameof(yeucausuachua.LoaiYeuCau),
+                "Vui lòng chọn loại yêu cầu hợp lệ.");
         }
-        // 4. Kiểm tra mô tả sự cố
+
+        // Kiểm tra mức độ ưu tiên hợp lệ
+        var cacMucUuTien = new[]
+        {
+        "Thấp",
+        "Trung bình",
+        "Cao",
+        "Khẩn cấp"
+    };
+
+        if (!cacMucUuTien.Contains(yeucausuachua.MucDoUuTien))
+        {
+            ModelState.AddModelError(
+                nameof(yeucausuachua.MucDoUuTien),
+                "Vui lòng chọn mức độ ưu tiên hợp lệ.");
+        }
+
+        // Kiểm tra mô tả sự cố tối thiểu 10 ký tự
         if (string.IsNullOrWhiteSpace(yeucausuachua.MoTaSuCo) ||
             yeucausuachua.MoTaSuCo.Trim().Length < 10)
         {
-            ModelState.AddModelError(nameof(yeucausuachua.MoTaSuCo),
+            ModelState.AddModelError(
+                nameof(yeucausuachua.MoTaSuCo),
                 "Mô tả sự cố phải có ít nhất 10 ký tự.");
+        }
+
+        // Chỉ cho phép tạo yêu cầu khi dữ liệu hợp lệ
+        if (!ModelState.IsValid)
+        {
             return View(yeucausuachua);
         }
-        // 5. Tìm thiết bị và kiểm tra thuộc đơn vị người yêu cầu
-        var thietBi = await _context.ThietBi.FirstOrDefaultAsync(t =>
-        t.MaThietBi == yeucausuachua.MaThietBi &&
-        t.DonViQuanLy == nguoiYeuCau.DonVi);
+
+        // Tìm thiết bị
+        var thietBi = await _context.ThietBi
+            .FirstOrDefaultAsync(t =>
+                t.MaThietBi == yeucausuachua.MaThietBi);
 
         if (thietBi == null)
         {
-            ModelState.AddModelError(nameof(yeucausuachua.MaThietBi),
-                "Thiết bị không tồn tại hoặc không thuộc đơn vị của bạn.");
+            ModelState.AddModelError(
+                nameof(yeucausuachua.MaThietBi),
+                "Thiết bị không tồn tại.");
             return View(yeucausuachua);
         }
 
-        if (thietBi.TrangThai != "Đang sử dụng")
+        // Thiết bị phải thuộc cùng đơn vị và đang sử dụng
+        if (thietBi.DonViQuanLy != hoSo.DonVi ||
+            thietBi.TrangThai != "Đang sử dụng")
         {
-            ModelState.AddModelError("",
-                "Chỉ được gửi yêu cầu cho thiết bị đang sử dụng.");
+            ModelState.AddModelError(
+                nameof(yeucausuachua.MaThietBi),
+                "Thiết bị phải thuộc đơn vị của bạn và đang được sử dụng.");
             return View(yeucausuachua);
         }
 
-        // 6. Kiểm tra loại yêu cầu hợp lệ
-        if (!new[] { "Bảo hành", "Sửa chữa", "Bảo trì định kỳ" }
-        .Contains(yeucausuachua.LoaiYeuCau))
-        {
-            ModelState.AddModelError(nameof(yeucausuachua.LoaiYeuCau),
-                "Loại yêu cầu không hợp lệ.");
-            return View(yeucausuachua);
-        }
-
-        // 7. Bảo hành chỉ áp dụng khi thiết bị còn hạn
+        // Nếu là yêu cầu bảo hành, thiết bị phải còn hạn bảo hành
         if (yeucausuachua.LoaiYeuCau == "Bảo hành" &&
             (!thietBi.HanBaoHanh.HasValue ||
-            thietBi.HanBaoHanh.Value.Date < DateTime.Today))
+             thietBi.HanBaoHanh.Value.Date < DateTime.Today))
         {
-            ModelState.AddModelError(nameof(yeucausuachua.LoaiYeuCau),
-                "Thiết bị đã hết hạn bảo hành, không thể chọn yêu cầu Bảo hành.");
+            ModelState.AddModelError(
+                nameof(yeucausuachua.LoaiYeuCau),
+                "Thiết bị đã hết hạn bảo hành hoặc không có hạn bảo hành.");
             return View(yeucausuachua);
         }
 
-        // 8. Không cho gửi nếu thiết bị có yêu cầu đang xử lý
-        var trangThaiKetThuc = new[]
+        // Không cho tạo yêu cầu mới nếu thiết bị đang có yêu cầu xử lý
+        var trangThaiDangXuLy = new[]
         {
-            "Hoàn thành", "Không sửa được", "Từ chối", "Đã hủy"
-        };
+        "Chờ tiếp nhận",
+        "Đã tiếp nhận",
+        "Chờ sửa chữa"
+    };
 
-        bool dangCoYeuCau = await _context.YeuCauSuaChua
-            .AnyAsync(y => y.MaThietBi == thietBi.MaThietBi &&
-            !trangThaiKetThuc.Contains(y.TrangThai));
+        var coYeuCauDangXuLy = await _context.YeuCauSuaChua
+            .AnyAsync(y =>
+                y.MaThietBi == yeucausuachua.MaThietBi &&
+                trangThaiDangXuLy.Contains(y.TrangThai));
 
-        if (dangCoYeuCau)
+        if (coYeuCauDangXuLy)
         {
-            ModelState.AddModelError("",
-                "Thiết bị đã có yêu cầu sửa chữa đang xử lý.");
+            ModelState.AddModelError(
+                nameof(yeucausuachua.MaThietBi),
+                "Thiết bị đang có yêu cầu xử lý, không thể tạo yêu cầu mới.");
+            return View(yeucausuachua);
+        }
+        var coLichChuaHoanThanh = await _context.LichSuaChua
+    .AnyAsync(l =>
+        l.YeuCauSuaChua != null &&
+        l.YeuCauSuaChua.MaThietBi == yeucausuachua.MaThietBi &&
+        l.TrangThai != "Đã hoàn thành" &&
+        l.TrangThai != "Đã hủy");
+
+        if (coLichChuaHoanThanh)
+        {
+            ModelState.AddModelError(
+                nameof(yeucausuachua.MaThietBi),
+                "Thiết bị đã có lịch sửa chữa chưa hoàn thành.");
+
+            await NapDanhSachThietBiAsync(hoSo);
             return View(yeucausuachua);
         }
 
-        // 9. Dữ liệu quan trọng do hệ thống tự gán
-        yeucausuachua.MaNguoiYeuCau = nguoiYeuCau.MaNguoiYeuCau;
+        // Hệ thống tự thiết lập các thông tin, không lấy từ form
+        yeucausuachua.MaNguoiYeuCau = hoSo.MaNguoiYeuCau;
         yeucausuachua.NgayGui = DateTime.Now;
         yeucausuachua.TrangThai = "Chờ tiếp nhận";
         yeucausuachua.NgayXuLy = null;
         yeucausuachua.NhanXetTiepNhan = null;
 
-        // 10. Lưu yêu cầu
-        if (!ModelState.IsValid)
-            return View(yeucausuachua);
-
         _context.YeuCauSuaChua.Add(yeucausuachua);
         await _context.SaveChangesAsync();
 
         return RedirectToAction(nameof(Index));
-
     }
+
 
     // GET: YEUCAUSUACHUAS/Edit/5
     public async Task<IActionResult> Edit(int? mayeucau)

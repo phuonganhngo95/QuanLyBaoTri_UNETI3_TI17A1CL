@@ -1,4 +1,4 @@
-﻿// Họ và tên: Ngô Phương Anh
+// Họ và tên: Ngô Phương Anh
 // Mã sinh viên: 23103100014
 // Nội dung thực hiện: Module 4 - Truy vấn LINQ cho danh sách, chi tiết, xét duyệt yêu cầu;
 // đếm công việc đang xử lý của kỹ thuật viên và số lần sửa chữa của thiết bị
@@ -45,7 +45,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Repositories
                 .AsNoTracking()
                 .Include(y => y.NguoiYeuCau).ThenInclude(n => n.TaiKhoan)
                 .Include(y => y.ThietBi).ThenInclude(t => t.LoaiThietBi)
-                .Include(y => y.LichSuaChuas)
+                .Include(y => y.LichSuaChuas).ThenInclude(l => l.KyThuatVien)
                 .Include(y => y.KetQuaSuaChua)
                 .AsSplitQuery()
                 .FirstOrDefaultAsync(y => y.MaYeuCau == maYeuCau);
@@ -79,6 +79,26 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Repositories
                 .AsNoTracking()
                 .OrderBy(l => l.TenLoaiThietBi)
                 .ToListAsync();
+        }
+
+        // Thống kê nhanh: số yêu cầu theo từng trạng thái (GroupBy + Count trên SQL)
+        public async Task<Dictionary<string, int>> DemYeuCauTheoTrangThaiAsync()
+        {
+            return await _context.YeuCauSuaChua
+                .AsNoTracking()
+                .GroupBy(y => y.TrangThai)
+                .Select(g => new { TrangThai = g.Key, So = g.Count() })
+                .ToDictionaryAsync(x => x.TrangThai, x => x.So);
+        }
+
+        // Yêu cầu Khẩn cấp còn đang xử lý (chưa có trạng thái cuối)
+        public async Task<int> DemKhanCapDangXuLyAsync()
+        {
+            var dangXuLy = HangSoNghiepVu.TrangThaiYeuCau.DangXuLy;
+            return await _context.YeuCauSuaChua
+                .AsNoTracking()
+                .CountAsync(y => y.MucDoUuTien == HangSoNghiepVu.MucUuTien.KhanCap
+                              && dangXuLy.Contains(y.TrangThai));
         }
 
         // Thiết bị hỏng lặp lại: đếm yêu cầu có kết quả "Hoàn thành" trong 12 tháng gần nhất
@@ -148,11 +168,11 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Repositories
         }
 
         // Tải công việc kỹ thuật viên: số yêu cầu đang "Chờ sửa chữa" có lịch hiệu lực
-        public async Task<int> CountCongViecDangXuLyAsync(string kyThuatVien)
+        public async Task<int> CountCongViecDangXuLyAsync(int maKyThuatVien)
         {
             return await _context.LichSuaChua
                 .AsNoTracking()
-                .Where(l => l.KyThuatVien == kyThuatVien
+                .Where(l => l.MaKyThuatVien == maKyThuatVien
                          && l.TrangThai == HangSoNghiepVu.TrangThaiLich.DaLenLich
                          && l.YeuCauSuaChua!.TrangThai == HangSoNghiepVu.TrangThaiYeuCau.ChoSuaChua)
                 .Select(l => l.MaYeuCau)
@@ -160,47 +180,56 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Repositories
                 .CountAsync();
         }
 
-        public async Task<Dictionary<string, int>> GetTaiCongViecKyThuatVienAsync()
+        public async Task<Dictionary<int, int>> GetTaiCongViecKyThuatVienAsync()
         {
             return await _context.LichSuaChua
                 .AsNoTracking()
                 .Where(l => l.TrangThai == HangSoNghiepVu.TrangThaiLich.DaLenLich
                          && l.YeuCauSuaChua!.TrangThai == HangSoNghiepVu.TrangThaiYeuCau.ChoSuaChua)
-                .GroupBy(l => l.KyThuatVien)
-                .Select(g => new { KyThuatVien = g.Key, So = g.Select(x => x.MaYeuCau).Distinct().Count() })
-                .ToDictionaryAsync(x => x.KyThuatVien, x => x.So);
+                .GroupBy(l => l.MaKyThuatVien)
+                .Select(g => new { MaKyThuatVien = g.Key, So = g.Select(x => x.MaYeuCau).Distinct().Count() })
+                .ToDictionaryAsync(x => x.MaKyThuatVien, x => x.So);
         }
 
-        public async Task<Dictionary<string, int>> GetSoLichDaHoanThanhAsync()
+        public async Task<Dictionary<int, int>> GetSoLichDaHoanThanhAsync()
         {
             return await _context.LichSuaChua
                 .AsNoTracking()
                 .Where(l => l.TrangThai == HangSoNghiepVu.TrangThaiLich.DaHoanThanh)
-                .GroupBy(l => l.KyThuatVien)
-                .Select(g => new { KyThuatVien = g.Key, So = g.Count() })
-                .ToDictionaryAsync(x => x.KyThuatVien, x => x.So);
+                .GroupBy(l => l.MaKyThuatVien)
+                .Select(g => new { MaKyThuatVien = g.Key, So = g.Count() })
+                .ToDictionaryAsync(x => x.MaKyThuatVien, x => x.So);
         }
 
-        public async Task<Dictionary<string, DateTime>> GetLichGanNhatAsync()
+        public async Task<Dictionary<int, DateTime>> GetLichGanNhatAsync()
         {
             return await _context.LichSuaChua
                 .AsNoTracking()
                 .Where(l => l.TrangThai == HangSoNghiepVu.TrangThaiLich.DaLenLich
                          && l.YeuCauSuaChua!.TrangThai == HangSoNghiepVu.TrangThaiYeuCau.ChoSuaChua
                          && l.ThoiGianBatDau >= DateTime.Now)
-                .GroupBy(l => l.KyThuatVien)
-                .Select(g => new { KyThuatVien = g.Key, GanNhat = g.Min(x => x.ThoiGianBatDau) })
-                .ToDictionaryAsync(x => x.KyThuatVien, x => x.GanNhat);
+                .GroupBy(l => l.MaKyThuatVien)
+                .Select(g => new { MaKyThuatVien = g.Key, GanNhat = g.Min(x => x.ThoiGianBatDau) })
+                .ToDictionaryAsync(x => x.MaKyThuatVien, x => x.GanNhat);
         }
 
-        public async Task<List<string>> GetTatCaKyThuatVienAsync()
+        public async Task<List<KyThuatVien>> GetTatCaKyThuatVienAsync()
         {
-            return await _context.LichSuaChua
+            return await _context.KyThuatVien
                 .AsNoTracking()
-                .Select(l => l.KyThuatVien)
-                .Distinct()
+                .Include(k => k.TaiKhoan)
+                .Where(k => (k.TrangThai == "Hoạt động"
+                             && k.TaiKhoan != null
+                             && k.TaiKhoan.TrangThai == "Hoạt động"
+                             && k.TaiKhoan.VaiTro == "Kỹ thuật viên") || k.LichSuaChuas.Any(l =>
+                    l.TrangThai == HangSoNghiepVu.TrangThaiLich.DaLenLich &&
+                    l.YeuCauSuaChua!.TrangThai == HangSoNghiepVu.TrangThaiYeuCau.ChoSuaChua))
+                .OrderBy(k => k.HoTen)
                 .ToListAsync();
         }
+
+        public Task<KyThuatVien?> GetKyThuatVienAsync(int maKyThuatVien)
+            => _context.KyThuatVien.AsNoTracking().FirstOrDefaultAsync(k => k.MaKyThuatVien == maKyThuatVien);
 
         // Ghi trạng thái: điều kiện nằm trong câu UPDATE nên hai người bấm cùng lúc chỉ một người thành công
         public async Task<int> CapNhatTrangThaiAsync(int maYeuCau, string trangThaiCu, string trangThaiMoi,
