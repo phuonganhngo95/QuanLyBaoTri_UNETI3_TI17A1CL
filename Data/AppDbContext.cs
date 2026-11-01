@@ -12,6 +12,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<QuanLyBaoTri_UNETI3_TI17A1CL.Models.TaiKhoan> TaiKhoan { get; set; } = default!;
     public DbSet<QuanLyBaoTri_UNETI3_TI17A1CL.Models.KetQuaSuaChua> KetQuaSuaChua { get; set; } = default!;
     public DbSet<QuanLyBaoTri_UNETI3_TI17A1CL.Models.LichSuaChua> LichSuaChua { get; set; } = default!;
+    public DbSet<QuanLyBaoTri_UNETI3_TI17A1CL.Models.KyThuatVien> KyThuatVien { get; set; } = default!;
     public DbSet<QuanLyBaoTri_UNETI3_TI17A1CL.Models.NguoiYeuCau> NguoiYeuCau { get; set; } = default!;
     public DbSet<QuanLyBaoTri_UNETI3_TI17A1CL.Models.ThietBi> ThietBi { get; set; } = default!;
     public DbSet<QuanLyBaoTri_UNETI3_TI17A1CL.Models.YeuCauSuaChua> YeuCauSuaChua { get; set; } = default!;
@@ -41,6 +42,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
         modelBuilder.Entity<NguoiYeuCau>()
             .HasIndex(n => n.MaTaiKhoan).IsUnique();
+
+        // TaiKhoan (1) - (0..1) KyThuatVien
+        modelBuilder.Entity<KyThuatVien>()
+            .HasOne(k => k.TaiKhoan)
+            .WithOne(t => t.KyThuatVien)
+            .HasForeignKey<KyThuatVien>(k => k.MaTaiKhoan)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<KyThuatVien>()
+            .HasIndex(k => k.MaTaiKhoan).IsUnique();
 
         // LoaiThietBi (1) - (n) ThietBi
         modelBuilder.Entity<ThietBi>()
@@ -79,6 +90,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 .HasForeignKey(l => l.MaYeuCau)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // KyThuatVien (1) - (0..n) LichSuaChua
+            e.HasOne(l => l.KyThuatVien)
+                .WithMany(k => k.LichSuaChuas)
+                .HasForeignKey(l => l.MaKyThuatVien)
+                .OnDelete(DeleteBehavior.Restrict);
+
             // Mỗi yêu cầu chỉ có 1 lịch đang hiệu lực (chưa hủy).
             // Lịch đã hủy không bị tính, nên một yêu cầu vẫn có thể lập lại lịch sau khi hủy.
             e.HasIndex(l => l.MaYeuCau)
@@ -86,7 +103,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 .HasFilter("[TrangThai] <> N'Đã hủy'");
 
             // Tăng tốc truy vấn kiểm tra trùng lịch kỹ thuật viên
-            e.HasIndex(l => new { l.KyThuatVien, l.ThoiGianBatDau, l.ThoiGianKetThuc });
+            e.HasIndex(l => new { l.MaKyThuatVien, l.ThoiGianBatDau, l.ThoiGianKetThuc });
 
             // Ràng buộc ở mức database (lớp bảo vệ thứ hai)
             e.ToTable(t =>

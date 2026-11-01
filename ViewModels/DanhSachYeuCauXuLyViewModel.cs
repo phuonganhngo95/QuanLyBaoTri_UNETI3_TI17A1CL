@@ -40,8 +40,34 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels
         public List<LoaiThietBi> DanhSachLoaiThietBi { get; set; } = new();
         public List<YeuCauSuaChuaItemViewModel> DanhSachYeuCau { get; set; } = new();
 
+        // Thống kê nhanh toàn bộ yêu cầu (không phụ thuộc bộ lọc) để điều phối nắm tình hình
+        [BindNever]
+        public ThongKeNhanhYeuCau ThongKe { get; set; } = new();
+
+        // Có đang áp dụng tìm kiếm/lọc nào không (hiển thị nút "Xóa bộ lọc")
+        public bool CoBoLoc =>
+            !string.IsNullOrWhiteSpace(TenNguoiYeuCau) || !string.IsNullOrWhiteSpace(TenThietBi)
+            || MaLoaiThietBi.HasValue || !string.IsNullOrWhiteSpace(TrangThai)
+            || !string.IsNullOrWhiteSpace(MucDoUuTien) || NgayGuiTu.HasValue || NgayGuiDen.HasValue;
+
+        // Bấm tiêu đề cột "Ngày gửi"/"Mức ưu tiên": đảo chiều nếu đang sắp theo cột đó, ngược lại dùng chiều mặc định
+        public string SapXepKeTiep(bool theoUuTien)
+        {
+            if (theoUuTien)
+                return SortOrder == SapXepUuTienGiam ? SapXepUuTienTang : SapXepUuTienGiam;
+            return SortOrder == SapXepNgayMoi ? SapXepNgayCu : SapXepNgayMoi;
+        }
+
+        // Icon mũi tên cho tiêu đề cột đang được sắp xếp (rỗng nếu cột không phải cột đang sắp)
+        public string IconSapXep(bool theoUuTien)
+        {
+            if (theoUuTien)
+                return SortOrder == SapXepUuTienGiam ? "bi-sort-down" : SortOrder == SapXepUuTienTang ? "bi-sort-up" : string.Empty;
+            return SortOrder == SapXepNgayMoi ? "bi-sort-down" : SortOrder == SapXepNgayCu ? "bi-sort-up" : string.Empty;
+        }
+
         // Các values cho liên kết phân trang: giữ nguyên toàn bộ từ khóa, bộ lọc và kiểu sắp xếp
-        public Dictionary<string, string> ToRouteValues(int trang)
+        public Dictionary<string, string> ToRouteValues(int trang, string? sortOrder = null)
         {
             var d = new Dictionary<string, string> { 
                 [nameof(PageIndex)] = trang.ToString() 
@@ -60,9 +86,19 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels
                 d[nameof(NgayGuiTu)] = NgayGuiTu.Value.ToString("yyyy-MM-dd");
             if (NgayGuiDen.HasValue) 
                 d[nameof(NgayGuiDen)] = NgayGuiDen.Value.ToString("yyyy-MM-dd");
-            if (!string.IsNullOrWhiteSpace(SortOrder)) 
-                d[nameof(SortOrder)] = SortOrder;
+            var sapXep = string.IsNullOrWhiteSpace(sortOrder) ? SortOrder : sortOrder;
+            if (!string.IsNullOrWhiteSpace(sapXep)) 
+                d[nameof(SortOrder)] = sapXep;
             return d;
         }
+    }
+
+    /// <summary>Số lượng yêu cầu theo nhóm quan trọng, hiển thị ở đầu trang danh sách.</summary>
+    public class ThongKeNhanhYeuCau
+    {
+        public int TongSo { get; set; }
+        public int ChoTiepNhan { get; set; }
+        public int ChoSuaChua { get; set; }
+        public int KhanCapDangXuLy { get; set; }
     }
 }

@@ -68,6 +68,19 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Data
                     TrangThai = i != 19 ? TrangThaiTaiKhoan.HoatDong : TrangThaiTaiKhoan.BiKhoa   // user20 bị khóa để test đăng nhập
                 });
             }
+            for (int i = 0; i < 4; i++)
+            {
+                taiKhoans.Add(new TaiKhoan
+                {
+                    MaTaiKhoan = 24 + i,
+                    TenDangNhap = $"ktv{i + 1:D2}",
+                    MatKhau = BamMatKhau(MatKhauMau),
+                    HoTen = new[] { "Nguyễn Văn Hùng", "Trần Quang Minh", "Lê Thị Hạnh", "Phạm Đức Anh" }[i],
+                    Email = $"ktv{i + 1:D2}@uneti.edu.vn",
+                    VaiTro = "Kỹ thuật viên",
+                    TrangThai = TrangThaiTaiKhoan.HoatDong
+                });
+            }
             modelBuilder.Entity<TaiKhoan>().HasData(taiKhoans);
 
             // ======================= 2. LOẠI THIẾT BỊ (ID 1..5) =======================
@@ -203,6 +216,11 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Data
             };
 
             var ktvs = new[] { "Nguyễn Văn Hùng", "Trần Quang Minh", "Lê Thị Hạnh", "Phạm Đức Anh" };
+            modelBuilder.Entity<KyThuatVien>().HasData(
+                new KyThuatVien { MaKyThuatVien = 1, MaTaiKhoan = 24, HoTen = ktvs[0], SoDienThoai = "0901000001", Email = "ktv01@uneti.edu.vn", ChuyenMon = "Máy tính, thiết bị mạng", TrangThai = TrangThaiChung.HoatDong },
+                new KyThuatVien { MaKyThuatVien = 2, MaTaiKhoan = 25, HoTen = ktvs[1], SoDienThoai = "0901000002", Email = "ktv02@uneti.edu.vn", ChuyenMon = "Máy in, máy chiếu", TrangThai = TrangThaiChung.HoatDong },
+                new KyThuatVien { MaKyThuatVien = 3, MaTaiKhoan = 26, HoTen = ktvs[2], SoDienThoai = "0901000003", Email = "ktv03@uneti.edu.vn", ChuyenMon = "Thiết bị điện, điều hòa", TrangThai = TrangThaiChung.HoatDong },
+                new KyThuatVien { MaKyThuatVien = 4, MaTaiKhoan = 27, HoTen = ktvs[3], SoDienThoai = "0901000004", Email = "ktv04@uneti.edu.vn", ChuyenMon = "Thiết bị văn phòng", TrangThai = TrangThaiChung.HoatDong });
 
             // Mỗi phần tử: yêu cầu + thông tin lịch/kết quả đi kèm (nếu có)
             var ke = new List<(YeuCauSuaChua yc, string? ktv, DateTime? bat, string? trangThaiLich, string? ketQua)>();
@@ -337,7 +355,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Data
                     MaYeuCau = x.yc.MaYeuCau,
                     ThoiGianBatDau = x.bat.Value,
                     ThoiGianKetThuc = x.bat.Value.AddHours(x.ketQua == KetQuaSua.KhongSuaDuoc ? 2 : 3),
-                    KyThuatVien = x.ktv!,
+                    MaKyThuatVien = Array.IndexOf(ktvs, x.ktv!) + 1,
                     DiaDiem = thietBis[x.yc.MaThietBi - 1].ViTriLapDat,
                     GhiChu = "Mang theo dụng cụ và linh kiện thay thế cơ bản",
                     TrangThai = x.trangThaiLich!
@@ -384,7 +402,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Data
                     MaYeuCau = ycCoLichHuy.MaYeuCau,
                     ThoiGianBatDau = bat,
                     ThoiGianKetThuc = bat.AddHours(3),
-                    KyThuatVien = ktvs[2],
+                    MaKyThuatVien = 3,
                     DiaDiem = thietBis[ycCoLichHuy.MaThietBi - 1].ViTriLapDat,
                     GhiChu = "Đã hủy do kỹ thuật viên bận đột xuất",
                     TrangThai = TrangThaiLich.DaHuy

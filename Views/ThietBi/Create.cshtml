@@ -57,15 +57,29 @@
                 <span asp-validation-for="HanBaoHanh" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="DonViQuanLy" class="control-label"></label>
-                <input asp-for="DonViQuanLy" class="form-control" />
+            <div class="form-group mb-3">
+                <label asp-for="DonViQuanLy" class="form-label">Đơn vị quản lý</label>
+                <input asp-for="DonViQuanLy" class="form-control" list="danhSachDonVi"
+                       placeholder="Chọn hoặc nhập đơn vị quản lý..." />
+                <datalist id="danhSachDonVi">
+                    @foreach (string donVi in (ViewBag.DanhSachDonViQuanLy as List<string> ?? new List<string>()))
+                        {
+                            <option value="@donVi"></option>
+                        }
+                    </datalist>
                 <span asp-validation-for="DonViQuanLy" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="ViTriLapDat" class="control-label"></label>
-                <input asp-for="ViTriLapDat" class="form-control" />
+            <div class="form-group mb-3">
+                <label asp-for="ViTriLapDat" class="form-label">Vị trí lắp đặt</label>
+                <input asp-for="ViTriLapDat" class="form-control" list="danhSachViTri"
+                       placeholder="Chọn hoặc nhập vị trí lắp đặt..." />
+                       <datalist id="danhSachViTri">
+                           @foreach (string viTri in (ViewBag.DanhSachViTriLapDat as List<string> ?? new List<string>()))
+                        {
+                            <option value="@viTri"></option>
+                        }
+                    </datalist>
                 <span asp-validation-for="ViTriLapDat" class="text-danger"></span>
             </div>
 

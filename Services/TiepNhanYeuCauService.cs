@@ -1,4 +1,4 @@
-﻿// Họ và tên: Ngô Phương Anh
+// Họ và tên: Ngô Phương Anh
 // Mã sinh viên: 23103100014
 // Nội dung thực hiện: Module 4 - Danh sách yêu cầu (tìm kiếm, lọc, sắp xếp, phân trang), chi tiết, kiểm tra điều kiện
 // tiếp nhận, xét tiếp nhận/từ chối, kiểm soát tải kỹ thuật viên và thiết bị hỏng lặp lại
@@ -122,6 +122,19 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services
             filter.DanhSachLoaiThietBi = includeDanhSachLoaiThietBi
                 ? await _repository.GetDanhSachLoaiThietBiAsync()
                 : new List<LoaiThietBi>();
+
+            // Thống kê nhanh toàn bộ yêu cầu (không phụ thuộc bộ lọc đang chọn)
+            if (includeDanhSachLoaiThietBi)
+            {
+                var theoTrangThai = await _repository.DemYeuCauTheoTrangThaiAsync();
+                filter.ThongKe = new ThongKeNhanhYeuCau
+                {
+                    TongSo = theoTrangThai.Values.Sum(),
+                    ChoTiepNhan = theoTrangThai.GetValueOrDefault(HangSoNghiepVu.TrangThaiYeuCau.ChoTiepNhan),
+                    ChoSuaChua = theoTrangThai.GetValueOrDefault(HangSoNghiepVu.TrangThaiYeuCau.ChoSuaChua),
+                    KhanCapDangXuLy = await _repository.DemKhanCapDangXuLyAsync()
+                };
+            }
             return filter;
         }
 
@@ -136,7 +149,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services
             bool conBh = ConBaoHanh(tb.HanBaoHanh);
             bool coLichHieuLuc = yc.LichSuaChuas.Any(l => l.TrangThai != HangSoNghiepVu.TrangThaiLich.DaHuy);
 
-            return new ChiTietYeuCauViewModel
+            var vm = new ChiTietYeuCauViewModel
             {
                 MaYeuCau = yc.MaYeuCau,
                 LoaiYeuCau = yc.LoaiYeuCau,
@@ -174,7 +187,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services
                         MaLich = l.MaLich,
                         ThoiGianBatDau = l.ThoiGianBatDau,
                         ThoiGianKetThuc = l.ThoiGianKetThuc,
-                        KyThuatVien = l.KyThuatVien,
+                        KyThuatVien = l.KyThuatVien!.HoTen,
                         DiaDiem = l.DiaDiem,
                         TrangThai = l.TrangThai
                     }).ToList(),
@@ -197,6 +210,12 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services
                 CoTheLapLich = LuongTrangThaiYeuCau.CoTheLapLich(yc.TrangThai) && !coLichHieuLuc,
                 CoTheNhapKetQua = LuongTrangThaiYeuCau.CoTheNhapKetQua(yc.TrangThai) && yc.KetQuaSuaChua == null
             };
+
+            // 8.5: yêu cầu sắp được lập lịch -> hiển thị tải của từng kỹ thuật viên để điều phối cân nhắc
+            if (vm.CoTheLapLich)
+                vm.TaiKyThuatVien = await GetTaiKyThuatVienAsync();
+
+            return vm;
         }
 
         public async Task<XetDuyetYeuCauViewModel?> GetThongTinXetDuyetAsync(int maYeuCau)
@@ -361,15 +380,19 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services
             var gan = await _repository.GetLichGanNhatAsync();
 
             var ktvs = tatCa
-                .Select(ten =>
+                .Select(ktv =>
                 {
-                    int so = dangXuLy.TryGetValue(ten, out var a) ? a : 0;
+                    int ma = ktv.MaKyThuatVien;
+                    int so = dangXuLy.TryGetValue(ma, out var a) ? a : 0;
                     return new TaiKyThuatVienItem
                     {
-                        KyThuatVien = ten,
+                        MaKyThuatVien = ma,
+                        KyThuatVien = ktv.HoTen,
+                        TrangThai = ktv.TrangThai,
+                        TrangThaiTaiKhoan = ktv.TaiKhoan?.TrangThai ?? "Không rõ",
                         SoCongViecDangXuLy = so,
-                        SoLichDaHoanThanh = daHoanThanh.TryGetValue(ten, out var b) ? b : 0,
-                        LichGanNhat = gan.TryGetValue(ten, out var c) ? c : null,
+                        SoLichDaHoanThanh = daHoanThanh.TryGetValue(ma, out var b) ? b : 0,
+                        LichGanNhat = gan.TryGetValue(ma, out var c) ? c : null,
                         VuotMuc = so >= nguong
                     };
                 })
@@ -394,21 +417,25 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services
             };
         }
 
-        public async Task<CanhBaoTaiKyThuatVien> KiemTraTaiKyThuatVienAsync(string kyThuatVien)
+        public async Task<CanhBaoTaiKyThuatVien> KiemTraTaiKyThuatVienAsync(int maKyThuatVien)
         {
-            var ktv = (kyThuatVien ?? string.Empty).Trim();
-            int so = ktv.Length == 0 ? 0 : await _repository.CountCongViecDangXuLyAsync(ktv);
+            var hoSo = maKyThuatVien > 0 ? await _repository.GetKyThuatVienAsync(maKyThuatVien) : null;
+            var ten = hoSo?.HoTen ?? string.Empty;
+            int so = hoSo is null ? 0 : await _repository.CountCongViecDangXuLyAsync(maKyThuatVien);
             int nguong = HangSoNghiepVu.QuyDinh.SoCongViecToiDaMoiKyThuatVien;
 
             var kq = new CanhBaoTaiKyThuatVien
             {
-                KyThuatVien = ktv,
+                MaKyThuatVien = maKyThuatVien,
+                KyThuatVien = ten,
                 SoCongViecDangXuLy = so,
                 Nguong = nguong,
-                VuotMuc = so >= nguong      // đã đủ mức quy định => lập thêm sẽ vượt mức
+                VuotMuc = hoSo is null || so >= nguong      // đã đủ mức quy định => lập thêm sẽ vượt mức
             };
             if (kq.VuotMuc)
-                kq.ThongBao = $"Cảnh báo: kỹ thuật viên \"{ktv}\" đang xử lý {so} yêu cầu (mức quy định tối đa {nguong}). " +
+                kq.ThongBao = hoSo is null
+                    ? "Không tìm thấy kỹ thuật viên. Vui lòng tải lại danh sách."
+                    : $"Cảnh báo: kỹ thuật viên \"{ten}\" đang xử lý {so} yêu cầu (mức quy định tối đa {nguong}). " +
                               "Lập thêm lịch sẽ vượt mức, hãy cân nhắc phân công kỹ thuật viên khác.";
             return kq;
         }

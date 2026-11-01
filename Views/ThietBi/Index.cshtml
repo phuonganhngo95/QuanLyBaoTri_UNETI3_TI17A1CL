@@ -9,6 +9,13 @@
                value="@ViewBag.TuKhoa"
                class="form-control"
                placeholder="Nhập Tên thiết bị, Số seri hoặc Tên loại thiết bị" />
+        <input type="hidden" name="maLoaiThietBi" value="@ViewBag.MaLoaiThietBi" />
+        <input type="hidden" name="donViQuanLy" value="@ViewBag.donViQuanLy" />
+        <input type="hidden" name="nhaSanXuat" value="@ViewBag.nhaSanXuat" />
+        <input type="hidden" name="trangThai" value="@ViewBag.trangThai" />
+        <input type="hidden" name="tinhTrangBaoHanh" value="@ViewBag.tinhTrangBaoHanh" />
+        <input type="hidden" name="sapXep" value="@ViewBag.sapXep" />
+
     </div>
     <button type="submit" class="btn btn-primary mt-2">Tìm kiếm</button>
     <a asp-controller="ThietBi"
@@ -40,7 +47,7 @@
             <option value="">-- Tất cả đơn vị --</option>
             @foreach (string donVi in (ViewBag.DanhSachDonViQuanLy as List<string> ?? new List<string>()))
                 {
-                    if (donVi == (string)ViewBag.DonViQuanLY)
+                    if (donVi == (string)ViewBag.DonViQuanLy)
                     {
                         <option value="@donVi" selected>@donVi</option>
                     }
@@ -111,18 +118,18 @@
     <div class="form-group mt-2">
         <label for="sapXep">Sắp xếp theo</label>
         <select id="sapXep" name="sapXep" class="form-control">
-            <optine value="" selected="@(string.IsNullOrEmpty(ViewBag.SapXep?.ToString()))">
+            <option value="" selected="@(string.IsNullOrEmpty(ViewBag.SapXep?.ToString()))">
                 Mặc định theo mã thiết bị
-            </optine>
+            </option>
             <option value="ten_az" selected="@(ViewBag.SapXep?.ToString() == "ten_az")">
                 Tên thiết bị A - Z
             </option>
             <option value="ten_za" selected="@(ViewBag.SapXep?.ToString() == "ten_za")">
                 Tên thiết bị Z - A
             </option>
-            <optine value="ngaymua_moi" selected="@(ViewBag.SapXep?.ToString() == "ngaymua_moi")">
+            <option value="ngaymua_moi" selected="@(ViewBag.SapXep?.ToString() == "ngaymua_moi")">
                 Ngày mua mới nhất
-            </optine>
+            </option>
             <option value="ngaymua_cu" selected="@(ViewBag.SapXep?.ToString() == "ngaymua_cu")">
                 Ngày mua cũ nhất
             </option>

@@ -21,6 +21,7 @@ body.qt-app {
     background: var(--qt-bg);
     color: var(--qt-text);
     margin-bottom: 0; /* ghi đè margin-bottom: 60px trong site.css */
+    overflow-x: hidden;
 }
 
 /* ---------- Sidebar ---------- */
@@ -186,6 +187,8 @@ body.qt-app {
 .qt-main {
     margin-left: var(--qt-sidebar-w);
     min-height: 100vh;
+    min-width: 0;
+    width: auto;
     display: flex;
     flex-direction: column;
     transition: margin-left .25s ease; /* trượt cùng tốc độ với sidebar */
@@ -213,12 +216,16 @@ body.qt-app {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    min-width: 0;
+    gap: 16px;
     padding: 0 24px;
 }
 
 .qt-crumb {
     display: flex;
     flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
     line-height: 1.2;
 }
 
@@ -234,11 +241,15 @@ body.qt-app {
         font-size: 1.1rem;
         font-weight: 700;
         color: var(--qt-primary-dark);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
 .qt-user {
     display: flex;
     align-items: center;
+    flex: 0 0 auto;
     gap: 12px;
 }
 
@@ -276,6 +287,9 @@ body.qt-app {
 
 .qt-content {
     flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    overflow-x: hidden;
     padding: 24px;
 }
 
@@ -305,6 +319,7 @@ body.qt-app {
     }
 
 .qt-footer {
+    min-width: 0;
     color: var(--qt-muted);
     font-size: .85rem;
     border-top: 1px solid #e5e7eb;

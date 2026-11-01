@@ -4,34 +4,98 @@
     ViewData["Title"] = "Lịch sửa chữa";
 }
 
-<h1>Lịch sửa chữa</h1>
-@if (TempData["SuccessMessage"] is string success) { <div class="alert alert-success">@success</div> }
-@if (TempData["ErrorMessage"] is string error) { <div class="alert alert-danger">@error</div> }
-@if (ViewBag.CoQuyenQuanLy == true) { <p><a class="btn btn-primary" asp-action="Create">Lập lịch sửa chữa</a></p> }
-<div class="table-responsive">
-<table class="table table-hover align-middle">
-    <thead><tr><th>Mã yêu cầu</th><th>Thiết bị</th><th>Bắt đầu</th><th>Kết thúc</th><th>Kỹ thuật viên</th><th>Địa điểm</th><th>Trạng thái</th><th></th></tr></thead>
-    <tbody>
-    @foreach (var item in Model)
+<link rel="stylesheet" href="~/css/lich-sua-chua.css" asp-append-version="true" />
+
+<main class="schedule-list-page">
+    <header class="schedule-list-header">
+        <div class="schedule-list-heading">
+            <h1>Lịch sửa chữa</h1>
+            <p>Quản lý và theo dõi các lịch sửa chữa thiết bị</p>
+        </div>
+        @if (ViewBag.CoQuyenQuanLy == true)
+        {
+            <a class="btn btn-primary schedule-create-button" asp-action="Create">
+                <i class="bi bi-calendar-plus" aria-hidden="true"></i>
+                <span>Lập lịch sửa chữa</span>
+            </a>
+        }
+    </header>
+
+    @if (TempData["SuccessMessage"] is string success)
     {
-        <tr>
-            <td>@item.MaYeuCau</td><td>@item.YeuCauSuaChua?.ThietBi?.TenThietBi</td>
-            <td class="text-nowrap">@item.ThoiGianBatDau.ToString("dd/MM/yyyy HH:mm")</td>
-            <td class="text-nowrap">@item.ThoiGianKetThuc.ToString("dd/MM/yyyy HH:mm")</td>
-            <td>@item.KyThuatVien</td><td>@item.DiaDiem</td><td>@item.TrangThai</td>
-            <td class="text-nowrap">
-                <a asp-action="Details" asp-route-id="@item.MaLich">Chi tiết</a>
-                @if (ViewBag.CoQuyenQuanLy == true && item.TrangThai == "Đã lên lịch")
-                {
-                    <text> | </text><a asp-action="Edit" asp-route-id="@item.MaLich">Sửa</a>
-                    <text> | </text><a asp-action="Delete" asp-route-id="@item.MaLich">Hủy lịch</a>
-                    <form asp-action="HoanThanh" asp-route-id="@item.MaLich" method="post" class="d-inline">
-                        <button type="submit" class="btn btn-sm btn-outline-success">Hoàn thành phiên</button>
-                    </form>
-                }
-            </td>
-        </tr>
+        <div class="schedule-alerts alert alert-success" role="alert">@success</div>
     }
-    </tbody>
-</table>
-</div>
+    @if (TempData["ErrorMessage"] is string error)
+    {
+        <div class="schedule-alerts alert alert-danger" role="alert">@error</div>
+    }
+
+    <section class="schedule-table-card" aria-label="Danh sách lịch sửa chữa">
+        @if (!Model.Any())
+        {
+            <div class="schedule-empty">Chưa có lịch sửa chữa nào.</div>
+        }
+        else
+        {
+            <div class="schedule-table-scroll">
+                <table class="schedule-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Mã yêu cầu</th>
+                            <th scope="col">Thiết bị</th>
+                            <th scope="col">Bắt đầu</th>
+                            <th scope="col">Kết thúc</th>
+                            <th scope="col">Kỹ thuật viên</th>
+                            <th scope="col">Địa điểm</th>
+                            <th scope="col">Trạng thái</th>
+                            <th scope="col">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            var statusClass = item.TrangThai switch
+                            {
+                                "Đã lên lịch" => "status-scheduled",
+                                "Đã hoàn thành" => "status-completed",
+                                "Đã hủy" => "status-cancelled",
+                                _ => "status-default"
+                            };
+                            <tr>
+                                <td><span class="schedule-request-id">#@item.MaYeuCau</span></td>
+                                <td><span class="cell-truncate" title="@item.YeuCauSuaChua?.ThietBi?.TenThietBi">@item.YeuCauSuaChua?.ThietBi?.TenThietBi</span></td>
+                                <td>@item.ThoiGianBatDau.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@item.ThoiGianKetThuc.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td><span class="cell-truncate" title="@item.KyThuatVien?.HoTen">@item.KyThuatVien?.HoTen</span></td>
+                                <td><span class="cell-truncate" title="@item.DiaDiem">@item.DiaDiem</span></td>
+                                <td><span class="schedule-status @statusClass">@item.TrangThai</span></td>
+                                <td>
+                                    <div class="schedule-actions">
+                                        <a class="btn btn-sm btn-outline-secondary action-details" asp-action="Details" asp-route-id="@item.MaLich">
+                                            <i class="bi bi-eye" aria-hidden="true"></i><span>Chi tiết</span>
+                                        </a>
+                                        @if (ViewBag.LaKyThuatVien == true && item.TrangThai == "Đã lên lịch" && item.YeuCauSuaChua?.TrangThai == "Chờ sửa chữa" && item.ThoiGianBatDau <= DateTime.Now)
+                                        {
+                                            <a class="btn btn-sm btn-success" asp-controller="KetQuaSuaChua" asp-action="Create" asp-route-maLich="@item.MaLich">
+                                                <i class="bi bi-check2-circle" aria-hidden="true"></i><span>Xác nhận</span>
+                                            </a>
+                                        }
+                                        @if (ViewBag.CoQuyenQuanLy == true && item.TrangThai == "Đã lên lịch")
+                                        {
+                                            <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@item.MaLich">
+                                                <i class="bi bi-pencil" aria-hidden="true"></i><span>Sửa</span>
+                                            </a>
+                                            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.MaLich">
+                                                <i class="bi bi-x-circle" aria-hidden="true"></i><span>Hủy lịch</span>
+                                            </a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</main>
