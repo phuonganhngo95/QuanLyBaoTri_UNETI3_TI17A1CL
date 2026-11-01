@@ -5,48 +5,51 @@
     ViewData["Title"] = "Chi tiết lịch sửa chữa";
 }
 
-<main class="container py-4" style="max-width: 900px">
-    <div class="mb-4">
-        <h1 class="h3 mb-1">Chi tiết lịch sửa chữa</h1>
-        <p class="text-muted mb-0">Thông tin lịch sửa chữa thiết bị #@Model.MaYeuCau.</p>
-    </div>
+<link rel="stylesheet" href="~/css/lich-sua-chua.css" asp-append-version="true" />
 
-    <section class="card shadow-sm">
-        <div class="card-header fw-semibold">Thông tin công việc</div>
-        <dl class="row card-body mb-0">
-            <dt class="col-sm-4">Thiết bị</dt>
-            <dd class="col-sm-8">@(Model.YeuCauSuaChua?.ThietBi?.TenThietBi ?? "—")</dd>
+<main class="schedule-details-page">
+    <header class="schedule-details-header">
+        <div class="schedule-details-heading">
+            <div class="schedule-details-breadcrumb"><a asp-controller="LichSuaChua" asp-action="Index">Lịch sửa chữa</a><i class="bi bi-chevron-right" aria-hidden="true"></i> Chi tiết</div>
+            <h1>Chi tiết lịch sửa chữa</h1>
+            <p>Thông tin lịch sửa chữa thiết bị #@Model.MaYeuCau.</p>
+        </div>
+        <div class="schedule-details-header-id"><span>Mã yêu cầu</span><strong>#@Model.MaYeuCau</strong></div>
+    </header>
 
-            <dt class="col-sm-4">Mã yêu cầu</dt>
-            <dd class="col-sm-8">#@Model.MaYeuCau</dd>
+    <section class="schedule-details-summary" aria-label="Tổng quan lịch sửa chữa">
+        <div class="schedule-details-summary-icon"><i class="bi bi-calendar-check" aria-hidden="true"></i></div>
+        <div class="schedule-details-summary-item device"><span>Thiết bị</span><strong><i class="bi bi-pc-display" aria-hidden="true"></i> @(Model.YeuCauSuaChua?.ThietBi?.TenThietBi ?? "—")</strong></div>
+        <div class="schedule-details-summary-divider" aria-hidden="true"></div>
+        <div class="schedule-details-summary-item"><span>Kỹ thuật viên</span><strong>@(Model.KyThuatVien?.HoTen ?? "—")</strong></div>
+        <div class="schedule-details-summary-divider" aria-hidden="true"></div>
+        <div class="schedule-details-summary-item"><span>Trạng thái</span><strong><span class="schedule-details-status badge text-bg-@(Model.TrangThai == "Đã hoàn thành" ? "success" : Model.TrangThai == "Đã hủy" ? "secondary" : "primary")">@Model.TrangThai</span></strong></div>
+    </section>
 
-            <dt class="col-sm-4">Thời gian bắt đầu</dt>
-            <dd class="col-sm-8">@Model.ThoiGianBatDau.ToString("dd/MM/yyyy HH:mm")</dd>
-
-            <dt class="col-sm-4">Thời gian kết thúc</dt>
-            <dd class="col-sm-8">@Model.ThoiGianKetThuc.ToString("dd/MM/yyyy HH:mm")</dd>
-
-            <dt class="col-sm-4">Kỹ thuật viên</dt>
-            <dd class="col-sm-8">@(Model.KyThuatVien?.HoTen ?? "—")</dd>
-
-            <dt class="col-sm-4">Địa điểm</dt>
-            <dd class="col-sm-8">@(Model.DiaDiem ?? "Chưa ghi")</dd>
-
-            <dt class="col-sm-4">Ghi chú</dt>
-            <dd class="col-sm-8">@(Model.GhiChu ?? "—")</dd>
-
-            <dt class="col-sm-4">Trạng thái</dt>
-            <dd class="col-sm-8"><span class="badge text-bg-@(Model.TrangThai == "Đã hoàn thành" ? "success" : Model.TrangThai == "Đã hủy" ? "secondary" : "primary")">@Model.TrangThai</span></dd>
-        </dl>
-        <div class="card-footer bg-white">
+    <section class="schedule-details-card" aria-labelledby="schedule-info-title">
+        <div class="schedule-details-card-header">
+            <div class="schedule-details-card-icon"><i class="bi bi-clipboard-data" aria-hidden="true"></i></div>
+            <div><h2 id="schedule-info-title">Thông tin công việc</h2><p>Chi tiết thời gian, địa điểm và người phụ trách phiên sửa chữa.</p></div>
+        </div>
+        <div class="schedule-details-grid">
+            <div class="schedule-details-field equipment"><span class="schedule-details-label">Thiết bị</span><strong><i class="bi bi-pc-display" aria-hidden="true"></i> @(Model.YeuCauSuaChua?.ThietBi?.TenThietBi ?? "—")</strong></div>
+            <div class="schedule-details-field"><span class="schedule-details-label">Mã yêu cầu</span><strong class="schedule-details-request-id">#@Model.MaYeuCau</strong></div>
+            <div class="schedule-details-field"><span class="schedule-details-label">Thời gian bắt đầu</span><strong><i class="bi bi-clock" aria-hidden="true"></i> @Model.ThoiGianBatDau.ToString("dd/MM/yyyy HH:mm")</strong></div>
+            <div class="schedule-details-field"><span class="schedule-details-label">Thời gian kết thúc</span><strong><i class="bi bi-clock-history" aria-hidden="true"></i> @Model.ThoiGianKetThuc.ToString("dd/MM/yyyy HH:mm")</strong></div>
+            <div class="schedule-details-field"><span class="schedule-details-label">Kỹ thuật viên</span><strong><i class="bi bi-person-badge" aria-hidden="true"></i> @(Model.KyThuatVien?.HoTen ?? "—")</strong></div>
+            <div class="schedule-details-field"><span class="schedule-details-label">Địa điểm</span><strong><i class="bi bi-geo-alt" aria-hidden="true"></i> @(Model.DiaDiem ?? "Chưa ghi")</strong></div>
+            <div class="schedule-details-field full"><span class="schedule-details-label">Ghi chú</span><strong class="schedule-details-note">@(Model.GhiChu ?? "—")</strong></div>
+            <div class="schedule-details-field"><span class="schedule-details-label">Trạng thái</span><strong><span class="schedule-details-status badge text-bg-@(Model.TrangThai == "Đã hoàn thành" ? "success" : Model.TrangThai == "Đã hủy" ? "secondary" : "primary")">@Model.TrangThai</span></strong></div>
+        </div>
+        <footer class="schedule-details-actions">
             @if (laKyThuatVien)
             {
-                <a asp-controller="KyThuatVien" asp-action="Index" class="btn btn-outline-secondary">Quay lại công việc của tôi</a>
+                <a asp-controller="LichSuaChua" asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại công việc của tôi</a>
             }
             else
             {
-                <a asp-controller="LichSuaChua" asp-action="Index" class="btn btn-outline-secondary">Quay lại danh sách lịch</a>
+                <a asp-controller="LichSuaChua" asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại danh sách lịch</a>
             }
-        </div>
+        </footer>
     </section>
 </main>

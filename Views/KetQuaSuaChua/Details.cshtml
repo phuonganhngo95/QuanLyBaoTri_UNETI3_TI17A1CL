@@ -1,22 +1,97 @@
+@using System.Globalization
 @model QuanLyBaoTri_UNETI3_TI17A1CL.Models.KetQuaSuaChua
 
 @{
     ViewData["Title"] = "Chi tiết kết quả sửa chữa";
+    var culture = CultureInfo.GetCultureInfo("vi-VN");
+    var resultClass = Model.KetQua == "Hoàn thành" ? "completed" : "unrepairable";
+    var lichSuaChua = Model.YeuCauSuaChua?.LichSuaChuas?
+        .OrderByDescending(l => l.ThoiGianKetThuc)
+        .FirstOrDefault();
 }
 
-<h1>Chi tiết kết quả sửa chữa</h1>
-<dl class="row">
-    <dt class="col-sm-3">Mã yêu cầu</dt><dd class="col-sm-9">@Model.MaYeuCau</dd>
-    <dt class="col-sm-3">Thiết bị</dt><dd class="col-sm-9">@Model.YeuCauSuaChua?.ThietBi?.TenThietBi</dd>
-    <dt class="col-sm-3">Nguyên nhân</dt><dd class="col-sm-9">@Model.NguyenNhan</dd>
-    <dt class="col-sm-3">Cách khắc phục</dt><dd class="col-sm-9">@Model.CachKhacPhuc</dd>
-    <dt class="col-sm-3">Chi phí linh kiện</dt><dd class="col-sm-9">@Model.ChiPhiLinhKien.ToString("N0") ₫</dd>
-    <dt class="col-sm-3">Chi phí nhân công</dt><dd class="col-sm-9">@Model.ChiPhiNhanCong.ToString("N0") ₫</dd>
-    <dt class="col-sm-3">Tổng chi phí</dt><dd class="col-sm-9">@Model.TongChiPhi.ToString("N0") ₫</dd>
-    <dt class="col-sm-3">Kết quả</dt><dd class="col-sm-9">@Model.KetQua</dd>
-    <dt class="col-sm-3">Ngày cập nhật</dt><dd class="col-sm-9">@Model.NgayCapNhat.ToString("dd/MM/yyyy HH:mm")</dd>
-    <dt class="col-sm-3">Trạng thái yêu cầu</dt><dd class="col-sm-9">@Model.YeuCauSuaChua?.TrangThai</dd>
-</dl>
+<link rel="stylesheet" href="~/css/ket-qua-sua-chua.css" asp-append-version="true" />
+
+<main class="repair-results-page repair-details-page">
+    <header class="repair-details-header">
+        <div class="repair-details-heading">
+            <div class="repair-details-breadcrumb"><a asp-action="Index">Kết quả sửa chữa</a><i class="bi bi-chevron-right" aria-hidden="true"></i> Chi tiết</div>
+            <h1>Chi tiết kết quả sửa chữa</h1>
+            <p>Thông tin đầy đủ về phiên sửa chữa, kết quả thực hiện và chi phí phát sinh</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap justify-content-end">
+            @if (ViewBag.CoTheSua == true)
+            {
+                <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.MaKetQua"><i class="bi bi-pencil-square" aria-hidden="true"></i> Sửa kết quả</a>
+            }
+            <a class="btn btn-outline-secondary repair-details-back" asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại danh sách</a>
+        </div>
+    </header>
+
+    <section class="repair-details-overview" aria-label="Tổng quan kết quả sửa chữa">
+        <div class="repair-details-overview-column request-column">
+            <div class="repair-details-overview-mark"><i class="bi bi-clipboard2-check" aria-hidden="true"></i></div>
+            <div class="repair-details-overview-item request"><span>Mã yêu cầu</span><strong>#@Model.MaYeuCau</strong></div>
+        </div>
+        <div class="repair-details-overview-divider" aria-hidden="true"></div>
+        <div class="repair-details-overview-item device"><span>Thiết bị sửa chữa</span><strong><i class="bi bi-pc-display" aria-hidden="true"></i> @Model.YeuCauSuaChua?.ThietBi?.TenThietBi</strong></div>
+        <div class="repair-details-overview-divider" aria-hidden="true"></div>
+        <div class="repair-details-overview-item"><span>Kết quả sửa chữa</span><strong><span class="repair-results-status @resultClass"><i class="bi @(resultClass == "completed" ? "bi-check-circle" : "bi-exclamation-circle")" aria-hidden="true"></i> @Model.KetQua</span></strong></div>
+    </section>
+
+    <div class="repair-details-dashboard">
+        <div class="repair-details-primary-column">
+            <section class="repair-details-panel" aria-labelledby="request-info-title">
+                <h2 id="request-info-title" class="repair-details-panel-title"><span class="repair-details-title-icon"><i class="bi bi-clipboard-data" aria-hidden="true"></i></span> Thông tin yêu cầu</h2>
+                <div class="repair-details-info-grid">
+                    <div class="repair-details-info-item"><div class="repair-details-info-label">Mã yêu cầu</div><div class="repair-details-info-value repair-details-request-id">#@Model.MaYeuCau</div></div>
+                    <div class="repair-details-info-item"><div class="repair-details-info-label">Trạng thái yêu cầu</div><div class="repair-details-info-value"><span class="repair-results-status request">@Model.YeuCauSuaChua?.TrangThai</span></div></div>
+                    <div class="repair-details-info-item full"><div class="repair-details-info-label">Tên thiết bị</div><div class="repair-details-info-value repair-details-device"><i class="bi bi-pc-display" aria-hidden="true"></i> @Model.YeuCauSuaChua?.ThietBi?.TenThietBi</div></div>
+                </div>
+            </section>
+
+            <section class="repair-details-panel" aria-labelledby="repair-info-title">
+                <h2 id="repair-info-title" class="repair-details-panel-title"><span class="repair-details-title-icon"><i class="bi bi-tools" aria-hidden="true"></i></span> Thông tin sửa chữa</h2>
+                <div class="repair-details-info-grid">
+                    <div class="repair-details-info-item full"><div class="repair-details-info-label">Nguyên nhân hư hỏng</div><div class="repair-details-info-value repair-details-description">@Model.NguyenNhan</div></div>
+                    <div class="repair-details-info-item full"><div class="repair-details-info-label">Cách khắc phục</div><div class="repair-details-info-value repair-details-description">@Model.CachKhacPhuc</div></div>
+                    <div class="repair-details-info-item"><div class="repair-details-info-label">Kết quả sửa chữa</div><div class="repair-details-info-value"><span class="repair-results-status @resultClass"><i class="bi @(resultClass == "completed" ? "bi-check-circle" : "bi-exclamation-circle")" aria-hidden="true"></i> @Model.KetQua</span></div></div>
+                    <div class="repair-details-info-item"><div class="repair-details-info-label">Ngày cập nhật</div><div class="repair-details-info-value"><i class="bi bi-calendar3" aria-hidden="true"></i> @Model.NgayCapNhat.ToString("dd/MM/yyyy HH:mm")</div></div>
+                </div>
+            </section>
+        </div>
+
+        <aside class="repair-details-secondary-column">
+            <section class="repair-details-panel repair-details-cost-panel" aria-labelledby="cost-info-title">
+                <h2 id="cost-info-title" class="repair-details-panel-title"><span class="repair-details-title-icon"><i class="bi bi-wallet2" aria-hidden="true"></i></span> Chi phí sửa chữa</h2>
+                <div class="repair-details-costs">
+                    <div class="repair-details-cost-card"><div><div class="repair-details-cost-label">Chi phí linh kiện</div><div class="repair-details-cost-caption">Vật tư thay thế</div></div><div class="repair-details-cost-value">@Model.ChiPhiLinhKien.ToString("N0", culture) ₫</div></div>
+                    <div class="repair-details-cost-card"><div><div class="repair-details-cost-label">Chi phí nhân công</div><div class="repair-details-cost-caption">Công thực hiện</div></div><div class="repair-details-cost-value">@Model.ChiPhiNhanCong.ToString("N0", culture) ₫</div></div>
+                    <div class="repair-details-cost-card total"><div><div class="repair-details-cost-label">Tổng chi phí</div><div class="repair-details-cost-caption">Tổng giá trị sửa chữa</div></div><div class="repair-details-cost-value">@Model.TongChiPhi.ToString("N0", culture) ₫</div></div>
+                </div>
+            </section>
+
+            @if (lichSuaChua != null)
+            {
+                <section class="repair-details-panel" aria-labelledby="schedule-info-title">
+                    <h2 id="schedule-info-title" class="repair-details-panel-title"><span class="repair-details-title-icon"><i class="bi bi-calendar3" aria-hidden="true"></i></span> Thông tin lịch sửa chữa</h2>
+                    <div class="repair-details-info-grid repair-details-schedule-grid">
+                        <div class="repair-details-info-item"><div class="repair-details-info-label">Thời gian bắt đầu</div><div class="repair-details-info-value">@lichSuaChua.ThoiGianBatDau.ToString("dd/MM/yyyy HH:mm")</div></div>
+                        <div class="repair-details-info-item"><div class="repair-details-info-label">Thời gian kết thúc</div><div class="repair-details-info-value">@lichSuaChua.ThoiGianKetThuc.ToString("dd/MM/yyyy HH:mm")</div></div>
+                        @if (!string.IsNullOrWhiteSpace(lichSuaChua.DiaDiem))
+                        {
+                            <div class="repair-details-info-item full"><div class="repair-details-info-label">Địa điểm</div><div class="repair-details-info-value"><i class="bi bi-geo-alt" aria-hidden="true"></i> @lichSuaChua.DiaDiem</div></div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(lichSuaChua.GhiChu))
+                        {
+                            <div class="repair-details-info-item full"><div class="repair-details-info-label">Ghi chú</div><div class="repair-details-info-value repair-details-description">@lichSuaChua.GhiChu</div></div>
+                        }
+                    </div>
+                </section>
+            }
+        </aside>
+    </div>
+
 @if (ViewBag.ChoXacNhan == true)
 {
     <div class="alert alert-warning">
@@ -24,10 +99,10 @@
         Khi duyệt, yêu cầu sẽ được chốt ở trạng thái “Không sửa được”. Thiết bị sẽ chuyển sang “Ngừng sử dụng” nếu không còn yêu cầu khác đang xử lý.
     </div>
     <form asp-action="XacNhanKhongSuaDuoc" asp-route-id="@Model.MaKetQua" method="post" data-confirm-nonrepairable>
-        <button type="submit" class="btn btn-warning">Duyệt không sửa được</button>
+        <button type="submit" class="btn btn-warning"><i class="bi bi-shield-check" aria-hidden="true"></i> Duyệt không sửa được</button>
     </form>
 }
-<div class="mt-3"><a class="btn btn-outline-secondary" asp-action="Index">Quay lại danh sách</a></div>
+</main>
 <script>
     document.querySelectorAll('form[data-confirm-nonrepairable]').forEach(form => {
         form.addEventListener('submit', event => {

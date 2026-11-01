@@ -1,7 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
-using QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels;
 
 public class KyThuatVienController : Controller
 {
@@ -15,18 +12,7 @@ public class KyThuatVienController : Controller
     public async Task<IActionResult> Index()
     {
         if (!LaKyThuatVien || MaTaiKhoan is null) return Forbid();
-
-        var kyThuatVien = await _context.KyThuatVien.AsNoTracking()
-            .FirstOrDefaultAsync(k => k.MaTaiKhoan == MaTaiKhoan.Value);
-        if (kyThuatVien == null) return NotFound("Tài khoản chưa được liên kết với hồ sơ kỹ thuật viên.");
-
-        var lichSuaChuas = await _context.LichSuaChua.AsNoTracking()
-            .Where(l => l.MaKyThuatVien == kyThuatVien.MaKyThuatVien)
-            .Include(l => l.YeuCauSuaChua).ThenInclude(y => y!.ThietBi)
-            .OrderByDescending(l => l.ThoiGianBatDau)
-            .ToListAsync();
-
-        return View(new KyThuatVienViewModel { KyThuatVien = kyThuatVien, LichSuaChuas = lichSuaChuas });
+        return RedirectToAction("Index", "LichSuaChua");
     }
 
 }

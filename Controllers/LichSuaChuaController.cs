@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
+using QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels;
 
 public class LichSuaChuaController : Controller
 {
@@ -52,6 +53,29 @@ public class LichSuaChuaController : Controller
     {
         ViewBag.CoQuyenQuanLy = CoQuyenQuanLy;
         ViewBag.LaKyThuatVien = VaiTro == "Kỹ thuật viên";
+
+        if (VaiTro == "Kỹ thuật viên")
+        {
+            var maTaiKhoan = HttpContext.Session.GetInt32("MaTaiKhoan");
+            if (maTaiKhoan is null) return Forbid();
+
+            var kyThuatVien = await _context.KyThuatVien.AsNoTracking()
+                .FirstOrDefaultAsync(k => k.MaTaiKhoan == maTaiKhoan.Value);
+            if (kyThuatVien == null) return NotFound("Tài khoản chưa được liên kết với hồ sơ kỹ thuật viên.");
+
+            var lichSuaChuas = await _context.LichSuaChua.AsNoTracking()
+                .Where(l => l.MaKyThuatVien == kyThuatVien.MaKyThuatVien)
+                .Include(l => l.YeuCauSuaChua).ThenInclude(y => y!.ThietBi)
+                .OrderByDescending(l => l.ThoiGianBatDau)
+                .ToListAsync();
+
+            return View("~/Views/KyThuatVien/Index.cshtml", new KyThuatVienViewModel
+            {
+                KyThuatVien = kyThuatVien,
+                LichSuaChuas = lichSuaChuas
+            });
+        }
+
         var query = _context.LichSuaChua.Include(l => l.KyThuatVien).Include(l => l.YeuCauSuaChua).ThenInclude(y => y!.ThietBi).AsNoTracking();
         if (!CoQuyenQuanLy)
         {
@@ -219,24 +243,4 @@ public class LichSuaChuaController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> HoanThanh(int id)
-    {
-        if (!CoQuyenQuanLy) return Forbid();
-        var schedule = await _context.LichSuaChua.Include(l => l.YeuCauSuaChua)
-            .FirstOrDefaultAsync(l => l.MaLich == id);
-        if (schedule == null) return NotFound();
-        if (schedule.TrangThai != "Đã lên lịch" || schedule.YeuCauSuaChua?.TrangThai != "Chờ sửa chữa" ||
-            !await _context.LichSuaChua.AnyAsync(l => l.MaLich == id && l.MaYeuCau == schedule.YeuCauSuaChua.MaYeuCau && l.TrangThai != "Đã hủy"))
-            return BadRequest("Chỉ lịch hợp lệ đang chờ sửa chữa mới được hoàn thành.");
-        if (schedule.ThoiGianBatDau > DateTime.Now) return BadRequest("Chưa đến thời gian bắt đầu sửa chữa.");
-
-        await using var transaction = await _context.Database.BeginTransactionAsync();
-        schedule.TrangThai = "Đã hoàn thành";
-        schedule.YeuCauSuaChua.TrangThai = "Đã sửa chữa";
-        await _context.SaveChangesAsync();
-        await transaction.CommitAsync();
-        TempData["SuccessMessage"] = "Đã hoàn thành phiên sửa chữa. Có thể ghi nhận kết quả cuối cùng.";
-        return RedirectToAction(nameof(Index));
-    }
 }

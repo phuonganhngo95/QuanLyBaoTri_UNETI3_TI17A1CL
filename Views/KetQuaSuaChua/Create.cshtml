@@ -4,47 +4,107 @@
     ViewData["Title"] = "Ghi nhận kết quả sửa chữa";
 }
 
-<h1>Ghi nhận kết quả sửa chữa</h1>
-<hr />
-<div class="row"><div class="col-md-6">
-    <form asp-action="Create" method="post">
-        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-        @if (ViewBag.LaKyThuatVien == true)
-        {
-            <input type="hidden" asp-for="MaYeuCau" />
-            <input type="hidden" asp-for="MaLich" />
-            <div class="alert alert-info">Thiết bị: <strong>@ViewBag.TenThietBi</strong><br />Thời gian sửa chữa: @ViewBag.ThoiGian</div>
-        }
-        else
-        {
-            <div class="mb-3"><label asp-for="MaYeuCau" class="form-label"></label><select asp-for="MaYeuCau" asp-items="ViewBag.MaYeuCau" class="form-select"><option value="">-- Chọn yêu cầu đã sửa chữa --</option></select><span asp-validation-for="MaYeuCau" class="text-danger"></span></div>
-            <div class="mb-3"><label asp-for="MaLich" class="form-label"></label><select asp-for="MaLich" asp-items="ViewBag.MaLich" class="form-select"><option value="">-- Chọn lịch đã hoàn thành thuộc yêu cầu --</option></select><span asp-validation-for="MaLich" class="text-danger"></span></div>
-        }
-        <div class="mb-3"><label asp-for="NguyenNhan" class="form-label"></label><textarea asp-for="NguyenNhan" rows="4" class="form-control"></textarea><span asp-validation-for="NguyenNhan" class="text-danger"></span></div>
-        <div class="mb-3"><label asp-for="CachKhacPhuc" class="form-label"></label><textarea asp-for="CachKhacPhuc" rows="4" class="form-control"></textarea><span asp-validation-for="CachKhacPhuc" class="text-danger"></span></div>
-        <div class="mb-3"><label asp-for="KetQua" class="form-label"></label><select asp-for="KetQua" class="form-select"><option value="Hoàn thành">Hoàn thành</option><option value="Không sửa được">Không sửa được</option></select><span asp-validation-for="KetQua" class="text-danger"></span></div>
-        <div id="vungChiPhi">
-            <div class="mb-3"><label asp-for="ChiPhiLinhKien" class="form-label"></label><input asp-for="ChiPhiLinhKien" type="number" min="0" step="1000" class="form-control" /><span asp-validation-for="ChiPhiLinhKien" class="text-danger"></span></div>
-            <div class="mb-3"><label asp-for="ChiPhiNhanCong" class="form-label"></label><input asp-for="ChiPhiNhanCong" type="number" min="0" step="1000" class="form-control" /><span asp-validation-for="ChiPhiNhanCong" class="text-danger"></span></div>
+<link rel="stylesheet" href="~/css/ket-qua-sua-chua.css" asp-append-version="true" />
+
+<main class="repair-results-page repair-create-page">
+    <header class="repair-details-header repair-create-header">
+        <div class="repair-details-heading">
+            <div class="repair-details-breadcrumb"><a asp-action="Index">Kết quả sửa chữa</a><i class="bi bi-chevron-right" aria-hidden="true"></i> Ghi nhận kết quả</div>
+            <h1>Ghi nhận kết quả sửa chữa</h1>
+            <p>Cập nhật kết quả thực hiện, tình trạng thiết bị và chi phí của phiên sửa chữa</p>
         </div>
-        <button type="submit" class="btn btn-primary">Lưu kết quả</button>
         @if (ViewBag.LaKyThuatVien == true)
         {
-            <a asp-controller="KyThuatVien" asp-action="Index" class="btn btn-outline-secondary">Quay lại lịch</a>
+            <a class="btn btn-outline-secondary repair-details-back" asp-controller="LichSuaChua" asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại lịch</a>
         }
         else
         {
-            <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+            <a class="btn btn-outline-secondary repair-details-back" asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại danh sách</a>
         }
-    </form>
-</div></div>
+    </header>
+
+    <section class="repair-create-card">
+        <form asp-action="Create" method="post" class="repair-create-form">
+            <div asp-validation-summary="ModelOnly" class="repair-create-validation text-danger"></div>
+
+            <div class="repair-create-workspace">
+                <div class="repair-create-main">
+            <section class="repair-create-section repair-create-section-card">
+                <div class="repair-create-section-heading"><div><h2 class="repair-create-section-title"><span class="repair-details-title-icon"><i class="bi bi-clipboard-data" aria-hidden="true"></i></span> 1. Thông tin yêu cầu</h2><p class="repair-create-section-description">Chọn yêu cầu và lịch đã hoàn tất để liên kết kết quả sửa chữa.</p></div></div>
+                @if (ViewBag.LaKyThuatVien == true)
+                {
+                    <input type="hidden" asp-for="MaYeuCau" />
+                    <input type="hidden" asp-for="MaLich" />
+                    <div class="repair-create-context">
+                        <div class="repair-create-context-icon"><i class="bi bi-pc-display" aria-hidden="true"></i></div>
+                        <div><span class="repair-create-context-label">Thiết bị sửa chữa</span><strong>@ViewBag.TenThietBi</strong><span class="repair-create-context-time"><i class="bi bi-calendar3" aria-hidden="true"></i> @ViewBag.ThoiGian</span></div>
+                    </div>
+                }
+                else
+                {
+                    <div class="repair-create-grid">
+                        <div class="repair-create-field"><label asp-for="MaYeuCau" class="form-label"></label><select asp-for="MaYeuCau" asp-items="ViewBag.MaYeuCau" class="form-select"><option value="">-- Chọn yêu cầu đã sửa chữa --</option></select><small class="repair-create-help">Yêu cầu đã được cập nhật trạng thái sửa chữa.</small><span asp-validation-for="MaYeuCau" class="text-danger"></span></div>
+                        <div class="repair-create-field"><label asp-for="MaLich" class="form-label"></label><select asp-for="MaLich" asp-items="ViewBag.MaLich" class="form-select"><option value="">-- Chọn lịch đã hoàn thành thuộc yêu cầu --</option></select><small class="repair-create-help">Lịch hoàn thành gắn với yêu cầu đã chọn.</small><span asp-validation-for="MaLich" class="text-danger"></span></div>
+                    </div>
+                }
+            </section>
+
+            <section class="repair-create-section repair-create-section-card">
+                <div class="repair-create-section-heading"><div><h2 class="repair-create-section-title"><span class="repair-details-title-icon"><i class="bi bi-tools" aria-hidden="true"></i></span> 2. Thông tin sửa chữa</h2><p class="repair-create-section-description">Mô tả nguyên nhân, phương án xử lý và kết quả thực tế của phiên sửa chữa.</p></div></div>
+                <div class="repair-create-grid repair-create-grid-text">
+                    <div class="repair-create-field"><label asp-for="NguyenNhan" class="form-label"></label><textarea asp-for="NguyenNhan" rows="4" class="form-control" placeholder="Mô tả nguyên nhân hư hỏng..."></textarea><small class="repair-create-help">Nêu dấu hiệu hoặc nguyên nhân xác định được.</small><span asp-validation-for="NguyenNhan" class="text-danger"></span></div>
+                    <div class="repair-create-field"><label asp-for="CachKhacPhuc" class="form-label"></label><textarea asp-for="CachKhacPhuc" rows="4" class="form-control" placeholder="Mô tả cách khắc phục đã thực hiện..."></textarea><small class="repair-create-help">Ghi rõ các bước xử lý hoặc linh kiện đã thay thế.</small><span asp-validation-for="CachKhacPhuc" class="text-danger"></span></div>
+                </div>
+                <div class="repair-create-result-field"><label asp-for="KetQua" class="form-label"></label><select asp-for="KetQua" class="form-select"><option value="Hoàn thành">Hoàn thành</option><option value="Không sửa được">Không sửa được</option></select><small class="repair-create-help">Khi chọn “Không sửa được”, chi phí sẽ tự động đặt về 0.</small><span asp-validation-for="KetQua" class="text-danger"></span></div>
+            </section>
+                </div>
+
+                <aside class="repair-create-side">
+            <section class="repair-create-section repair-create-section-card repair-create-cost-section" id="vungChiPhi">
+                <div class="repair-create-section-heading"><div><h2 class="repair-create-section-title"><span class="repair-details-title-icon"><i class="bi bi-wallet2" aria-hidden="true"></i></span> 3. Chi phí sửa chữa</h2><p class="repair-create-section-description">Ghi nhận các khoản chi phí thực tế phát sinh trong quá trình xử lý.</p></div></div>
+                <p class="repair-create-section-note">Nhập chi phí thực tế phát sinh trong quá trình sửa chữa. Đơn vị: Việt Nam đồng (₫).</p>
+                <div class="repair-create-grid repair-create-cost-grid">
+                    <div class="repair-create-field"><label asp-for="ChiPhiLinhKien" class="form-label"></label><div class="repair-create-money-input"><input asp-for="ChiPhiLinhKien" type="number" min="0" step="1000" class="form-control" /><span>₫</span></div><span asp-validation-for="ChiPhiLinhKien" class="text-danger"></span></div>
+                    <div class="repair-create-field"><label asp-for="ChiPhiNhanCong" class="form-label"></label><div class="repair-create-money-input"><input asp-for="ChiPhiNhanCong" type="number" min="0" step="1000" class="form-control" /><span>₫</span></div><span asp-validation-for="ChiPhiNhanCong" class="text-danger"></span></div>
+                </div>
+                <div class="repair-create-total" aria-live="polite">
+                    <div><span class="repair-create-total-label">Tổng chi phí dự kiến</span><span class="repair-create-total-caption">Chi phí linh kiện + chi phí nhân công</span></div>
+                    <strong id="tongChiPhiHienThi">0 ₫</strong>
+                </div>
+            </section>
+
+            <div class="repair-create-actions">
+                @if (ViewBag.LaKyThuatVien == true)
+                {
+                    <a asp-controller="LichSuaChua" asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại lịch</a>
+                }
+                else
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại</a>
+                }
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check2-circle" aria-hidden="true"></i> Ghi nhận kết quả</button>
+            </div>
+                </aside>
+            </div>
+        </form>
+    </section>
+</main>
 @section Scripts {
     @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
     <script>
         (() => {
             const ketQua = document.getElementById("KetQua");
             const vungChiPhi = document.getElementById("vungChiPhi");
+            const chiPhiLinhKien = document.getElementById("ChiPhiLinhKien");
+            const chiPhiNhanCong = document.getElementById("ChiPhiNhanCong");
+            const tongChiPhi = document.getElementById("tongChiPhiHienThi");
             if (!ketQua || !vungChiPhi) return;
+
+            const capNhatTongChiPhi = () => {
+                const linhKien = Number.parseFloat(chiPhiLinhKien?.value) || 0;
+                const nhanCong = Number.parseFloat(chiPhiNhanCong?.value) || 0;
+                if (tongChiPhi) tongChiPhi.textContent = new Intl.NumberFormat("vi-VN").format(linhKien + nhanCong) + " ₫";
+            };
 
             const capNhatChiPhi = () => {
                 const duocNhap = ketQua.value === "Hoàn thành";
@@ -53,9 +113,12 @@
                     input.disabled = !duocNhap;
                     if (!duocNhap) input.value = "0";
                 });
+                capNhatTongChiPhi();
             };
 
             ketQua.addEventListener("change", capNhatChiPhi);
+            chiPhiLinhKien?.addEventListener("input", capNhatTongChiPhi);
+            chiPhiNhanCong?.addEventListener("input", capNhatTongChiPhi);
             capNhatChiPhi();
         })();
     </script>

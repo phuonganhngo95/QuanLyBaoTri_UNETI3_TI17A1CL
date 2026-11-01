@@ -1,53 +1,159 @@
+@using System.Globalization
 @model IEnumerable<QuanLyBaoTri_UNETI3_TI17A1CL.Models.KetQuaSuaChua>
 
 @{
     ViewData["Title"] = "Kết quả sửa chữa";
+    var results = Model.ToList();
+    var culture = CultureInfo.GetCultureInfo("vi-VN");
+    var totalResults = results.Count;
+    var completedResults = results.Count(x => x.KetQua == "Hoàn thành");
+    var unrepairableResults = results.Count(x => x.KetQua == "Không sửa được");
+    var totalCost = results.Sum(x => x.TongChiPhi);
 }
 
-<h1>Kết quả sửa chữa</h1>
-@if (ViewBag.LaKyThuatVien == true)
-{
-    <p class="text-muted">Danh sách kết quả thuộc các lịch sửa chữa được phân công cho bạn.</p>
-}
-@if (TempData["SuccessMessage"] is string success) { <div class="alert alert-success">@success</div> }
-@if (TempData["ErrorMessage"] is string error) { <div class="alert alert-danger">@error</div> }
-@if (ViewBag.CoQuyenQuanLy == true) { <p><a class="btn btn-primary" asp-action="Create">Ghi nhận kết quả</a></p> }
-<div class="table-responsive">
-<table class="table table-hover align-middle">
-    <thead><tr><th>Mã yêu cầu</th><th>Thiết bị</th><th>Nguyên nhân</th><th>Cách khắc phục</th><th>Chi phí linh kiện</th><th>Chi phí nhân công</th><th>Tổng chi phí</th><th>Kết quả</th><th>Ngày cập nhật</th><th>Trạng thái yêu cầu</th><th></th></tr></thead>
-    <tbody>
-    @foreach (var item in Model)
+<link rel="stylesheet" href="~/css/ket-qua-sua-chua.css" asp-append-version="true" />
+
+<main class="repair-results-page">
+    <header class="repair-results-header">
+        <div class="repair-results-heading">
+            <h1>Kết quả sửa chữa</h1>
+            <p>Ghi nhận, theo dõi và quản lý kết quả các phiên sửa chữa thiết bị</p>
+        </div>
+        @if (ViewBag.CoQuyenQuanLy == true)
+        {
+            <a class="btn btn-primary repair-results-action" asp-action="Create">
+                <i class="bi bi-clipboard-plus" aria-hidden="true"></i>
+                <span>Ghi nhận kết quả</span>
+            </a>
+        }
+    </header>
+
+    @if (ViewBag.LaKyThuatVien == true)
     {
-        <tr>
-            <td>@item.MaYeuCau</td><td>@item.YeuCauSuaChua?.ThietBi?.TenThietBi</td><td>@item.NguyenNhan</td><td>@item.CachKhacPhuc</td>
-            <td class="text-nowrap">@item.ChiPhiLinhKien.ToString("N0") ₫</td><td class="text-nowrap">@item.ChiPhiNhanCong.ToString("N0") ₫</td>
-            <td class="text-nowrap">@item.TongChiPhi.ToString("N0") ₫</td><td>@item.KetQua</td><td class="text-nowrap">@item.NgayCapNhat.ToString("dd/MM/yyyy HH:mm")</td>
-            <td>
-                @if (item.KetQua == "Không sửa được" && item.YeuCauSuaChua?.TrangThai == "Đã sửa chữa")
-                {
-                    <div class="small text-muted mt-1">Kỹ thuật viên ghi nhận: Không sửa được</div>
-                }
-                else
-                {
-                    @item.YeuCauSuaChua?.TrangThai
-                }
-                @if (ViewBag.LaDieuPhoi == true && item.KetQua == "Không sửa được" && item.YeuCauSuaChua?.TrangThai == "Đã sửa chữa")
-                {
-                    <form asp-action="XacNhanKhongSuaDuoc" asp-route-id="@item.MaKetQua" method="post" class="mt-1" data-confirm-nonrepairable>
-                        <button type="submit" class="btn btn-sm btn-warning" title="Duyệt kết quả và chốt hướng xử lý thiết bị">Duyệt không sửa được</button>
-                    </form>
-                }
-            </td>
-            <td><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.MaKetQua">Chi tiết</a></td>
-        </tr>
+        <p class="text-muted mb-3">Danh sách kết quả thuộc các lịch sửa chữa được phân công cho bạn.</p>
     }
-    @if (!Model.Any())
+    @if (TempData["SuccessMessage"] is string success)
     {
-        <tr><td colspan="11" class="text-center text-muted py-4">Chưa có kết quả sửa chữa nào được ghi nhận.</td></tr>
+        <div class="repair-results-alert alert alert-success" role="alert">@success</div>
     }
-    </tbody>
-</table>
-</div>
+    @if (TempData["ErrorMessage"] is string error)
+    {
+        <div class="repair-results-alert alert alert-danger" role="alert">@error</div>
+    }
+
+    <section class="repair-results-summary" aria-label="Tổng quan kết quả sửa chữa">
+        <div class="repair-results-stat">
+            <div class="repair-results-stat-icon blue"><i class="bi bi-clipboard-data" aria-hidden="true"></i></div>
+            <div><div class="repair-results-stat-value">@totalResults</div><div class="repair-results-stat-label">Tổng kết quả sửa chữa</div></div>
+        </div>
+        <div class="repair-results-stat">
+            <div class="repair-results-stat-icon green"><i class="bi bi-check2-circle" aria-hidden="true"></i></div>
+            <div><div class="repair-results-stat-value">@completedResults</div><div class="repair-results-stat-label">Sửa chữa hoàn thành</div></div>
+        </div>
+        <div class="repair-results-stat">
+            <div class="repair-results-stat-icon red"><i class="bi bi-exclamation-octagon" aria-hidden="true"></i></div>
+            <div><div class="repair-results-stat-value">@unrepairableResults</div><div class="repair-results-stat-label">Thiết bị không sửa được</div></div>
+        </div>
+        <div class="repair-results-stat">
+            <div class="repair-results-stat-icon violet"><i class="bi bi-cash-stack" aria-hidden="true"></i></div>
+            <div><div class="repair-results-stat-value">@totalCost.ToString("N0", culture) ₫</div><div class="repair-results-stat-label">Tổng chi phí</div></div>
+        </div>
+    </section>
+
+    <section class="repair-results-panel" aria-label="Danh sách kết quả sửa chữa">
+        <div class="repair-results-panel-header">
+            <div>
+                <h2><i class="bi bi-list-check" aria-hidden="true"></i> Danh sách kết quả</h2>
+                <p>@totalResults kết quả được hiển thị theo phạm vi quyền truy cập của bạn</p>
+            </div>
+            <form asp-action="Index" method="get" class="repair-results-sort-form">
+                <label for="sort" class="repair-results-sort-label"><i class="bi bi-sort-down-alt" aria-hidden="true"></i><span>Sắp xếp</span></label>
+                <select id="sort" name="sort" class="form-select form-select-sm repair-results-sort-select" onchange="this.form.submit()" aria-label="Sắp xếp kết quả sửa chữa">
+                    @if (ViewBag.Sort == "cost-asc")
+                    {
+                        <option value="newest">Mới nhất trước</option>
+                        <option value="cost-asc" selected>Chi phí thấp đến cao</option>
+                        <option value="cost-desc">Chi phí cao đến thấp</option>
+                    }
+                    else if (ViewBag.Sort == "cost-desc")
+                    {
+                        <option value="newest">Mới nhất trước</option>
+                        <option value="cost-asc">Chi phí thấp đến cao</option>
+                        <option value="cost-desc" selected>Chi phí cao đến thấp</option>
+                    }
+                    else
+                    {
+                        <option value="newest" selected>Mới nhất trước</option>
+                        <option value="cost-asc">Chi phí thấp đến cao</option>
+                        <option value="cost-desc">Chi phí cao đến thấp</option>
+                    }
+                </select>
+            </form>
+        </div>
+        @if (results.Count == 0)
+        {
+            <div class="repair-results-empty">Chưa có kết quả sửa chữa nào được ghi nhận.</div>
+        }
+        else
+        {
+            <div class="repair-results-table-scroll">
+                <table class="repair-results-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Mã yêu cầu</th>
+                            <th scope="col">Thiết bị</th>
+                            <th scope="col">Nguyên nhân</th>
+                            <th scope="col">Cách khắc phục</th>
+                            <th scope="col">Chi phí linh kiện</th>
+                            <th scope="col">Chi phí nhân công</th>
+                            <th scope="col">Tổng chi phí</th>
+                            <th scope="col">Kết quả</th>
+                            <th scope="col">Ngày cập nhật</th>
+                            <th scope="col">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in results)
+                        {
+                            var resultClass = item.KetQua == "Hoàn thành" ? "completed" : "unrepairable";
+                            <tr>
+                                <td><span class="repair-results-id">#@item.MaYeuCau</span></td>
+                                <td><span class="repair-results-truncate" title="@item.YeuCauSuaChua?.ThietBi?.TenThietBi">@item.YeuCauSuaChua?.ThietBi?.TenThietBi</span></td>
+                                <td><span class="repair-results-truncate" title="@item.NguyenNhan">@item.NguyenNhan</span></td>
+                                <td><span class="repair-results-truncate" title="@item.CachKhacPhuc">@item.CachKhacPhuc</span></td>
+                                <td class="repair-results-money">@item.ChiPhiLinhKien.ToString("N0", culture) ₫</td>
+                                <td class="repair-results-money">@item.ChiPhiNhanCong.ToString("N0", culture) ₫</td>
+                                <td class="repair-results-money repair-results-total">@item.TongChiPhi.ToString("N0", culture) ₫</td>
+                                <td><span class="repair-results-status @resultClass">@item.KetQua</span></td>
+                                <td class="text-nowrap">@item.NgayCapNhat.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>
+                                    <div class="repair-results-actions">
+                                        <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.MaKetQua">
+                                            <i class="bi bi-arrow-up-right" aria-hidden="true"></i><span>Chi tiết</span>
+                                        </a>
+                                        @if (ViewBag.CoQuyenQuanLy == true || ViewBag.LaKyThuatVien == true)
+                                        {
+                                            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.MaKetQua">
+                                                <i class="bi bi-pencil-square" aria-hidden="true"></i><span>Sửa kết quả</span>
+                                            </a>
+                                        }
+                                        @if (ViewBag.LaDieuPhoi == true && item.KetQua == "Không sửa được" && item.YeuCauSuaChua?.TrangThai == "Đã sửa chữa")
+                                        {
+                                            <form asp-action="XacNhanKhongSuaDuoc" asp-route-id="@item.MaKetQua" method="post" data-confirm-nonrepairable>
+                                                <button type="submit" class="btn btn-sm btn-warning"><i class="bi bi-shield-check" aria-hidden="true"></i> Duyệt</button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</main>
+
 <script>
     document.querySelectorAll('form[data-confirm-nonrepairable]').forEach(form => {
         form.addEventListener('submit', event => {
