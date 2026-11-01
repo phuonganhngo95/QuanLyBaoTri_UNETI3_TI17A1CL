@@ -37,8 +37,15 @@ public class KetQuaSuaChuaController : Controller
         ViewBag.MaLich = new SelectList(schedules, "MaLich", "Text", maLich);
     }
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? sort)
     {
+        sort = sort switch
+        {
+            "cost-asc" => "cost-asc",
+            "cost-desc" => "cost-desc",
+            _ => "newest"
+        };
+        ViewBag.Sort = sort;
         ViewBag.CoQuyenQuanLy = CoQuyenQuanLy;
         ViewBag.LaDieuPhoi = VaiTro == "Điều phối kỹ thuật";
         ViewBag.LaKyThuatVien = LaKyThuatVien;
@@ -57,7 +64,13 @@ public class KetQuaSuaChuaController : Controller
         {
             query = query.Where(k => k.YeuCauSuaChua!.NguoiYeuCau.MaTaiKhoan == MaTaiKhoan);
         }
-        return View(await query.OrderByDescending(k => k.NgayCapNhat).ToListAsync());
+        var orderedQuery = sort switch
+        {
+            "cost-asc" => query.OrderBy(k => k.ChiPhiLinhKien + k.ChiPhiNhanCong).ThenByDescending(k => k.NgayCapNhat),
+            "cost-desc" => query.OrderByDescending(k => k.ChiPhiLinhKien + k.ChiPhiNhanCong).ThenByDescending(k => k.NgayCapNhat),
+            _ => query.OrderByDescending(k => k.NgayCapNhat)
+        };
+        return View(await orderedQuery.ToListAsync());
     }
 
     public async Task<IActionResult> Details(int? id)
@@ -81,8 +94,120 @@ public class KetQuaSuaChuaController : Controller
                 return Forbid();
         }
         else if (!CoQuyenQuanLy && result.YeuCauSuaChua?.NguoiYeuCau.MaTaiKhoan != MaTaiKhoan) return Forbid();
+        ViewBag.CoTheSua = CoQuyenQuanLy || LaKyThuatVien;
         ViewBag.ChoXacNhan = VaiTro == "Điều phối kỹ thuật" && result.KetQua == "Không sửa được" && result.YeuCauSuaChua?.TrangThai == "Đã sửa chữa";
         return View(result);
+    }
+
+    public async Task<IActionResult> Edit(int? id)
+    {
+        if (!CoQuyenQuanLy && !LaKyThuatVien) return Forbid();
+        if (id == null) return NotFound();
+
+        var result = await _context.KetQuaSuaChua
+            .Include(k => k.YeuCauSuaChua).ThenInclude(y => y!.ThietBi)
+            .Include(k => k.YeuCauSuaChua).ThenInclude(y => y!.LichSuaChuas)
+            .FirstOrDefaultAsync(k => k.MaKetQua == id.Value);
+        if (result == null) return NotFound();
+        if (!await CoTheSua(result)) return Forbid();
+
+        ViewBag.MaKetQua = result.MaKetQua;
+        ViewBag.MaYeuCau = result.MaYeuCau;
+        ViewBag.TenThietBi = result.YeuCauSuaChua?.ThietBi?.TenThietBi;
+        return View(new KetQuaSuaChuaEditViewModel
+        {
+            NguyenNhan = result.NguyenNhan,
+            CachKhacPhuc = result.CachKhacPhuc,
+            ChiPhiLinhKien = result.ChiPhiLinhKien,
+            ChiPhiNhanCong = result.ChiPhiNhanCong,
+            KetQua = result.KetQua
+        });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, KetQuaSuaChuaEditViewModel input)
+    {
+        if (!CoQuyenQuanLy && !LaKyThuatVien) return Forbid();
+
+        var result = await _context.KetQuaSuaChua
+            .Include(k => k.YeuCauSuaChua).ThenInclude(y => y!.ThietBi)
+            .Include(k => k.YeuCauSuaChua).ThenInclude(y => y!.LichSuaChuas)
+            .FirstOrDefaultAsync(k => k.MaKetQua == id);
+        if (result == null) return NotFound();
+        if (!await CoTheSua(result)) return Forbid();
+        var previousMaThietBi = result.YeuCauSuaChua?.MaThietBi;
+
+        ViewBag.MaKetQua = result.MaKetQua;
+        ViewBag.MaYeuCau = result.MaYeuCau;
+        ViewBag.TenThietBi = result.YeuCauSuaChua?.ThietBi?.TenThietBi;
+
+        if (input.KetQua == "Không sửa được")
+        {
+            input.ChiPhiLinhKien = 0m;
+            input.ChiPhiNhanCong = 0m;
+            ModelState.Remove(nameof(input.ChiPhiLinhKien));
+            ModelState.Remove(nameof(input.ChiPhiNhanCong));
+        }
+
+        if (!ModelState.IsValid) return View(input);
+
+        result.NguyenNhan = input.NguyenNhan.Trim();
+        result.CachKhacPhuc = input.CachKhacPhuc.Trim();
+        result.ChiPhiLinhKien = input.ChiPhiLinhKien;
+        result.ChiPhiNhanCong = input.ChiPhiNhanCong;
+        result.KetQua = input.KetQua;
+
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+        await _context.SaveChangesAsync();
+        await DongBoTrangThaiThietBi(previousMaThietBi, result.YeuCauSuaChua?.MaThietBi);
+        await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        TempData["SuccessMessage"] = "Đã cập nhật kết quả sửa chữa.";
+        return RedirectToAction(nameof(Details), new { id = result.MaKetQua });
+    }
+
+    private async Task<bool> CoTheSua(KetQuaSuaChua result)
+    {
+        if (CoQuyenQuanLy) return true;
+        if (MaTaiKhoan is null) return false;
+
+        var maKyThuatVien = await _context.KyThuatVien.AsNoTracking()
+            .Where(k => k.MaTaiKhoan == MaTaiKhoan.Value)
+            .Select(k => (int?)k.MaKyThuatVien)
+            .FirstOrDefaultAsync();
+        return maKyThuatVien.HasValue && result.YeuCauSuaChua?.LichSuaChuas
+            .Any(l => l.MaKyThuatVien == maKyThuatVien.Value) == true;
+    }
+
+    private async Task DongBoTrangThaiThietBi(params int?[] maThietBiValues)
+    {
+        var maThietBi = maThietBiValues
+            .Where(id => id.HasValue)
+            .Select(id => id!.Value)
+            .Distinct()
+            .ToList();
+        if (maThietBi.Count == 0) return;
+
+        var thietBis = await _context.ThietBi
+            .Where(t => maThietBi.Contains(t.MaThietBi))
+            .ToListAsync();
+        var latestResults = await _context.KetQuaSuaChua
+            .Where(k => k.YeuCauSuaChua != null && maThietBi.Contains(k.YeuCauSuaChua.MaThietBi))
+            .OrderByDescending(k => k.NgayCapNhat)
+            .ThenByDescending(k => k.MaKetQua)
+            .Select(k => new { k.YeuCauSuaChua!.MaThietBi, k.KetQua })
+            .ToListAsync();
+
+        foreach (var thietBi in thietBis)
+        {
+            var latest = latestResults.FirstOrDefault(k => k.MaThietBi == thietBi.MaThietBi);
+            if (latest == null) continue;
+
+            thietBi.TrangThai = latest.KetQua == "Hoàn thành"
+                ? "Đang sử dụng"
+                : "Ngừng sử dụng";
+        }
     }
 
     public async Task<IActionResult> Create(int? maLich)
@@ -189,6 +314,8 @@ public class KetQuaSuaChuaController : Controller
             // Điều phối xác nhận kết quả Không sửa được trước khi ngừng sử dụng thiết bị.
             request!.TrangThai = "Đã sửa chữa";
         }
+        await _context.SaveChangesAsync();
+        await DongBoTrangThaiThietBi(request.MaThietBi);
         await _context.SaveChangesAsync();
         await transaction.CommitAsync();
         TempData["SuccessMessage"] = result.KetQua == "Không sửa được"
