@@ -31,14 +31,37 @@ private async Task<NguoiYeuCau?> LayHoSoNguoiDungAsync()
 
     public async Task<IActionResult> Index()
     {
-        var hoSo = await LayHoSoNguoiDungAsync();
+        var vaiTro = HttpContext.Session.GetString("VaiTro");
 
-        if (hoSo == null)
-            return RedirectToAction("HoSoCuaToi", "NguoiYeuCau");
+        if (string.IsNullOrEmpty(vaiTro))
+            return RedirectToAction("Index", "Login");
 
-        var danhSach = await _context.YeuCauSuaChua
+        var query = _context.YeuCauSuaChua
             .Include(y => y.ThietBi)
-            .Where(y => y.MaNguoiYeuCau == hoSo.MaNguoiYeuCau)
+            .AsQueryable();
+
+        // Admin và Điều phối kỹ thuật xem toàn bộ yêu cầu
+        if (vaiTro == "Admin" || vaiTro == "Điều phối kỹ thuật")
+        {
+            // Không cần hồ sơ người yêu cầu
+        }
+        // Người dùng chỉ xem yêu cầu của chính mình
+        else if (vaiTro == "Người dùng")
+        {
+            var hoSo = await LayHoSoNguoiDungAsync();
+
+            if (hoSo == null)
+                return RedirectToAction("HoSoCuaToi", "NguoiYeuCau");
+
+            query = query.Where(y =>
+                y.MaNguoiYeuCau == hoSo.MaNguoiYeuCau);
+        }
+        else
+        {
+            return Forbid();
+        }
+
+        var danhSach = await query
             .OrderByDescending(y => y.NgayGui)
             .ToListAsync();
 

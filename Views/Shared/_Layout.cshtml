@@ -29,7 +29,7 @@
     {
         menu.Add(("Quản trị", "Quản lý tài khoản", "bi-people", "TaiKhoan"));
         menu.Add(("Quản trị", "Quản lý loại thiết bị", "bi-boxes", "LoaiThietBi"));
-        menu.Add(("Nghiệp vụ", "Quản lý thiết bị", "bi-pc-display", "ThietBi"));
+        menu.Add(("Quản trị", "Quản lý thiết bị", "bi-pc-display", "ThietBi"));
         menu.Add(("Nghiệp vụ", "Người yêu cầu", "bi-person-badge", "NguoiYeuCau"));
         menu.Add(("Nghiệp vụ", "Yêu cầu sửa chữa", "bi-clipboard-check", "YeuCauSuaChua"));
         menu.Add(("Nghiệp vụ", "Lịch sửa chữa", "bi-calendar-week", "LichSuaChua"));
@@ -104,8 +104,11 @@
                     var actionMenu = m.Ten == "Tải công việc KTV" ? "TaiCongViec"
                                    : m.Ten == "Thiết bị hỏng lặp lại" ? "ThietBiHongLap" : "Index";
                     var nhomHienTai = actionHienTai == "TaiCongViec" || actionHienTai == "ThietBiHongLap" ? actionHienTai : "Index";
-                    var dangMo = controllerHienTai == m.Controller
-                        && (m.Controller != "TiepNhanYeuCau" || nhomHienTai == actionMenu);
+                    var dangMo = string.Equals(
+                        controllerHienTai,
+                        m.Controller,
+                        StringComparison.OrdinalIgnoreCase
+                    );
                     <a class="qt-item @(dangMo ? "active" : "")"
                        asp-area="" asp-controller="@m.Controller" asp-action="@actionMenu" title="@m.Ten">
                         <i class="bi @m.Icon"></i>

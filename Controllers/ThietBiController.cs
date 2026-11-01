@@ -212,7 +212,7 @@ public class ThietBiController : Controller
     // GET: THIETBIS/Create
     public async Task<IActionResult> Create()
     {
-        await NapDanhSachLoaiThietBi();
+        await NapDanhSachLoaiThietBi(chiLayDangSuDung: true);
 
         return View(new ThietBi());
     }
@@ -224,16 +224,34 @@ public class ThietBiController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(
     [Bind("TenThietBi,MaLoaiThietBi,SoSeri,NhaSanXuat,NgayMua," +
-        "HanBaoHanh,DonViQuanLy,ViTriLapDat,MoTaThongSo,GhiChu,TrangThai")]
+          "HanBaoHanh,DonViQuanLy,ViTriLapDat,MoTaThongSo,GhiChu,TrangThai")]
     ThietBi thietbi)
     {
+        // Kiểm tra loại thiết bị có tồn tại và đang sử dụng không
+        var loaiHopLe = await _context.LoaiThietBi
+            .AnyAsync(l =>
+                l.MaLoaiThietBi == thietbi.MaLoaiThietBi &&
+                l.TrangThai == "Đang sử dụng");
+
+        if (!loaiHopLe)
+        {
+            ModelState.AddModelError(
+                nameof(thietbi.MaLoaiThietBi),
+                "Loại thiết bị đã ngừng sử dụng hoặc không tồn tại. Vui lòng chọn loại khác.");
+        }
+
         if (ModelState.IsValid)
         {
             _context.Add(thietbi);
             await _context.SaveChangesAsync();
+
+            TempData["Success"] = "Thêm thiết bị thành công.";
+
             return RedirectToAction(nameof(Index));
         }
-        await NapDanhSachLoaiThietBi(thietbi.MaLoaiThietBi);
+
+        await NapDanhSachLoaiThietBi(chiLayDangSuDung: true);
+
         return View(thietbi);
     }
 
@@ -365,13 +383,29 @@ public class ThietBiController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private async Task NapDanhSachLoaiThietBi(int? maLoaiDaChon = null)
+    private async Task NapDanhSachLoaiThietBi(
+    int? maLoaiDaChon = null,
+    bool chiLayDangSuDung = false)
     {
-        var danhSachLoai = await _context.LoaiThietBi
+        var query = _context.LoaiThietBi
             .AsNoTracking()
+            .AsQueryable();
+
+        // Chỉ lấy loại thiết bị đang sử dụng khi thêm mới
+        if (chiLayDangSuDung)
+        {
+            query = query.Where(l => l.TrangThai == "Đang sử dụng");
+        }
+
+        var danhSachLoai = await query
             .OrderBy(loai => loai.TenLoaiThietBi)
             .ToListAsync();
-        ViewBag.DanhSachLoaiThietBi = new SelectList(danhSachLoai, "MaLoaiThietBi", "TenLoaiThietBi", maLoaiDaChon);
+
+        ViewBag.DanhSachLoaiThietBi = new SelectList(
+            danhSachLoai,
+            "MaLoaiThietBi",
+            "TenLoaiThietBi",
+            maLoaiDaChon);
     }
     private bool ThietBiExists(int? mathietbi)
     {
