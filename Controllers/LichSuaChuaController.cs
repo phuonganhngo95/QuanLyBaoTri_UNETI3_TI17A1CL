@@ -91,7 +91,10 @@ public class LichSuaChuaController : Controller
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null) return NotFound();
-        var schedule = await _context.LichSuaChua.Include(l => l.KyThuatVien).Include(l => l.YeuCauSuaChua).ThenInclude(y => y!.ThietBi)
+        var schedule = await _context.LichSuaChua
+            .Include(l => l.KyThuatVien)
+            .Include(l => l.YeuCauSuaChua).ThenInclude(y => y!.ThietBi)
+            .Include(l => l.YeuCauSuaChua).ThenInclude(y => y!.NguoiYeuCau)
             .FirstOrDefaultAsync(l => l.MaLich == id);
         if (schedule == null) return NotFound();
         if (!CoQuyenQuanLy)
@@ -99,7 +102,7 @@ public class LichSuaChuaController : Controller
             var maTaiKhoan = HttpContext.Session.GetInt32("MaTaiKhoan");
             var coQuyenXem = VaiTro == "Kỹ thuật viên"
                 ? schedule.KyThuatVien?.MaTaiKhoan == maTaiKhoan
-                : schedule.YeuCauSuaChua?.NguoiYeuCau.MaTaiKhoan == maTaiKhoan;
+                : schedule.YeuCauSuaChua?.NguoiYeuCau?.MaTaiKhoan == maTaiKhoan;
             if (!coQuyenXem) return Forbid();
         }
         ViewBag.LaKyThuatVien = VaiTro == "Kỹ thuật viên";

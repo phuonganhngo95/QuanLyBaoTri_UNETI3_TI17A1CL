@@ -79,6 +79,7 @@ public class KetQuaSuaChuaController : Controller
         var result = await _context.KetQuaSuaChua
             .Include(k => k.YeuCauSuaChua).ThenInclude(y => y!.ThietBi)
             .Include(k => k.YeuCauSuaChua).ThenInclude(y => y!.LichSuaChuas)
+            .Include(k => k.YeuCauSuaChua).ThenInclude(y => y!.NguoiYeuCau)
             .FirstOrDefaultAsync(k => k.MaKetQua == id);
         if (result == null) return NotFound();
         if (LaKyThuatVien)
@@ -93,7 +94,7 @@ public class KetQuaSuaChuaController : Controller
             if (!duocPhanCong)
                 return Forbid();
         }
-        else if (!CoQuyenQuanLy && result.YeuCauSuaChua?.NguoiYeuCau.MaTaiKhoan != MaTaiKhoan) return Forbid();
+        else if (!CoQuyenQuanLy && result.YeuCauSuaChua?.NguoiYeuCau?.MaTaiKhoan != MaTaiKhoan) return Forbid();
         ViewBag.CoTheSua = CoQuyenQuanLy || LaKyThuatVien;
         ViewBag.ChoXacNhan = VaiTro == "Điều phối kỹ thuật" && result.KetQua == "Không sửa được" && result.YeuCauSuaChua?.TrangThai == "Đã sửa chữa";
         return View(result);
