@@ -19,7 +19,14 @@
                 <label asp-for="MaThietBi" class="control-label">
                     Mã thiết bị
                 </label>
-                <input asp-for="MaThietBi" class="form-control" />
+                <select asp-for="MaThietBi"
+                        asp-items="ViewBag.DanhSachThietBi"
+                        class="form-select">
+                    <option value="">-- Chọn thiết bị --</option>
+                </select>
+
+                <span asp-validation-for="MaThietBi"
+                      class="text-danger"></span>
                 <span asp-validation-for="MaThietBi" class="text-danger"></span>
             </div>
 
