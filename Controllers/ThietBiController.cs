@@ -216,7 +216,7 @@ public class ThietBiController : Controller
         await NapDanhSachLoaiThietBi();
         await NapDanhSachGoiYAsync();
 
-        return View(new ThietBi());
+        return View();
     }
 
     // POST: THIETBIS/Create
@@ -379,7 +379,11 @@ public class ThietBiController : Controller
             .AsNoTracking()
             .OrderBy(loai => loai.TenLoaiThietBi)
             .ToListAsync();
-        ViewBag.DanhSachLoaiThietBi = new SelectList(danhSachLoai, "MaLoaiThietBi", "TenLoaiThietBi", maLoaiDaChon);
+        var selectList = new SelectList(danhSachLoai,
+            "MaLoaiThietBi", "TenLoaiThietBi", maLoaiDaChon);
+
+        ViewBag.MaLoaiThietBi = selectList;
+        ViewBag.DanhSachLoaiThietBi = selectList;
     }
     private bool ThietBiExists(int? mathietbi)
     {
@@ -387,19 +391,25 @@ public class ThietBiController : Controller
     }
     private async Task NapDanhSachGoiYAsync()
     {
-        ViewBag.DanhSachDonViQuanLy = await _context.ThietBi
+        ViewBag.DanhSachDonViQuanLy = await _context.NguoiYeuCau
             .AsNoTracking()
-            .Where(t => t.DonViQuanLy != null && t.DonViQuanLy != "")
-            .Select(t => t.DonViQuanLy)
+            .Where(n => !string.IsNullOrEmpty(n.DonVi))
+            .Select(n => n.DonVi!)
             .Distinct()
-            .OrderBy(t => t)
+            .OrderBy(x => x)
             .ToListAsync();
         ViewBag.DanhSachViTriLapDat = await _context.ThietBi
             .AsNoTracking()
-            .Where(t => t.ViTriLapDat != null && t.ViTriLapDat != "")
+            .Where(t => !string.IsNullOrEmpty(t.ViTriLapDat))
             .Select(t => t.ViTriLapDat)
             .Distinct()
-            .OrderBy(t => t)
+            .OrderBy(x => x)
+            .ToListAsync();
+        ViewBag.DanhSachNhaSanXuat = await _context.ThietBi
+            .Where(t => !string.IsNullOrEmpty(t.NhaSanXuat))
+            .Select(t => t.NhaSanXuat!)
+            .Distinct()
+            .OrderBy(x => x)
             .ToListAsync();
     }
 }
