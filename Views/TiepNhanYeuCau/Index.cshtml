@@ -15,7 +15,7 @@
     bool locKhanCap = Model.MucDoUuTien == HangSoNghiepVu.MucUuTien.KhanCap;
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+<div class="m4-page-header d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
     <div>
         <h2>Tiếp nhận &amp; xét duyệt yêu cầu sửa chữa</h2>
         <p class="text-muted mb-0">Xem, lọc và xét tiếp nhận/từ chối các yêu cầu sửa chữa. Yêu cầu Khẩn cấp còn đang xử lý được tô nổi bật.</p>
@@ -290,38 +290,6 @@
 </nav>
 
 @section Scripts {
-    <style>
-        .date-filter-wrap {
-            position: relative;
-        }
-
-        .date-picker-button {
-            position: absolute;
-            top: 50%;
-            right: .25rem;
-            transform: translateY(-50%);
-            z-index: 3;
-            padding: .375rem .5rem;
-            border: 0;
-            background: transparent;
-            color: #6c757d;
-        }
-
-        .date-picker-button:hover,
-        .date-picker-button:focus-visible {
-            color: #0d6efd;
-        }
-
-        .date-picker-native {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            padding: 0;
-            border: 0;
-            opacity: 0;
-            pointer-events: none;
-        }
-    </style>
     <script>
         (() => {
             const form = document.getElementById('locYeuCauForm');
