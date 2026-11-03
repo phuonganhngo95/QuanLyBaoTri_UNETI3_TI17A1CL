@@ -233,12 +233,12 @@
                         </td>
                         <td class="text-end text-nowrap">
                             <a asp-action="ChiTiet" asp-route-id="@item.MaYeuCau" class="btn btn-sm btn-outline-primary">
-                                <i class="bi bi-eye"></i> Chi tiết
+                                Chi tiết
                             </a>
                             @if (LuongTrangThaiYeuCau.CoTheXetTiepNhan(item.TrangThai))
                             {
-                                <a asp-action="XetDuyet" asp-route-id="@item.MaYeuCau" class="btn btn-sm btn-primary">
-                                    <i class="bi bi-pencil-square"></i> Xét duyệt
+                                <a asp-action="XetDuyet" asp-route-id="@item.MaYeuCau" class="btn btn-sm btn-outline-secondary">
+                                    Xét duyệt
                                 </a>
                             }
                         </td>

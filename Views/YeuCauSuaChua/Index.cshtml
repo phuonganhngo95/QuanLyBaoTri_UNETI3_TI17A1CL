@@ -45,13 +45,13 @@
                     <td>
                         <a asp-action="Details"
                            asp-route-id="@item.MaYeuCau"
-                           class="btn btn-info btn-sm">Chi tiết</a>
+                           class="btn btn-outline-primary btn-sm">Chi tiết</a>
 
                         @if (item.TrangThai == "Chờ tiếp nhận")
                         {
                             <a asp-action="Huy"
                                asp-route-id="@item.MaYeuCau"
-                               class="btn btn-danger btn-sm">Hủy yêu cầu</a>
+                               class="btn btn-outline-danger btn-sm">Hủy yêu cầu</a>
                         }
                     </td>
                 </tr>
