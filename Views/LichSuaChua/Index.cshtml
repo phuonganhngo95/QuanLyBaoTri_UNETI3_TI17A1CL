@@ -71,22 +71,22 @@
                                 <td><span class="schedule-status @statusClass">@item.TrangThai</span></td>
                                 <td>
                                     <div class="schedule-actions">
-                                        <a class="btn btn-sm btn-outline-secondary action-details" asp-action="Details" asp-route-id="@item.MaLich">
-                                            <i class="bi bi-eye" aria-hidden="true"></i><span>Chi tiết</span>
+                                        <a class="btn btn-sm btn-outline-primary action-details" asp-action="Details" asp-route-id="@item.MaLich">
+                                            <span>Chi tiết</span>
                                         </a>
                                         @if (ViewBag.LaKyThuatVien == true && item.TrangThai == "Đã lên lịch" && item.YeuCauSuaChua?.TrangThai == "Chờ sửa chữa" && item.ThoiGianBatDau <= DateTime.Now)
                                         {
-                                            <a class="btn btn-sm btn-success" asp-controller="KetQuaSuaChua" asp-action="Create" asp-route-maLich="@item.MaLich">
-                                                <i class="bi bi-check2-circle" aria-hidden="true"></i><span>Xác nhận</span>
+                                            <a class="btn btn-sm btn-outline-success" asp-controller="KetQuaSuaChua" asp-action="Create" asp-route-maLich="@item.MaLich">
+                                                <span>Xác nhận</span>
                                             </a>
                                         }
                                         @if (ViewBag.CoQuyenQuanLy == true && item.TrangThai == "Đã lên lịch")
                                         {
-                                            <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@item.MaLich">
-                                                <i class="bi bi-pencil" aria-hidden="true"></i><span>Sửa</span>
+                                            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.MaLich">
+                                                <span>Sửa</span>
                                             </a>
                                             <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.MaLich">
-                                                <i class="bi bi-x-circle" aria-hidden="true"></i><span>Hủy lịch</span>
+                                                <span>Hủy lịch</span>
                                             </a>
                                         }
                                     </div>

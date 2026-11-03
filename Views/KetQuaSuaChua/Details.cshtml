@@ -22,7 +22,7 @@
         <div class="d-flex gap-2 flex-wrap justify-content-end">
             @if (ViewBag.CoTheSua == true)
             {
-                <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.MaKetQua"><i class="bi bi-pencil-square" aria-hidden="true"></i> Sửa kết quả</a>
+                <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.MaKetQua">Sửa kết quả</a>
             }
             <a class="btn btn-outline-secondary repair-details-back" asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại danh sách</a>
         </div>

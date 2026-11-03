@@ -183,19 +183,7 @@
     display: inline-flex;
     align-items: center;
     gap: .3rem;
-    border-radius: 6px;
-    font-size: .76rem;
     white-space: nowrap;
-}
-
-.schedule-actions .action-details {
-    border-color: #cbd5e1;
-    color: #475569;
-}
-
-.schedule-actions .action-details:hover {
-    background: #f1f5f9;
-    color: #1e293b;
 }
 
 .schedule-empty {
