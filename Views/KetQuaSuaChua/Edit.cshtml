@@ -38,8 +38,8 @@
                     <section class="repair-create-section repair-create-section-card repair-create-cost-section" id="vungChiPhi">
                         <div class="repair-create-section-heading"><div><h2 class="repair-create-section-title"><span class="repair-details-title-icon"><i class="bi bi-wallet2" aria-hidden="true"></i></span> Chi phí sửa chữa</h2><p class="repair-create-section-description">Cập nhật chi phí thực tế phát sinh.</p></div></div>
                         <div class="repair-create-grid repair-create-cost-grid">
-                            <div class="repair-create-field"><label asp-for="ChiPhiLinhKien" class="form-label"></label><div class="repair-create-money-input"><input asp-for="ChiPhiLinhKien" type="number" min="0" step="1000" class="form-control" /><span>₫</span></div><span asp-validation-for="ChiPhiLinhKien" class="text-danger"></span></div>
-                            <div class="repair-create-field"><label asp-for="ChiPhiNhanCong" class="form-label"></label><div class="repair-create-money-input"><input asp-for="ChiPhiNhanCong" type="number" min="0" step="1000" class="form-control" /><span>₫</span></div><span asp-validation-for="ChiPhiNhanCong" class="text-danger"></span></div>
+                            <div class="repair-create-field"><label for="ChiPhiLinhKienHienThi" class="form-label">@Html.DisplayNameFor(m => m.ChiPhiLinhKien)</label><div class="repair-create-money-input"><input id="ChiPhiLinhKienHienThi" type="text" inputmode="numeric" autocomplete="off" class="form-control" /><input id="ChiPhiLinhKien" name="ChiPhiLinhKien" type="hidden" value="@Model.ChiPhiLinhKien.ToString(System.Globalization.CultureInfo.InvariantCulture)" /><span>₫</span></div><span asp-validation-for="ChiPhiLinhKien" class="text-danger"></span></div>
+                            <div class="repair-create-field"><label for="ChiPhiNhanCongHienThi" class="form-label">@Html.DisplayNameFor(m => m.ChiPhiNhanCong)</label><div class="repair-create-money-input"><input id="ChiPhiNhanCongHienThi" type="text" inputmode="numeric" autocomplete="off" class="form-control" /><input id="ChiPhiNhanCong" name="ChiPhiNhanCong" type="hidden" value="@Model.ChiPhiNhanCong.ToString(System.Globalization.CultureInfo.InvariantCulture)" /><span>₫</span></div><span asp-validation-for="ChiPhiNhanCong" class="text-danger"></span></div>
                         </div>
                         <div class="repair-create-total" aria-live="polite"><div><span class="repair-create-total-label">Tổng chi phí</span><span class="repair-create-total-caption">Chi phí linh kiện + chi phí nhân công</span></div><strong id="tongChiPhiHienThi">0 ₫</strong></div>
                     </section>
@@ -54,10 +54,17 @@
     @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
     <script>
         (() => {
-            const ketQua = document.getElementById("KetQua"), vungChiPhi = document.getElementById("vungChiPhi"), linhKien = document.getElementById("ChiPhiLinhKien"), nhanCong = document.getElementById("ChiPhiNhanCong"), tong = document.getElementById("tongChiPhiHienThi");
-            const capNhat = () => { const a = Number.parseFloat(linhKien?.value) || 0, b = Number.parseFloat(nhanCong?.value) || 0; if (tong) tong.textContent = new Intl.NumberFormat("vi-VN").format(a + b) + " ₫"; };
+            const ketQua = document.getElementById("KetQua"), vungChiPhi = document.getElementById("vungChiPhi"), linhKien = document.getElementById("ChiPhiLinhKien"), nhanCong = document.getElementById("ChiPhiNhanCong"), linhKienHienThi = document.getElementById("ChiPhiLinhKienHienThi"), nhanCongHienThi = document.getElementById("ChiPhiNhanCongHienThi"), tong = document.getElementById("tongChiPhiHienThi");
+            const docSoTien = (value) => { const raw = String(value ?? "").trim(); if (!raw) return 0; const normalized = raw.includes(",") ? raw.replace(/\./g, "").replace(",", ".") : raw; return Number(normalized) || 0; };
+            const dinhDang = (value) => value ? new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 }).format(value) : "";
+            const capNhatTien = (display, hidden) => { hidden.value = display.value.replace(/\D/g, ""); display.value = dinhDang(hidden.value); capNhat(); };
+            const capNhat = () => { const a = docSoTien(linhKien?.value), b = docSoTien(nhanCong?.value); if (tong) tong.textContent = new Intl.NumberFormat("vi-VN").format(a + b) + " ₫"; };
+            linhKienHienThi.value = dinhDang(docSoTien(linhKien.value));
+            nhanCongHienThi.value = dinhDang(docSoTien(nhanCong.value));
+            linhKienHienThi.addEventListener("input", () => capNhatTien(linhKienHienThi, linhKien));
+            nhanCongHienThi.addEventListener("input", () => capNhatTien(nhanCongHienThi, nhanCong));
             const capNhatVung = () => { const enabled = ketQua?.value === "Hoàn thành"; if (vungChiPhi) vungChiPhi.hidden = !enabled; vungChiPhi?.querySelectorAll("input").forEach(input => input.disabled = !enabled); capNhat(); };
-            ketQua?.addEventListener("change", capNhatVung); linhKien?.addEventListener("input", capNhat); nhanCong?.addEventListener("input", capNhat); capNhatVung();
+            ketQua?.addEventListener("change", capNhatVung); capNhatVung();
         })();
     </script>
 }
