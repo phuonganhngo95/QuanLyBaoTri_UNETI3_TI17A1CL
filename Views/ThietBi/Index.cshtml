@@ -170,9 +170,12 @@
 
 <h1>Danh sách thiết bị</h1>
 
+@if (ViewBag.LaNguoiDung != true)
+{
 <p>
     <a asp-action="Create" class="btn btn-primary">Thêm thiết bị</a>
 </p>
+}
 <table class="table">
     <thead>
         <tr>
@@ -245,9 +248,12 @@
             </td>
             
             <td>
-                <a asp-action="Edit" asp-route-mathietbi="@item.MaThietBi">Sửa</a> |
-                <a asp-action="Details" asp-route-mathietbi="@item.MaThietBi">Chi tiết</a> |
-                <a asp-action="Delete" asp-route-mathietbi="@item.MaThietBi">Xóa</a>
+                    <a asp-action="Details" asp-route-mathietbi="@item.MaThietBi" class="btn btn-sm btn-outline-secondary">Chi tiết</a>
+                    @if (ViewBag.LaNguoiDung != true)
+                    {
+                    <a asp-action="Edit" asp-route-mathietbi="@item.MaThietBi" class="btn btn-sm btn-outline-primary">Sửa</a>
+                    <a asp-action="Delete" asp-route-mathietbi="@item.MaThietBi" class="btn btn-sm btn-outline-danger">Xóa</a>
+                    }
             </td>
         </tr>
 }
