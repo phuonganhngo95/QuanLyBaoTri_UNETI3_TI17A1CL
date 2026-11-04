@@ -178,7 +178,8 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
                 return ChuyenDenDangNhap();
 
             var nguoiYeuCau = await _context.NguoiYeuCau
-                .FirstOrDefaultAsync(x => x.MaTaiKhoan == maTaiKhoan.Value);
+            .Include(x => x.TaiKhoan)
+            .FirstOrDefaultAsync(x => x.MaTaiKhoan == maTaiKhoan.Value);
 
             if (nguoiYeuCau == null)
                 return NotFound();
@@ -199,7 +200,11 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
             nguoiYeuCau.DonVi = model.DonVi?.Trim() ?? "";
             nguoiYeuCau.ChucVu = model.ChucVu?.Trim();
             nguoiYeuCau.SoDienThoai = model.SoDienThoai?.Trim();
-            nguoiYeuCau.Email = model.Email?.Trim();
+            // Email tài khoản là nguồn chuẩn, đồng bộ sang hồ sơ.
+            var emailMoi = model.Email?.Trim();
+
+            nguoiYeuCau.TaiKhoan.Email = emailMoi ?? "";
+            nguoiYeuCau.Email = emailMoi;
             nguoiYeuCau.ViTriLamViec = model.ViTriLamViec?.Trim();
 
             try
