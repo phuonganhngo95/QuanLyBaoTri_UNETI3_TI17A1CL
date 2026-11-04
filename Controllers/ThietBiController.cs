@@ -34,6 +34,33 @@ public class ThietBiController : Controller
             .Include(t => t.LoaiThietBi)
             .AsQueryable();
 
+        // Lấy vai trò tài khoản đang đăng nhập
+        var vaiTro = HttpContext.Session.GetString("VaiTro");
+
+        // Người dùng chỉ được xem thiết bị thuộc đơn vị của mình
+        if(vaiTro == "Người dùng")
+        {
+            var maTaiKhoan = HttpContext.Session.GetInt32("MaTaiKhoan");
+
+            if (maTaiKhoan == null)
+            {
+                return RedirectToAction("Login", "TaiKhoan");
+            }
+
+            var nguoiYeuCau = await _context.NguoiYeuCau
+                .AsNoTracking()
+                .FirstOrDefaultAsync(n => n.MaTaiKhoan == maTaiKhoan.Value);
+
+            if (nguoiYeuCau == null || string.IsNullOrWhiteSpace(nguoiYeuCau.DonVi))
+            {
+                danhSachThietBi = danhSachThietBi.Where(t => false);
+            }
+            else
+            {
+                danhSachThietBi = danhSachThietBi.Where(t => t.DonViQuanLy == nguoiYeuCau.DonVi);
+            }
+        }
+
         // Tìm theo tên thiết bị, số seri hoặc tên loại thiết bị bằng LINQ
         if (!string.IsNullOrWhiteSpace(tuKhoa))
         {
