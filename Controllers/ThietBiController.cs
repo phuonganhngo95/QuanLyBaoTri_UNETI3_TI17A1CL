@@ -209,6 +209,7 @@ public class ThietBiController : Controller
         ViewBag.TinhTrangBaoHanh = tinhTrangBaoHanh;
         ViewBag.SapXep = sapXep;
         ViewBag.TrangThai = trangThai;
+        ViewBag.LaNguoiDung = vaiTro == "Người dùng";
         ViewBag.TrangHienTai = trang;
         ViewBag.TongSoTrang = tongSoTrang;
         ViewBag.TongSoThietBi = tongSoThietBi;
