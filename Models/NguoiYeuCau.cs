@@ -27,9 +27,11 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Models
         public string DonVi { get; set; } = null!;
 
         [Display(Name = "Chức vụ")]
-        public string? ChucVu { get; set; } 
+        public string? ChucVu { get; set; }
 
-        [Phone(ErrorMessage = "Số điện thoại không hợp lệ")]
+        [Required(ErrorMessage = "Vui lòng nhập số điện thoại")]
+        [RegularExpression(@"^0\d{9}$",
+        ErrorMessage = "Số điện thoại phải có đúng 10 chữ số và bắt đầu bằng số 0")]
         [Display(Name = "Số điện thoại")]
         public string? SoDienThoai { get; set; }
 

@@ -5,7 +5,6 @@
 }
 
 <h1>Tạo yêu cầu sửa chữa</h1>
-
 <hr />
 
 <div class="row">
@@ -13,49 +12,69 @@
         <form asp-action="Create" method="post">
             @Html.AntiForgeryToken()
 
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
 
             <div class="form-group mb-3">
                 <label asp-for="MaThietBi" class="control-label">
                     Mã thiết bị
                 </label>
+
                 <select asp-for="MaThietBi"
                         asp-items="ViewBag.DanhSachThietBi"
-                        class="form-select">
+                        class="form-select"
+                        id="MaThietBi">
                     <option value="">-- Chọn thiết bị --</option>
                 </select>
 
                 <span asp-validation-for="MaThietBi"
                       class="text-danger"></span>
-                <span asp-validation-for="MaThietBi" class="text-danger"></span>
             </div>
 
             <div class="form-group mb-3">
                 <label asp-for="LoaiYeuCau" class="control-label">
                     Loại yêu cầu
                 </label>
-                <select asp-for="LoaiYeuCau" class="form-select">
+
+                <select asp-for="LoaiYeuCau"
+                        class="form-select"
+                        id="LoaiYeuCau">
                     <option value="">-- Chọn loại yêu cầu --</option>
                     <option value="Bảo hành">Bảo hành</option>
                     <option value="Sửa chữa">Sửa chữa</option>
                     <option value="Bảo trì định kỳ">Bảo trì định kỳ</option>
                 </select>
-                <span asp-validation-for="LoaiYeuCau" class="text-danger"></span>
+
+                <span asp-validation-for="LoaiYeuCau"
+                      class="text-danger"></span>
+
+                <small id="thongBaoBaoHanh"
+                       class="text-danger"
+                       style="display:none;">
+                    Thiết bị đã hết hạn bảo hành hoặc không có hạn bảo hành.
+                </small>
             </div>
 
             <div class="form-group mb-3">
                 <label asp-for="MoTaSuCo" class="control-label">
                     Mô tả sự cố
                 </label>
-                <textarea asp-for="MoTaSuCo" class="form-control" rows="4"
-                          placeholder="Mô tả sự cố, tối thiểu 10 ký tự"></textarea>
-                <span asp-validation-for="MoTaSuCo" class="text-danger"></span>
+
+                <textarea asp-for="MoTaSuCo"
+                          id="MoTaSuCo"
+                          class="form-control"
+                          rows="2"
+                          placeholder="Mô tả sự cố, tối thiểu 10 ký tự"
+                          style="resize:none; overflow:hidden;"></textarea>
+
+                <span asp-validation-for="MoTaSuCo"
+                      class="text-danger"></span>
             </div>
 
             <div class="form-group mb-3">
                 <label asp-for="MucDoUuTien" class="control-label">
                     Mức độ ưu tiên
                 </label>
+
                 <select asp-for="MucDoUuTien" class="form-select">
                     <option value="">-- Chọn mức độ ưu tiên --</option>
                     <option value="Thấp">Thấp</option>
@@ -63,13 +82,16 @@
                     <option value="Cao">Cao</option>
                     <option value="Khẩn cấp">Khẩn cấp</option>
                 </select>
-                <div asp-validation-summary="All" class="text-danger"></div>
+
+                <span asp-validation-for="MucDoUuTien"
+                      class="text-danger"></span>
             </div>
 
             <div class="form-group mb-3">
                 <button type="submit" class="btn btn-primary">
                     Gửi yêu cầu
                 </button>
+
                 <a asp-action="Index" class="btn btn-secondary">
                     Quay lại danh sách
                 </a>
@@ -82,4 +104,17 @@
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
+
+    <script>
+        // Tự động tăng chiều cao ô mô tả, không cho kéo giãn bằng chuột.
+        const moTa = document.getElementById("MoTaSuCo");
+
+        function dieuChinhChieuCao() {
+            moTa.style.height = "auto";
+            moTa.style.height = moTa.scrollHeight + "px";
+        }
+
+        moTa.addEventListener("input", dieuChinhChieuCao);
+        dieuChinhChieuCao();
+    </script>
 }
