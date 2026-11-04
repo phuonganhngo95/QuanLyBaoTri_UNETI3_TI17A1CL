@@ -658,6 +658,47 @@ body.qt-app {
     margin: 36px 0 12px;
 }
 
+.device-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.device-page-header h1 {
+    margin: 0 0 .3rem;
+    color: var(--qt-primary-dark);
+    font-size: clamp(1.35rem, 2vw, 1.8rem);
+    font-weight: 750;
+}
+
+.device-filter-heading {
+    margin: 1.25rem 0 .5rem;
+}
+
+.device-filter-panel {
+    padding: 1rem 1.1rem;
+}
+
+.device-filter-panel .form-label {
+    margin-bottom: .35rem;
+    color: #34466e;
+    font-size: .84rem;
+    font-weight: 650;
+}
+
+.device-filter-actions .btn {
+    white-space: nowrap;
+}
+
+@media (max-width: 575.98px) {
+    .device-page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
     .qt-panel-head .qt-section-title {
         margin: 0;
     }
