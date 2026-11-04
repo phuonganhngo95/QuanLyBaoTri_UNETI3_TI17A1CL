@@ -80,7 +80,9 @@ public class YeuCauSuaChuaController : Controller
     }
 
 
-    private async Task NapDanhSachThietBiAsync(NguoiYeuCau hoSo)
+    private async Task NapDanhSachThietBiAsync(
+    NguoiYeuCau hoSo,
+    int? maThietBiDaChon = null)
     {
         var trangThaiDangXuLy = new[]
         {
@@ -118,7 +120,9 @@ public class YeuCauSuaChuaController : Controller
         ViewBag.DanhSachThietBi = new SelectList(
             danhSachThietBi,
             "MaThietBi",
-            "TenHienThi");
+            "TenHienThi",
+            maThietBiDaChon
+        );
     }
 
 
@@ -202,10 +206,10 @@ public class YeuCauSuaChuaController : Controller
 
         if (hoSo == null)
         {
-            await NapDanhSachThietBiAsync(hoSo);
-            ModelState.AddModelError(string.Empty,
-                "Không tìm thấy hồ sơ người yêu cầu đang hoạt động.");
-            return View(yeucausuachua);
+            TempData["Loi"] =
+                "Không tìm thấy hồ sơ người yêu cầu đang hoạt động.";
+
+            return RedirectToAction("HoSoCuaToi", "NguoiYeuCau");
         }
 
         // Kiểm tra loại yêu cầu hợp lệ
@@ -251,6 +255,11 @@ public class YeuCauSuaChuaController : Controller
         // Chỉ cho phép tạo yêu cầu khi dữ liệu hợp lệ
         if (!ModelState.IsValid)
         {
+            await NapDanhSachThietBiAsync(
+                hoSo,
+                yeucausuachua.MaThietBi
+            );
+
             return View(yeucausuachua);
         }
 
@@ -264,27 +273,38 @@ public class YeuCauSuaChuaController : Controller
             ModelState.AddModelError(
                 nameof(yeucausuachua.MaThietBi),
                 "Thiết bị không tồn tại.");
+
+            await NapDanhSachThietBiAsync(hoSo);
             return View(yeucausuachua);
         }
 
         // Thiết bị phải thuộc cùng đơn vị và đang sử dụng
         if (thietBi.DonViQuanLy != hoSo.DonVi ||
-            thietBi.TrangThai != "Đang sử dụng")
+    thietBi.TrangThai != "Đang sử dụng")
         {
             ModelState.AddModelError(
                 nameof(yeucausuachua.MaThietBi),
                 "Thiết bị phải thuộc đơn vị của bạn và đang được sử dụng.");
+
+            await NapDanhSachThietBiAsync(hoSo);
             return View(yeucausuachua);
         }
 
         // Nếu là yêu cầu bảo hành, thiết bị phải còn hạn bảo hành
         if (yeucausuachua.LoaiYeuCau == "Bảo hành" &&
-            (!thietBi.HanBaoHanh.HasValue ||
-             thietBi.HanBaoHanh.Value.Date < DateTime.Today))
+    (!thietBi.HanBaoHanh.HasValue ||
+     thietBi.HanBaoHanh.Value.Date < DateTime.Today))
         {
             ModelState.AddModelError(
                 nameof(yeucausuachua.LoaiYeuCau),
-                "Thiết bị đã hết hạn bảo hành hoặc không có hạn bảo hành.");
+                "Thiết bị đã hết hạn bảo hành hoặc không có hạn bảo hành."
+            );
+
+            await NapDanhSachThietBiAsync(
+                hoSo,
+                yeucausuachua.MaThietBi
+            );
+
             return View(yeucausuachua);
         }
 
@@ -306,6 +326,8 @@ public class YeuCauSuaChuaController : Controller
             ModelState.AddModelError(
                 nameof(yeucausuachua.MaThietBi),
                 "Thiết bị đang có yêu cầu xử lý, không thể tạo yêu cầu mới.");
+
+            await NapDanhSachThietBiAsync(hoSo);
             return View(yeucausuachua);
         }
         var coLichChuaHoanThanh = await _context.LichSuaChua
