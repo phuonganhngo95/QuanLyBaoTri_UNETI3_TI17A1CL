@@ -1,45 +1,83 @@
-﻿@* Họ và tên: Ngô Phương Anh *@
+@* Họ và tên: Ngô Phương Anh *@
 @* Mã sinh viên: 23103100014 *@
 @* Nội dung thực hiện: Module 4 - Xét tiếp nhận/từ chối yêu cầu, điều kiện tiếp nhận và cảnh báo thiết bị hỏng lặp lại. *@
+@using QuanLyBaoTri_UNETI3_TI17A1CL.Constants
 @using QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels
 @model XetDuyetYeuCauViewModel
 @{
     ViewData["Title"] = "Xét duyệt yêu cầu #" + Model.MaYeuCau;
+    bool khanCap = YeuCauHienThi.LaKhanCap(Model.MucDoUuTien);
+    bool laBaoHanh = Model.LoaiYeuCau == HangSoNghiepVu.LoaiYeuCau.BaoHanh;
+    bool conHanLucGui = Model.HanBaoHanh.HasValue && Model.HanBaoHanh.Value.Date >= Model.NgayGui.Date;
+    int soDat = Model.DieuKien.Count(d => d.Dat);
 }
 
-<h2>Xét duyệt yêu cầu sửa chữa #@Model.MaYeuCau</h2>
+<div class="m4-page-header d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+    <div>
+        <h2>Xét duyệt yêu cầu sửa chữa #@Model.MaYeuCau</h2>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+            <span class="qt-pill @YeuCauHienThi.PillTrangThai(Model.TrangThaiHienTai)">@Model.TrangThaiHienTai</span>
+            @if (khanCap)
+            {
+                <span class="qt-pill tu-choi"><i class="bi bi-exclamation-octagon-fill"></i> Ưu tiên: @Model.MucDoUuTien</span>
+            }
+            else
+            {
+                <span class="qt-pill @YeuCauHienThi.PillUuTien(Model.MucDoUuTien)">Ưu tiên: @Model.MucDoUuTien</span>
+            }
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-sm btn-outline-primary" asp-action="ChiTiet" asp-route-id="@Model.MaYeuCau">Xem chi tiết</a>
+        <a class="btn btn-sm btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left"></i> Danh sách yêu cầu</a>
+    </div>
+</div>
 
+@if (khanCap)
+{
+    <div class="alert alert-danger mt-3 mb-0"><i class="bi bi-exclamation-octagon-fill"></i> <strong>Yêu cầu KHẨN CẤP</strong> - cần ưu tiên xét duyệt.</div>
+}
 @if (Model.CanhBaoThanhLy)
 {
     <div class="alert alert-warning mt-3 mb-0">
         <i class="bi bi-exclamation-triangle-fill"></i>
         <strong>Cảnh báo thiết bị hỏng lặp lại:</strong> thiết bị đã sửa chữa Hoàn thành <strong>@Model.SoLanSuaThanhCong12Thang lần</strong>
         trong 12 tháng gần nhất. Đề nghị cân nhắc thay thế hoặc thanh lý. Hệ thống không tự động đổi trạng thái thiết bị.
+        <a class="alert-link ms-1" asp-action="ThietBiHongLap">Xem danh sách thiết bị hỏng lặp lại</a>
     </div>
 }
 
 <div class="row g-3 mt-1">
     <div class="col-lg-6">
         <div class="qt-panel h-100">
-            <h3 class="qt-section-title fs-6 mt-3 mb-3">Thông tin yêu cầu</h3>
+            <h3 class="qt-section-title fs-6 mt-3 mb-3"><i class="bi bi-clipboard2-pulse"></i> Thông tin yêu cầu</h3>
             <dl class="row mb-0">
                 <dt class="col-sm-4">Người yêu cầu</dt>
                 <dd class="col-sm-8">@Model.HoTenNguoiYeuCau (@Model.DonViNguoiYeuCau)</dd>
                 <dt class="col-sm-4">Loại yêu cầu</dt>
                 <dd class="col-sm-8">@Model.LoaiYeuCau</dd>
                 <dt class="col-sm-4">Mức ưu tiên</dt>
-                <dd class="col-sm-8"><span class="qt-pill @YeuCauHienThi.PillUuTien(Model.MucDoUuTien)">@Model.MucDoUuTien</span></dd>
+                <dd class="col-sm-8">
+                    @if (khanCap)
+                    {
+                        <span class="qt-pill tu-choi"><i class="bi bi-exclamation-octagon-fill"></i> @Model.MucDoUuTien</span>
+                    }
+                    else
+                    {
+                        <span class="qt-pill @YeuCauHienThi.PillUuTien(Model.MucDoUuTien)">@Model.MucDoUuTien</span>
+                    }
+                </dd>
                 <dt class="col-sm-4">Ngày gửi</dt>
                 <dd class="col-sm-8">@Model.NgayGui.ToString("dd/MM/yyyy HH:mm")</dd>
                 <dt class="col-sm-4">Mô tả sự cố</dt>
-                <dd class="col-sm-8" style="white-space: pre-wrap">@Model.MoTaSuCo</dd>
+                <dd class="col-sm-8 text-break" style="white-space: pre-wrap">@Model.MoTaSuCo</dd>
             </dl>
         </div>
     </div>
     <div class="col-lg-6">
         <div class="qt-panel h-100">
-            <h3 class="qt-section-title fs-6 mt-3 mb-3">Thiết bị &amp; bảo hành</h3>
-            <dl class="row mb-0">
+            <h3 class="qt-section-title fs-6 mt-3 mb-3"><i class="bi bi-pc-display"></i> Thiết bị &amp; bảo hành</h3>
+            <dl class="row mb-2">
                 <dt class="col-sm-4">Thiết bị</dt>
                 <dd class="col-sm-8">@Model.TenThietBi</dd>
                 <dt class="col-sm-4">Số seri</dt>
@@ -48,25 +86,46 @@
                 <dd class="col-sm-8">@Model.TrangThaiThietBi</dd>
                 <dt class="col-sm-4">Hạn bảo hành</dt>
                 <dd class="col-sm-8">@(Model.HanBaoHanh?.ToString("dd/MM/yyyy") ?? "Không rõ")</dd>
-                <dt class="col-sm-4">Bảo hành</dt>
-                <dd class="col-sm-8">
-                    @if (Model.ConBaoHanh)
-                    {
-                        <span class="qt-pill xong">Còn bảo hành (còn @Model.SoNgayBaoHanhConLai ngày)</span>
-                    }
-                    else
-                    {
-                        <span class="qt-pill tu-choi">Đã hết hạn bảo hành</span>
-                    }
-                </dd>
             </dl>
+
+            @* So sánh hạn bảo hành với ngày gửi và ngày xét (mục 8.3) *@
+            @if (!Model.HanBaoHanh.HasValue)
+            {
+                <div class="alert alert-secondary mb-2">
+                    <i class="bi bi-question-circle"></i> Thiết bị không có thông tin hạn bảo hành.
+                    @if (laBaoHanh) { <strong> Yêu cầu loại Bảo hành không thể tiếp nhận.</strong> }
+                </div>
+            }
+            else
+            {
+                <div class="alert @(Model.ConBaoHanh ? "alert-success" : "alert-danger") mb-2">
+                    <div>
+                        <i class="bi @(Model.ConBaoHanh ? "bi-shield-check" : "bi-shield-x")"></i>
+                        <strong>Hôm nay (@DateTime.Today.ToString("dd/MM/yyyy")):</strong>
+                        @if (Model.ConBaoHanh) { <text>còn bảo hành, còn @Model.SoNgayBaoHanhConLai ngày.</text> }
+                        else { <text>đã hết hạn bảo hành, quá @(-Model.SoNgayBaoHanhConLai) ngày.</text> }
+                    </div>
+                    <div class="small mt-1">
+                        Tại ngày gửi (@Model.NgayGui.ToString("dd/MM/yyyy")): @(conHanLucGui ? "bảo hành còn hạn" : "bảo hành đã hết hạn").
+                        @if (laBaoHanh && !Model.ConBaoHanh)
+                        {
+                            <strong> Yêu cầu Bảo hành phải còn hạn tại thời điểm tiếp nhận nên không thể tiếp nhận.</strong>
+                        }
+                    </div>
+                </div>
+            }
+            <div class="small text-muted">
+                Đã sửa chữa Hoàn thành <strong>@Model.SoLanSuaThanhCong12Thang</strong> lần trong 12 tháng gần nhất.
+            </div>
         </div>
     </div>
 </div>
 
 <div class="qt-panel-head">
     <h2 class="qt-section-title">Điều kiện trước khi tiếp nhận</h2>
-    <span class="qt-pill @(Model.DatDuDieuKien ? "xong" : "tu-choi")">@(Model.DatDuDieuKien ? "Đạt đủ điều kiện" : "Chưa đạt điều kiện")</span>
+    <span class="qt-pill @(Model.DatDuDieuKien ? "xong" : "tu-choi")">
+        @(Model.DatDuDieuKien ? "Đạt đủ điều kiện" : $"Chưa đạt điều kiện ({soDat}/{Model.DieuKien.Count})")
+    </span>
 </div>
 <div class="qt-panel">
     <table class="table align-middle">
@@ -127,33 +186,50 @@
     <h2 class="qt-section-title">Quyết định xử lý</h2>
 </div>
 <div class="qt-panel pt-3">
-    <form asp-action="XetDuyet" method="post">
+    <form asp-action="XetDuyet" method="post" data-confirm-decision>
         <input type="hidden" asp-for="MaYeuCau" />
-        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 
         <div class="mb-3">
             <label asp-for="QuyetDinh" class="form-label fw-semibold"></label>
-            <div class="d-flex gap-4">
-                <div class="form-check">
-                    <input class="form-check-input" type="radio" asp-for="QuyetDinh" value="Đã tiếp nhận" id="tiepNhan" disabled="@(!Model.DatDuDieuKien)" />
-                    <label class="form-check-label" for="tiepNhan">Tiếp nhận yêu cầu</label>
-                </div>
-                <div class="form-check">
-                    <input class="form-check-input" type="radio" asp-for="QuyetDinh" value="Từ chối" id="tuChoi" />
-                    <label class="form-check-label" for="tuChoi">Từ chối yêu cầu</label>
-                </div>
+            <div class="d-grid gap-2">
+                <label class="form-check border rounded p-3" for="tiepNhan">
+                    <input type="radio" asp-for="QuyetDinh" value="@HangSoNghiepVu.TrangThaiYeuCau.DaTiepNhan" id="tiepNhan" disabled="@(!Model.DatDuDieuKien)" />
+                    <span class="ms-2">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        <span>
+                            <span class="fw-semibold d-block">Tiếp nhận yêu cầu</span>
+                            <span class="small text-muted">Chuyển sang <strong>Đã tiếp nhận</strong>, sau đó mới được lập lịch sửa chữa.</span>
+                        </span>
+                    </span>
+                </label>
+                <label class="form-check border rounded p-3" for="tuChoi">
+                    <input type="radio" asp-for="QuyetDinh" value="@HangSoNghiepVu.TrangThaiYeuCau.TuChoi" id="tuChoi" />
+                    <span class="ms-2">
+                        <i class="bi bi-x-circle-fill text-danger me-2"></i>
+                        <span>
+                            <span class="fw-semibold d-block">Từ chối yêu cầu</span>
+                            <span class="small text-muted">Chuyển sang <strong>Từ chối</strong>, không thể lập lịch sửa chữa. Cần ghi rõ lý do.</span>
+                        </span>
+                    </span>
+                </label>
             </div>
             @if (!Model.DatDuDieuKien)
             {
-                <div class="small text-danger mt-1">Yêu cầu chưa đạt điều kiện tiếp nhận (xem bảng trên), chỉ có thể từ chối.</div>
+                <div class="small text-danger mt-2"><i class="bi bi-info-circle"></i> Yêu cầu chưa đạt điều kiện tiếp nhận (xem bảng trên), chỉ có thể từ chối.</div>
             }
-            <span asp-validation-for="QuyetDinh" class="text-danger"></span>
+            <span asp-validation-for="QuyetDinh" class="text-danger d-block mt-1"></span>
         </div>
 
         <div class="mb-3">
             <label asp-for="NhanXetTiepNhan" class="form-label fw-semibold"></label>
-            <textarea asp-for="NhanXetTiepNhan" class="form-control" rows="4" placeholder="Nhập nhận xét tiếp nhận hoặc lý do từ chối..."></textarea>
-            <span asp-validation-for="NhanXetTiepNhan" class="text-danger"></span>
+            <textarea asp-for="NhanXetTiepNhan" class="form-control" rows="4" maxlength="500"
+                      placeholder="Nhập nhận xét tiếp nhận hoặc lý do từ chối (3 - 500 ký tự)..."></textarea>
+            <div class="d-flex justify-content-between">
+                <span asp-validation-for="NhanXetTiepNhan" class="text-danger"></span>
+                <span id="tn-dem-nhanxet" class="small text-muted ms-auto"></span>
+            </div>
+            <div class="form-text">Ngày xử lý do hệ thống tự ghi nhận khi bạn lưu; không thể nhập tay.</div>
         </div>
 
         <div class="d-flex justify-content-between">
@@ -167,4 +243,25 @@
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
+    <script>
+        (() => {
+            const form = document.querySelector('form[data-confirm-decision]');
+            const textarea = form?.querySelector('textarea[name="NhanXetTiepNhan"]');
+            const counter = document.getElementById('tn-dem-nhanxet');
+            if (!form || !textarea || !counter) return;
+            const updateCounter = () => { counter.textContent = `${textarea.value.length} / 500 ký tự`; };
+            textarea.addEventListener('input', updateCounter);
+            updateCounter();
+            form.addEventListener('submit', event => {
+                const decision = form.querySelector('input[name="QuyetDinh"]:checked');
+                if (!decision || textarea.value.trim().length < 3) return;
+                if (window.jQuery && window.jQuery.fn.valid && !window.jQuery(form).valid()) return;
+                const accept = decision.value === 'Đã tiếp nhận';
+                const message = accept
+                    ? 'Xác nhận TIẾP NHẬN yêu cầu này?\nSau khi lưu sẽ không thể xét lại.'
+                    : 'Xác nhận TỪ CHỐI yêu cầu này?\nYêu cầu bị từ chối sẽ không thể lập lịch sửa chữa và không thể xét lại.';
+                if (!window.confirm(message)) event.preventDefault();
+            });
+        })();
+    </script>
 }

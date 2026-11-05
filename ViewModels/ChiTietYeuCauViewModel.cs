@@ -57,6 +57,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels
     /// <summary>Cảnh báo tải công việc của một kỹ thuật viên (Module 5 gọi khi lập lịch).</summary>
     public class CanhBaoTaiKyThuatVien
     {
+        public int MaKyThuatVien { get; set; }
         public string KyThuatVien { get; set; } = string.Empty;
         public int SoCongViecDangXuLy { get; set; }
         public int Nguong { get; set; }
@@ -109,5 +110,8 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels
         public bool CoTheXetDuyet { get; set; }
         public bool CoTheLapLich { get; set; }
         public bool CoTheNhapKetQua { get; set; }
+
+        // Tải công việc của các kỹ thuật viên: chỉ nạp khi yêu cầu sắp được lập lịch (CoTheLapLich)
+        public TaiCongViecViewModel? TaiKyThuatVien { get; set; }
     }
 }

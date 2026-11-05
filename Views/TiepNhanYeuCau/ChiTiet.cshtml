@@ -1,4 +1,4 @@
-﻿@* Họ và tên: Ngô Phương Anh *@
+@* Họ và tên: Ngô Phương Anh *@
 @* Mã sinh viên: 23103100014 *@
 @* Nội dung thực hiện: Module 4 - Xem chi tiết yêu cầu: thiết bị, bảo hành, lịch sửa chữa, kết quả và lịch sử thiết bị. *@
 @using QuanLyBaoTri_UNETI3_TI17A1CL.Services
@@ -8,12 +8,30 @@
 @{
     ViewData["Title"] = $"Yêu cầu #{Model.MaYeuCau}";
     bool khanCap = YeuCauHienThi.LaKhanCap(Model.MucDoUuTien);
+    bool dangXuLy = HangSoNghiepVu.TrangThaiYeuCau.DangXuLy.Contains(Model.TrangThai);
+    int buoc = YeuCauHienThi.ChiSoBuoc(Model.TrangThai);          // -1: đã rẽ nhánh (Từ chối / Đã hủy)
+    bool khongSuaDuoc = Model.TrangThai == HangSoNghiepVu.TrangThaiYeuCau.KhongSuaDuoc;
 }
 
-<h2>Yêu cầu sửa chữa #@Model.MaYeuCau</h2>
-<div class="d-flex flex-wrap gap-2 mt-2">
-    <span class="qt-pill @YeuCauHienThi.PillTrangThai(Model.TrangThai)">@Model.TrangThai</span>
-    <span class="qt-pill @YeuCauHienThi.PillUuTien(Model.MucDoUuTien)">Ưu tiên: @Model.MucDoUuTien</span>
+<div class="m4-page-header d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+    <div>
+        <h2>Yêu cầu sửa chữa #@Model.MaYeuCau</h2>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+            <span class="qt-pill @YeuCauHienThi.PillTrangThai(Model.TrangThai)">@Model.TrangThai</span>
+            @if (khanCap)
+            {
+                <span class="qt-pill tu-choi"><i class="bi bi-exclamation-octagon-fill"></i> Ưu tiên: @Model.MucDoUuTien</span>
+            }
+            else
+            {
+                <span class="qt-pill @YeuCauHienThi.PillUuTien(Model.MucDoUuTien)">Ưu tiên: @Model.MucDoUuTien</span>
+            }
+            <span class="qt-pill tiep-nhan">@Model.LoaiYeuCau</span>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-sm btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left"></i> Danh sách yêu cầu</a>
+    </div>
 </div>
 
 @if (TempData["SuccessMessage"] != null)
@@ -24,36 +42,74 @@
 {
     <div class="alert alert-danger mt-3 mb-0"><i class="bi bi-exclamation-triangle-fill"></i> @TempData["ErrorMessage"]</div>
 }
-@if (khanCap && HangSoNghiepVu.TrangThaiYeuCau.DangXuLy.Contains(Model.TrangThai))
+@if (khanCap && dangXuLy)
 {
     <div class="alert alert-danger mt-3 mb-0"><i class="bi bi-exclamation-octagon-fill"></i> <strong>Yêu cầu KHẨN CẤP</strong> - cần ưu tiên xử lý.</div>
 }
 @if (Model.CanhBaoHongLap is { CanhBao: true } canhBao)
 {
-    <div class="alert alert-warning mt-3 mb-0"><i class="bi bi-exclamation-triangle-fill"></i> <strong>@canhBao.ThongBao</strong></div>
+    <div class="alert alert-warning mt-3 mb-0">
+        <i class="bi bi-exclamation-triangle-fill"></i> <strong>@canhBao.ThongBao</strong>
+        <a class="alert-link ms-1" asp-action="ThietBiHongLap">Xem danh sách thiết bị hỏng lặp lại</a>
+    </div>
 }
+
+@* ---------- Luồng trạng thái ---------- *@
+<div class="qt-panel-head">
+    <h2 class="qt-section-title">Luồng trạng thái</h2>
+</div>
+<div class="qt-panel py-3">
+    <ol class="list-group list-group-horizontal-md flex-wrap" aria-label="Luồng trạng thái yêu cầu">
+        @if (buoc >= 0)
+        {
+            for (int i = 0; i < YeuCauHienThi.CacBuocLuong.Length; i++)
+            {
+                string lop = i < buoc ? "done" : i == buoc ? (khongSuaDuoc ? "fail" : (buoc == 4 ? "done" : "current")) : "";
+                <li class="list-group-item flex-fill @(i < buoc ? "list-group-item-success" : i == buoc ? (khongSuaDuoc ? "list-group-item-danger" : "list-group-item-primary") : "")" @(i == buoc ? "aria-current=step" : "")>@YeuCauHienThi.TenBuoc(i, Model.TrangThai)</li>
+            }
+        }
+        else
+        {
+            @* Rẽ nhánh: Chờ tiếp nhận -> Từ chối, hoặc trạng thái phù hợp -> Đã hủy *@
+            <li class="list-group-item flex-fill list-group-item-success">@HangSoNghiepVu.TrangThaiYeuCau.ChoTiepNhan</li>
+            <li class="list-group-item flex-fill list-group-item-danger" aria-current="step">@Model.TrangThai</li>
+        }
+    </ol>
+    <hr class="my-3" />
+    <div class="small text-muted">
+        Luồng: Chờ tiếp nhận → Đã tiếp nhận → Chờ sửa chữa → Đã sửa chữa → Hoàn thành / Không sửa được. Nhánh khác: Chờ tiếp nhận → Từ chối; hoặc trạng thái phù hợp → Đã hủy.
+        @if (Model.TrangThaiKeTiep.Count > 0)
+        {
+            <div class="mt-1">Từ "<strong>@Model.TrangThai</strong>" chỉ có thể chuyển sang: <strong>@string.Join(", ", Model.TrangThaiKeTiep)</strong>.</div>
+        }
+        else
+        {
+            <div class="mt-1">"<strong>@Model.TrangThai</strong>" là trạng thái cuối, không thể chuyển tiếp.</div>
+        }
+    </div>
+</div>
 
 <div class="row g-3 mt-1">
     <div class="col-lg-6">
         <div class="qt-panel h-100">
-            <h3 class="qt-section-title fs-6 mt-3 mb-3">Thông tin yêu cầu</h3>
+            <h3 class="qt-section-title fs-6 mt-3 mb-3"><i class="bi bi-clipboard2-pulse"></i> Thông tin yêu cầu</h3>
             <dl class="row mb-0">
                 <dt class="col-sm-4">Loại yêu cầu</dt>
                 <dd class="col-sm-8">@Model.LoaiYeuCau</dd>
                 <dt class="col-sm-4">Ngày gửi</dt>
                 <dd class="col-sm-8">@Model.NgayGui.ToString("dd/MM/yyyy HH:mm")</dd>
                 <dt class="col-sm-4">Mô tả sự cố</dt>
-                <dd class="col-sm-8" style="white-space: pre-wrap">@Model.MoTaSuCo</dd>
+                <dd class="col-sm-8 text-break" style="white-space: pre-wrap">@Model.MoTaSuCo</dd>
                 <dt class="col-sm-4">Ngày xử lý</dt>
                 <dd class="col-sm-8">@(Model.NgayXuLy?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa xử lý")</dd>
                 <dt class="col-sm-4">Nhận xét</dt>
-                <dd class="col-sm-8" style="white-space: pre-wrap">@(string.IsNullOrWhiteSpace(Model.NhanXetTiepNhan) ? "—" : Model.NhanXetTiepNhan)</dd>
+                <dd class="col-sm-8 text-break" style="white-space: pre-wrap">@(string.IsNullOrWhiteSpace(Model.NhanXetTiepNhan) ? "—" : Model.NhanXetTiepNhan)</dd>
             </dl>
         </div>
     </div>
     <div class="col-lg-6">
         <div class="qt-panel h-100">
-            <h3 class="qt-section-title fs-6 mt-3 mb-3">Người yêu cầu</h3>
+            <h3 class="qt-section-title fs-6 mt-3 mb-3"><i class="bi bi-person-badge"></i> Người yêu cầu</h3>
             <dl class="row mb-0">
                 <dt class="col-sm-4">Họ tên</dt>
                 <dd class="col-sm-8">@Model.HoTenNguoiYeuCau</dd>
@@ -72,7 +128,7 @@
     </div>
     <div class="col-12">
         <div class="qt-panel">
-            <h3 class="qt-section-title fs-6 mt-3 mb-3">Thiết bị &amp; bảo hành</h3>
+            <h3 class="qt-section-title fs-6 mt-3 mb-3"><i class="bi bi-pc-display"></i> Thiết bị &amp; bảo hành</h3>
             <dl class="row mb-0">
                 <dt class="col-sm-3">Thiết bị</dt>
                 <dd class="col-sm-9">@Model.TenThietBi (@Model.TenLoaiThietBi) · Seri: @Model.SoSeri</dd>
@@ -132,8 +188,14 @@
                     case HangSoNghiepVu.TrangThaiYeuCau.DaHuy:
                         <text>Yêu cầu đã bị hủy.</text>
                         break;
+                    case HangSoNghiepVu.TrangThaiYeuCau.DaTiepNhan:
+                        <text>Yêu cầu đã tiếp nhận và đã có lịch sửa chữa đang hiệu lực.</text>
+                        break;
                     case HangSoNghiepVu.TrangThaiYeuCau.ChoSuaChua:
                         <text>Yêu cầu đang chờ sửa chữa theo lịch, chưa thể nhập kết quả.</text>
+                        break;
+                    case HangSoNghiepVu.TrangThaiYeuCau.DaSuaChua:
+                        <text>Yêu cầu đã sửa chữa và đã có kết quả cuối cùng.</text>
                         break;
                     case HangSoNghiepVu.TrangThaiYeuCau.HoanThanh:
                     case HangSoNghiepVu.TrangThaiYeuCau.KhongSuaDuoc:
@@ -145,21 +207,51 @@
                 }
             </span>
         }
-        <a class="btn btn-outline-secondary ms-auto" asp-action="Index"><i class="bi bi-arrow-left"></i> Danh sách yêu cầu</a>
-    </div>
-    <hr />
-    <div class="small text-muted">
-        Luồng: Chờ tiếp nhận → Đã tiếp nhận → Chờ sửa chữa → Đã sửa chữa → Hoàn thành / Không sửa được.
-        @if (Model.TrangThaiKeTiep.Count > 0)
-        {
-            <span>Từ "@Model.TrangThai" có thể chuyển sang: <strong>@string.Join(", ", Model.TrangThaiKeTiep)</strong>.</span>
-        }
-        else
-        {
-            <span>"@Model.TrangThai" là trạng thái cuối.</span>
-        }
     </div>
 </div>
+
+@* ---------- 8.5: tải công việc kỹ thuật viên - chỉ hiện khi yêu cầu sắp được lập lịch ---------- *@
+@if (Model.TaiKyThuatVien is { } tai)
+{
+    <div class="qt-panel-head">
+        <h2 class="qt-section-title">Tải công việc kỹ thuật viên (trước khi lập lịch)</h2>
+        <a class="btn btn-sm btn-outline-primary" asp-action="TaiCongViec"><i class="bi bi-speedometer2"></i> Xem đầy đủ</a>
+    </div>
+    <div class="qt-panel py-3">
+        <p class="small text-muted">
+            Mức quy định: tối đa <strong>@tai.NguongCongViec</strong> yêu cầu <em>Chờ sửa chữa</em> cho mỗi kỹ thuật viên.
+            Kỹ thuật viên đã đủ mức sẽ được cảnh báo khi lập thêm lịch.
+        </p>
+        <div class="row g-2 mb-3">
+            @foreach (var k in tai.KyThuatViens)
+            {
+                bool sapDay = !k.VuotMuc && k.SoCongViecDangXuLy == tai.NguongCongViec - 1;
+                int pt = Math.Min(100, k.SoCongViecDangXuLy * 100 / Math.Max(1, tai.NguongCongViec));
+                <div class="col-md-6 col-xl-4">
+                    <div class="card p-3 h-100">
+                        <div>
+                            <div class="fw-semibold">@k.KyThuatVien</div>
+                            <div class="small @(k.VuotMuc ? "text-danger" : sapDay ? "text-warning-emphasis" : "text-muted")">
+                                @if (k.VuotMuc) { <text><i class="bi bi-exclamation-triangle-fill"></i> Đã đủ việc - lập thêm sẽ vượt mức</text> }
+                                else if (sapDay) { <text>Sắp đầy - còn nhận được 1 việc</text> }
+                                else { <text>Còn nhận được @(tai.NguongCongViec - k.SoCongViecDangXuLy) việc</text> }
+                            </div>
+                        </div>
+                        <div class="text-end" style="min-width: 110px">
+                            <div class="fw-semibold">@k.SoCongViecDangXuLy / @tai.NguongCongViec</div>
+                            <div class="progress"><div class="progress-bar" style="width: @(pt)%"></div></div>
+                        </div>
+                    </div>
+                </div>
+            }
+            @if (!tai.KyThuatViens.Any())
+            {
+                <div class="col-12 text-muted">Chưa có kỹ thuật viên nào được phân lịch.</div>
+            }
+        </div>
+        <partial name="_KiemTraTaiKtv" model="tai.KyThuatViens" />
+    </div>
+}
 
 @if (Model.CacLich.Count > 0)
 {
@@ -194,9 +286,9 @@
             <dt class="col-sm-3">Kết quả</dt>
             <dd class="col-sm-9">@Model.KetQua.KetQua</dd>
             <dt class="col-sm-3">Nguyên nhân</dt>
-            <dd class="col-sm-9" style="white-space: pre-wrap">@Model.KetQua.NguyenNhan</dd>
+            <dd class="col-sm-9 text-break" style="white-space: pre-wrap">@Model.KetQua.NguyenNhan</dd>
             <dt class="col-sm-3">Cách khắc phục</dt>
-            <dd class="col-sm-9" style="white-space: pre-wrap">@Model.KetQua.CachKhacPhuc</dd>
+            <dd class="col-sm-9 text-break" style="white-space: pre-wrap">@Model.KetQua.CachKhacPhuc</dd>
             <dt class="col-sm-3">Chi phí</dt>
             <dd class="col-sm-9">
                 Linh kiện @YeuCauHienThi.TienTe(Model.KetQua.ChiPhiLinhKien) + nhân công @YeuCauHienThi.TienTe(Model.KetQua.ChiPhiNhanCong)
@@ -240,3 +332,6 @@
         </div>
     }
 </div>
+
+@section Scripts {
+}

@@ -15,7 +15,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services
         Task<ThietBiHongLapViewModel> GetThietBiHongLapAsync();
 
         // Module 5 gọi khi lập lịch: cảnh báo nếu kỹ thuật viên đã đủ/vượt mức công việc quy định
-        Task<CanhBaoTaiKyThuatVien> KiemTraTaiKyThuatVienAsync(string kyThuatVien);
+        Task<CanhBaoTaiKyThuatVien> KiemTraTaiKyThuatVienAsync(int maKyThuatVien);
 
         // Cảnh báo thiết bị hỏng từ 03 lần trở lên trong 12 tháng gần nhất
         Task<CanhBaoThietBiHongLap> KiemTraThietBiHongLapAsync(int maThietBi);

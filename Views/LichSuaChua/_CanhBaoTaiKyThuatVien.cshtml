@@ -1,0 +1,53 @@
+@* Cảnh báo tải KTV bằng Bootstrap và script đặt ngay trong View để không cần tệp CSS/JS riêng. *@
+<div id="kiemTraTaiKyThuatVien"
+     data-url="@Url.Action("KiemTraTaiKyThuatVien", "TiepNhanYeuCau")"
+     class="mt-2"
+     aria-live="polite"></div>
+
+<script>
+    (() => {
+        const chonKtv = document.getElementById("MaKyThuatVien");
+        const vungCanhBao = document.getElementById("kiemTraTaiKyThuatVien");
+        if (!chonKtv || !vungCanhBao) return;
+
+        function hienCanhBao(className, message) {
+            const alert = document.createElement("div");
+            alert.className = `alert ${className} py-2 mb-0`;
+            alert.setAttribute("role", "status");
+            alert.textContent = message;
+            vungCanhBao.replaceChildren(alert);
+        }
+
+        async function kiemTraTai() {
+            const maKyThuatVien = chonKtv.value;
+            vungCanhBao.replaceChildren();
+            if (!maKyThuatVien) return;
+
+            try {
+                const url = `${vungCanhBao.dataset.url}?maKyThuatVien=${encodeURIComponent(maKyThuatVien)}`;
+                const response = await fetch(url, {
+                    headers: { Accept: "application/json" },
+                    credentials: "same-origin"
+                });
+                if (!response.ok || !(response.headers.get("content-type") || "").includes("json")) {
+                    throw new Error("Không nhận được kết quả kiểm tra tải.");
+                }
+
+                const data = await response.json();
+                if (data.vuotMuc) {
+                    hienCanhBao("alert-danger", data.thongBao || "Kỹ thuật viên đã đạt ngưỡng tải công việc.");
+                } else {
+                    hienCanhBao(
+                        "alert-success",
+                        `Kỹ thuật viên ${data.kyThuatVien} đang xử lý ${data.soCongViecDangXuLy}/${data.nguong} yêu cầu.`
+                    );
+                }
+            } catch {
+                hienCanhBao("alert-warning", "Không kiểm tra được tải công việc. Vui lòng thử lại.");
+            }
+        }
+
+        chonKtv.addEventListener("change", kiemTraTai);
+        if (chonKtv.value) kiemTraTai();
+    })();
+</script>

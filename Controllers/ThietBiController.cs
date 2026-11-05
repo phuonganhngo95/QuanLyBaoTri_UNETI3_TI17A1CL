@@ -34,6 +34,33 @@ public class ThietBiController : Controller
             .Include(t => t.LoaiThietBi)
             .AsQueryable();
 
+        // Lấy vai trò tài khoản đang đăng nhập
+        var vaiTro = HttpContext.Session.GetString("VaiTro");
+
+        // Người dùng chỉ được xem thiết bị thuộc đơn vị của mình
+        if(vaiTro == "Người dùng")
+        {
+            var maTaiKhoan = HttpContext.Session.GetInt32("MaTaiKhoan");
+
+            if (maTaiKhoan == null)
+            {
+                return RedirectToAction("Login", "TaiKhoan");
+            }
+
+            var nguoiYeuCau = await _context.NguoiYeuCau
+                .AsNoTracking()
+                .FirstOrDefaultAsync(n => n.MaTaiKhoan == maTaiKhoan.Value);
+
+            if (nguoiYeuCau == null || string.IsNullOrWhiteSpace(nguoiYeuCau.DonVi))
+            {
+                danhSachThietBi = danhSachThietBi.Where(t => false);
+            }
+            else
+            {
+                danhSachThietBi = danhSachThietBi.Where(t => t.DonViQuanLy == nguoiYeuCau.DonVi);
+            }
+        }
+
         // Tìm theo tên thiết bị, số seri hoặc tên loại thiết bị bằng LINQ
         if (!string.IsNullOrWhiteSpace(tuKhoa))
         {
@@ -181,6 +208,8 @@ public class ThietBiController : Controller
         ViewBag.NhaSanXuat = nhaSanXuat;
         ViewBag.TinhTrangBaoHanh = tinhTrangBaoHanh;
         ViewBag.SapXep = sapXep;
+        ViewBag.TrangThai = trangThai;
+        ViewBag.LaNguoiDung = vaiTro == "Người dùng";
         ViewBag.TrangHienTai = trang;
         ViewBag.TongSoTrang = tongSoTrang;
         ViewBag.TongSoThietBi = tongSoThietBi;
@@ -212,9 +241,10 @@ public class ThietBiController : Controller
     // GET: THIETBIS/Create
     public async Task<IActionResult> Create()
     {
-        await NapDanhSachLoaiThietBi(chiLayDangSuDung: true);
+        await NapDanhSachLoaiThietBi();
+        await NapDanhSachGoiYAsync();
 
-        return View(new ThietBi());
+        return View();
     }
 
     // POST: THIETBIS/Create
@@ -227,19 +257,11 @@ public class ThietBiController : Controller
           "HanBaoHanh,DonViQuanLy,ViTriLapDat,MoTaThongSo,GhiChu,TrangThai")]
     ThietBi thietbi)
     {
-        // Kiểm tra loại thiết bị có tồn tại và đang sử dụng không
-        var loaiHopLe = await _context.LoaiThietBi
-            .AnyAsync(l =>
-                l.MaLoaiThietBi == thietbi.MaLoaiThietBi &&
-                l.TrangThai == "Đang sử dụng");
-
-        if (!loaiHopLe)
+        if (await _context.ThietBi.AnyAsync(t => t.SoSeri == thietbi.SoSeri))
         {
-            ModelState.AddModelError(
-                nameof(thietbi.MaLoaiThietBi),
-                "Loại thiết bị đã ngừng sử dụng hoặc không tồn tại. Vui lòng chọn loại khác.");
+            ModelState.AddModelError(nameof(thietbi.SoSeri),
+                "Số seri này đã tồn tại. Vui lòng nhập số seri khác.");
         }
-
         if (ModelState.IsValid)
         {
             _context.Add(thietbi);
@@ -249,9 +271,8 @@ public class ThietBiController : Controller
 
             return RedirectToAction(nameof(Index));
         }
-
-        await NapDanhSachLoaiThietBi(chiLayDangSuDung: true);
-
+        await NapDanhSachLoaiThietBi(thietbi.MaLoaiThietBi);
+        await NapDanhSachGoiYAsync();
         return View(thietbi);
     }
 
@@ -400,15 +421,37 @@ public class ThietBiController : Controller
         var danhSachLoai = await query
             .OrderBy(loai => loai.TenLoaiThietBi)
             .ToListAsync();
+        var selectList = new SelectList(danhSachLoai,
+            "MaLoaiThietBi", "TenLoaiThietBi", maLoaiDaChon);
 
-        ViewBag.DanhSachLoaiThietBi = new SelectList(
-            danhSachLoai,
-            "MaLoaiThietBi",
-            "TenLoaiThietBi",
-            maLoaiDaChon);
+        ViewBag.MaLoaiThietBi = selectList;
+        ViewBag.DanhSachLoaiThietBi = selectList;
     }
     private bool ThietBiExists(int? mathietbi)
     {
         return _context.ThietBi.Any(e => e.MaThietBi == mathietbi);
+    }
+    private async Task NapDanhSachGoiYAsync()
+    {
+        ViewBag.DanhSachDonViQuanLy = await _context.NguoiYeuCau
+            .AsNoTracking()
+            .Where(n => !string.IsNullOrEmpty(n.DonVi))
+            .Select(n => n.DonVi!)
+            .Distinct()
+            .OrderBy(x => x)
+            .ToListAsync();
+        ViewBag.DanhSachViTriLapDat = await _context.ThietBi
+            .AsNoTracking()
+            .Where(t => !string.IsNullOrEmpty(t.ViTriLapDat))
+            .Select(t => t.ViTriLapDat)
+            .Distinct()
+            .OrderBy(x => x)
+            .ToListAsync();
+        ViewBag.DanhSachNhaSanXuat = await _context.ThietBi
+            .Where(t => !string.IsNullOrEmpty(t.NhaSanXuat))
+            .Select(t => t.NhaSanXuat!)
+            .Distinct()
+            .OrderBy(x => x)
+            .ToListAsync();
     }
 }

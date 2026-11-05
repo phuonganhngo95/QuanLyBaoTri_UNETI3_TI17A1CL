@@ -13,6 +13,7 @@
 
     bool laAdmin = vaiTro == "Admin";
     bool laDieuPhoi = vaiTro == "Điều phối kỹ thuật";
+    bool laKyThuatVien = vaiTro == "Kỹ thuật viên";
     // Còn lại coi là "Người dùng"
 
     // ---------- Các trạng thái đúng như project đang dùng ----------
@@ -63,9 +64,11 @@
     // ---------- Dữ liệu dashboard (toàn bộ lấy từ database) ----------
     var thongKe = new List<(string Ten, int SoLuong, string Icon, string Mau, string GhiChu)>();
     var dsYeuCau = new List<(int Ma, string ThietBi, string NguoiYeuCau, string UuTien, DateTime NgayGui, string TrangThai)>();
+    var dsLichKyThuatVien = new List<(int MaLich, int MaYeuCau, string ThietBi, DateTime BatDau, DateTime KetThuc, string? DiaDiem, string TrangThai, bool CoTheXacNhan)>();
     var demTheoTrangThai = new Dictionary<string, int>();   // Điều phối: số yêu cầu theo từng trạng thái
     var demTheoVaiTro = new Dictionary<string, int>();      // Admin: số tài khoản theo vai trò
     int tongTaiKhoan = 0, tongThietBi = 0, tongYeuCauHeThong = 0, tongLichHeThong = 0;
+    int lichChoKyThuatVien = 0, lichCanXacNhan = 0, lichHoanThanhKyThuatVien = 0;
 
     if (laAdmin)
     {
@@ -96,6 +99,47 @@
             .Select(g => new { TrangThai = g.Key, SoLuong = g.Count() })
             .ToDictionary(x => x.TrangThai, x => x.SoLuong);
     }
+    else if (laKyThuatVien)
+    {
+        var maKyThuatVien = Db.KyThuatVien.AsNoTracking()
+            .Where(k => k.MaTaiKhoan == maTaiKhoan)
+            .Select(k => (int?)k.MaKyThuatVien)
+            .FirstOrDefault();
+
+        if (maKyThuatVien.HasValue)
+        {
+            var lichCuaToi = Db.LichSuaChua.AsNoTracking()
+                .Where(l => l.MaKyThuatVien == maKyThuatVien.Value);
+            lichChoKyThuatVien = lichCuaToi.Count(l => l.TrangThai == "Đã lên lịch");
+            lichCanXacNhan = lichCuaToi.Count(l => l.TrangThai == "Đã lên lịch" && l.ThoiGianBatDau <= DateTime.Now && l.YeuCauSuaChua!.TrangThai == "Chờ sửa chữa");
+            lichHoanThanhKyThuatVien = lichCuaToi.Count(l => l.TrangThai == "Đã hoàn thành");
+
+            var lichGanDay = lichCuaToi
+                .Where(l => l.TrangThai == "Đã lên lịch")
+                .OrderBy(l => l.ThoiGianBatDau)
+                .Take(5)
+                .Select(l => new
+                {
+                    l.MaLich,
+                    l.MaYeuCau,
+                    TenThietBi = l.YeuCauSuaChua!.ThietBi.TenThietBi,
+                    l.ThoiGianBatDau,
+                    l.ThoiGianKetThuc,
+                    l.DiaDiem,
+                    l.TrangThai,
+                    CoTheXacNhan = l.ThoiGianBatDau <= DateTime.Now && l.YeuCauSuaChua!.TrangThai == "Chờ sửa chữa"
+                })
+                .ToList();
+
+            foreach (var lich in lichGanDay)
+                dsLichKyThuatVien.Add((lich.MaLich, lich.MaYeuCau, lich.TenThietBi, lich.ThoiGianBatDau, lich.ThoiGianKetThuc, lich.DiaDiem, lich.TrangThai, lich.CoTheXacNhan));
+        }
+
+        thongKe.Add(("Lịch đang chờ", lichChoKyThuatVien, "bi-calendar-check", "blue", "Công việc đã được phân công"));
+        thongKe.Add(("Cần xác nhận", lichCanXacNhan, "bi-clipboard-check", "amber", "Lịch đã đến giờ thực hiện"));
+        thongKe.Add(("Đã hoàn thành", lichHoanThanhKyThuatVien, "bi-check2-circle", "green", "Phiên sửa chữa đã hoàn tất"));
+        thongKe.Add(("Tổng lịch được giao", lichChoKyThuatVien + lichHoanThanhKyThuatVien, "bi-wrench-adjustable", "violet", "Theo tài khoản của bạn"));
+    }
     else
     {
         // Chỉ lấy dữ liệu thuộc tài khoản đang đăng nhập
@@ -108,7 +152,7 @@
     }
 
     // Danh sách 5 yêu cầu (Admin không cần danh sách này)
-    if (!laAdmin)
+    if (!laAdmin && !laKyThuatVien)
     {
         var nguon = Db.YeuCauSuaChua.AsNoTracking();
         if (laDieuPhoi)
@@ -143,11 +187,12 @@
     }
 
     // ---------- Nội dung banner theo vai trò ----------
-    string heroClass = laAdmin ? "hm-admin" : laDieuPhoi ? "hm-dp" : "hm-user";
-    string heroIcon = laAdmin ? "bi-shield-check" : laDieuPhoi ? "bi-tools" : "bi-person-workspace";
-    string heroBadge = laAdmin ? "Quản trị hệ thống" : laDieuPhoi ? "Điều phối kỹ thuật" : "Người dùng";
+    string heroClass = laAdmin ? "hm-admin" : laDieuPhoi ? "hm-dp" : laKyThuatVien ? "hm-dp" : "hm-user";
+    string heroIcon = laAdmin ? "bi-shield-check" : laDieuPhoi ? "bi-tools" : laKyThuatVien ? "bi-wrench-adjustable" : "bi-person-workspace";
+    string heroBadge = laAdmin ? "Quản trị hệ thống" : laDieuPhoi ? "Điều phối kỹ thuật" : laKyThuatVien ? "Kỹ thuật viên" : "Người dùng";
     string heroMoTa = laAdmin ? "Quản lý tài khoản, loại thiết bị và theo dõi tổng quan hệ thống."
         : laDieuPhoi ? "Quản lý thiết bị, tiếp nhận yêu cầu, lập lịch và theo dõi quá trình sửa chữa."
+        : laKyThuatVien ? "Theo dõi lịch được phân công và cập nhật kết quả sửa chữa của bạn."
         : "Theo dõi thiết bị và các yêu cầu sửa chữa của bạn.";
 }
 
@@ -520,6 +565,83 @@
         </div>
     </div>
 }
+else if (laKyThuatVien)
+{
+    <div class="row g-4 mt-1">
+        <div class="col-xl-8">
+            <div class="hm-panel">
+                <div class="hm-panel-head">
+                    <div>
+                        <h2>Lịch sửa chữa sắp tới</h2>
+                        <small>Các công việc đang được phân công cho bạn</small>
+                    </div>
+                    <a class="btn btn-sm btn-outline-primary" asp-controller="LichSuaChua" asp-action="Index">
+                        Xem công việc <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+                @if (dsLichKyThuatVien.Count == 0)
+                {
+                    <div class="hm-empty">
+                        <i class="bi bi-calendar-check"></i>
+                        Hiện chưa có lịch sửa chữa sắp tới được giao cho bạn.
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table hm-table table-hover align-middle mb-0">
+                            <thead>
+                                <tr><th>Thiết bị</th><th>Thời gian</th><th>Địa điểm</th><th>Trạng thái</th><th></th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var lich in dsLichKyThuatVien)
+                                {
+                                    <tr>
+                                        <td><div class="fw-semibold">@lich.ThietBi</div><small class="text-muted">Yêu cầu #@lich.MaYeuCau</small></td>
+                                        <td class="text-nowrap">@lich.BatDau.ToString("dd/MM/yyyy HH:mm")<br /><small class="text-muted">đến @lich.KetThuc.ToString("dd/MM/yyyy HH:mm")</small></td>
+                                        <td>@(lich.DiaDiem ?? "Chưa ghi")</td>
+                                        <td><span class="qt-pill @LopTrangThai(ChoSuaChua)">@lich.TrangThai</span></td>
+                                        <td class="text-nowrap">
+                                            <a class="btn btn-sm btn-outline-primary" asp-controller="LichSuaChua" asp-action="Details" asp-route-id="@lich.MaLich">Chi tiết</a>
+                                            @if (lich.CoTheXacNhan)
+                                            {
+                                                <a class="btn btn-sm btn-outline-success" asp-controller="KetQuaSuaChua" asp-action="Create" asp-route-maLich="@lich.MaLich">Xác nhận</a>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="col-xl-4">
+            <div class="hm-panel">
+                <div class="hm-panel-head"><h2>Lối tắt công việc</h2></div>
+                <a class="hm-link" asp-controller="LichSuaChua" asp-action="Index"><i class="bi bi-calendar-check"></i> Lịch được giao <i class="bi bi-chevron-right"></i></a>
+                <a class="hm-link" asp-controller="KetQuaSuaChua" asp-action="Index"><i class="bi bi-check2-circle"></i> Kết quả sửa chữa <i class="bi bi-chevron-right"></i></a>
+                <div class="mt-3 pt-3 border-top">
+                    <div class="fw-semibold mb-2"><i class="bi bi-clock-history text-primary me-1"></i> Lịch gần nhất</div>
+                    @if (dsLichKyThuatVien.Count > 0)
+                    {
+                        var lichTiepTheo = dsLichKyThuatVien[0];
+                        <div class="rounded-3 border bg-light p-3">
+                            <div class="fw-semibold">@lichTiepTheo.ThietBi</div>
+                            <div class="small text-muted mt-2"><i class="bi bi-calendar3 me-1"></i>@lichTiepTheo.BatDau.ToString("dd/MM/yyyy HH:mm")</div>
+                            <div class="small text-muted mt-1"><i class="bi bi-geo-alt me-1"></i>@(lichTiepTheo.DiaDiem ?? "Chưa ghi địa điểm")</div>
+                            <a class="btn btn-sm btn-outline-primary w-100 mt-3" asp-controller="LichSuaChua" asp-action="Details" asp-route-id="@lichTiepTheo.MaLich">Xem chi tiết lịch</a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="rounded-3 border bg-light p-3 small text-muted">Bạn chưa có lịch sửa chữa đang chờ thực hiện.</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
 else
 {
     @* ===== Người dùng: nút gửi yêu cầu nổi bật ===== *@
@@ -589,7 +711,7 @@ else
                                         <td><span class="qt-pill @LopTrangThai(r.TrangThai)">@r.TrangThai</span></td>
                                         <td class="text-end text-nowrap">
                                             <a class="btn btn-sm btn-outline-primary" title="Xem chi tiết"
-                                               asp-controller="YeuCauSuaChua" asp-action="Details" asp-route-mayeucau="@r.Ma">
+                                               asp-controller="YeuCauSuaChua" asp-action="Details" asp-route-id="@r.Ma">
                                                 <i class="bi bi-eye"></i>
                                             </a>
                                             @if (laDieuPhoi)

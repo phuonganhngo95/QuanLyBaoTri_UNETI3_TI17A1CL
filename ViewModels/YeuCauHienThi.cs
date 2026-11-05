@@ -31,5 +31,34 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels
         public static bool LaKhanCap(string? mucDo) => mucDo == HangSoNghiepVu.MucUuTien.KhanCap;
 
         public static string TienTe(decimal soTien) => soTien.ToString("N0") + " đ";
+
+        // ----- Thanh tiến trình luồng trạng thái (trang Chi tiết) -----
+        // Luồng chính gồm 5 bước; bước cuối là Hoàn thành hoặc Không sửa được
+        public static readonly string[] CacBuocLuong =
+        {
+            HangSoNghiepVu.TrangThaiYeuCau.ChoTiepNhan,
+            HangSoNghiepVu.TrangThaiYeuCau.DaTiepNhan,
+            HangSoNghiepVu.TrangThaiYeuCau.ChoSuaChua,
+            HangSoNghiepVu.TrangThaiYeuCau.DaSuaChua,
+            HangSoNghiepVu.TrangThaiYeuCau.HoanThanh
+        };
+
+        // Chỉ số bước hiện tại trong luồng chính; -1 nếu yêu cầu đã rẽ nhánh (Từ chối / Đã hủy)
+        public static int ChiSoBuoc(string? trangThai) => trangThai switch
+        {
+            HangSoNghiepVu.TrangThaiYeuCau.ChoTiepNhan => 0,
+            HangSoNghiepVu.TrangThaiYeuCau.DaTiepNhan => 1,
+            HangSoNghiepVu.TrangThaiYeuCau.ChoSuaChua => 2,
+            HangSoNghiepVu.TrangThaiYeuCau.DaSuaChua => 3,
+            HangSoNghiepVu.TrangThaiYeuCau.HoanThanh => 4,
+            HangSoNghiepVu.TrangThaiYeuCau.KhongSuaDuoc => 4,
+            _ => -1
+        };
+
+        // Tên hiển thị của bước cuối (Hoàn thành hoặc Không sửa được)
+        public static string TenBuoc(int chiSo, string? trangThai)
+            => chiSo == 4 && trangThai == HangSoNghiepVu.TrangThaiYeuCau.KhongSuaDuoc
+                ? HangSoNghiepVu.TrangThaiYeuCau.KhongSuaDuoc
+                : CacBuocLuong[chiSo];
     }
 }

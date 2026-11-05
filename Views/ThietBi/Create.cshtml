@@ -1,5 +1,6 @@
 @model QuanLyBaoTri_UNETI3_TI17A1CL.Models.ThietBi
-
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css"
+      rel="stylesheet" />
 @{
     ViewData["Title"] = "Thêm thiết bị";
 }
@@ -19,12 +20,13 @@
                 <span asp-validation-for="TenThietBi" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="MaLoaiThietBi" class="control-label">Loại thiết bị</label>
+            <div class="form-group mb-3">
+                <label asp-for="MaLoaiThietBi" class="form-label">Loại thiết bị</label>
                 <select asp-for="MaLoaiThietBi"
-                        asp-items="ViewBag.DanhSachLoaiThietBi"
-                        class="form-control">
-                    <option value="">-- Chọn loại thiết bị --</option></select>
+                        asp-items="ViewBag.MaLoaiThietBi"
+                        class="form-select select2-loai"
+                        style="width:100%">
+                    <option value="0">-- Chọn loại thiết bị --</option></select>
 
                 <span asp-validation-for="MaLoaiThietBi" class="text-danger"></span>
             </div>
@@ -35,9 +37,27 @@
                 <span asp-validation-for="SoSeri" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="NhaSanXuat" class="control-label"></label>
-                <input asp-for="NhaSanXuat" class="form-control" />
+            <div class="form-group mb-3">
+                <label asp-for="NhaSanXuat" class="form-label">Nhà sản xuất</label>
+                <select asp-for="NhaSanXuat" class="form-select select2-tags"
+                        style="width: 100%;">
+                    <option value="">-- Chọn hoặc nhập nhà sản xuất --</option>
+
+                    @foreach (string nhaSanXuat in
+                        (ViewBag.DanhSachNhaSanXuat as List<string> ?? new List<string>()))
+                    {
+                        <option value="@nhaSanXuat">@nhaSanXuat</option>
+                    }
+
+                    @if (Model != null && !string.IsNullOrWhiteSpace(Model.NhaSanXuat) &&
+                         !(ViewBag.DanhSachNhaSanXuat as List<string> ?? new List<string>())
+                            .Contains(Model.NhaSanXuat))
+                    {
+                        <option value="@Model.NhaSanXuat" selected>
+                            @Model.NhaSanXuat
+                        </option>
+                    }
+                </select>
                 <span asp-validation-for="NhaSanXuat" class="text-danger"></span>
             </div>
 
@@ -57,15 +77,50 @@
                 <span asp-validation-for="HanBaoHanh" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="DonViQuanLy" class="control-label"></label>
-                <input asp-for="DonViQuanLy" class="form-control" />
+            <div class="form-group mb-3">
+                <label asp-for="DonViQuanLy" class="form-label">Đơn vị quản lý</label>
+                <select asp-for="DonViQuanLy" class="form-select select2-tags" style="width: 100%;">
+                    <option value="">-- Chọn hoặc nhập đơn vị quản lý -</option>
+                    @foreach (string donVi in (ViewBag.DanhSachDonViQuanLy as List<string> ?? new List<string>()))
+                    {
+                         <option value="@donVi">@donVi</option>
+                    }
+                    @if (Model != null && !string.IsNullOrWhiteSpace(Model.DonViQuanLy) &&
+                    !(ViewBag.DanhSachDonViQuanLy as List<string> ?? new List<string>())
+                        .Contains(Model.DonViQuanLy))
+                        {
+                            <option value="@Model.DonViQuanLy" selected>
+                                @Model.DonViQuanLy
+                            </option>
+                        }
+                </select>
+
                 <span asp-validation-for="DonViQuanLy" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="ViTriLapDat" class="control-label"></label>
-                <input asp-for="ViTriLapDat" class="form-control" />
+            <div class="form-group mb-3">
+                <label asp-for="ViTriLapDat" class="form-label">Vị trí lắp đặt</label>
+                <select asp-for="ViTriLapDat"
+                        class="form-select select2-tags"
+                        style="width: 100%;">
+                    <option value="">-- Chọn hoặc nhập vị trí lắp đặt --</option>
+
+                    @foreach (string viTri in
+                        (ViewBag.DanhSachViTriLapDat as List<string> ?? new List<string>()))
+                    {
+                        <option value="@viTri">@viTri</option>
+                    }
+
+                    @if (Model != null &&
+                         !string.IsNullOrWhiteSpace(Model.ViTriLapDat) &&
+                         !(ViewBag.DanhSachViTriLapDat as List<string> ?? new List<string>())
+                            .Contains(Model.ViTriLapDat))
+                    {
+                        <option value="@Model.ViTriLapDat" selected>
+                            @Model.ViTriLapDat
+                        </option>
+                    }
+                </select>
                 <span asp-validation-for="ViTriLapDat" class="text-danger"></span>
             </div>
 
@@ -83,9 +138,16 @@
                 <span asp-validation-for="GhiChu" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="TrangThai" class="control-label"></label>
-                <input asp-for="TrangThai" class="form-control" />
+            <div class="form-group mb-3">
+                <label asp-for="TrangThai" class="form-label">Trạng thái</label>
+                <select asp-for="TrangThai" class="form-select select2-fixed"
+                        style="width: 100%;">
+                    <option value="">-- Chọn trạng thái --</option>
+                    <option value="Đang sử dụng">Đang sử dụng</option>
+                    <option value="Đang sửa chữa">Đang sửa chữa</option>
+                    <option value="Ngừng sử dụng">Ngừng sử dụng</option>
+                    <option value="Đã thanh lý">Đã thanh lý</option>
+                </select>
                 <span asp-validation-for="TrangThai" class="text-danger"></span>
             </div>
 
@@ -103,3 +165,36 @@
 <div>
     <a asp-action="Index">Quay lại danh sách</a>
 </div>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+
+        // Loại thiết bị: chỉ chọn dữ liệu có sẵn
+        $('.select2-loai').select2({
+            placeholder: "-- Chọn loại thiết bị --",
+            width: '100%',
+            minimumResultsForSearch: 0
+        });
+
+        // Đơn vị quản lý, vị trí lắp đặt, nhà sản xuất: Có danh sách xổ xuống và cho phép nhập mới
+        $('.select2-tags').select2({
+            width: '100%',
+            tags: true,
+            allowClear: true,
+            minimumResultsForSearch: 0
+        });
+
+        // Trạng thái: chỉ chọn 4 trạng thái hợp lệ
+        $('.select2-fixed').select2({
+            placeholder: "-- Chọn trạng thái --",
+            width: '100%',
+            minimumResultsForSearch: 0
+        });
+
+        });
+    </script>
+
+    <partial name="_ValidationScriptsPartial" />
+}

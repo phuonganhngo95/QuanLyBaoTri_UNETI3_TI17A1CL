@@ -40,5 +40,6 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Models
         public string TrangThai { get; set; } = "Hoạt động";
 
         public NguoiYeuCau? NguoiYeuCau { get; set; }
+        public KyThuatVien? KyThuatVien { get; set; }
     }
 }

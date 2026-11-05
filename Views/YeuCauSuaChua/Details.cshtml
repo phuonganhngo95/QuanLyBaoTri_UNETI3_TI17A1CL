@@ -1,108 +1,54 @@
 @model QuanLyBaoTri_UNETI3_TI17A1CL.Models.YeuCauSuaChua
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Chi tiết yêu cầu";
 }
 
-<h1>Details</h1>
+<h1>Chi tiết yêu cầu sửa chữa</h1>
+<hr />
 
-<div>
-    <h4>YeuCauSuaChua</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.MaNguoiYeuCau)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.MaNguoiYeuCau)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.MaThietBi)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.MaThietBi)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.LoaiYeuCau)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.LoaiYeuCau)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.MoTaSuCo)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.MoTaSuCo)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.MucDoUuTien)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.MucDoUuTien)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.NgayGui)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.NgayGui)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.TrangThai)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.TrangThai)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.NgayXuLy)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.NgayXuLy)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.NhanXetTiepNhan)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.NhanXetTiepNhan)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.NguoiYeuCau)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.NguoiYeuCau)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ThietBi)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ThietBi)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.LichSuaChuas)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.LichSuaChuas)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.KetQuaSuaChua)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.KetQuaSuaChua)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.MaYeuCau">Edit</a> |
-    <a asp-action="Index">Back to List</a>
-</div>
+<dl class="row">
+    <dt class="col-sm-3">Mã yêu cầu</dt>
+    <dd class="col-sm-9">@Model.MaYeuCau</dd>
+
+    <dt class="col-sm-3">Thiết bị</dt>
+    <dd class="col-sm-9">
+        @(Model.ThietBi?.TenThietBi ?? $"Mã thiết bị {Model.MaThietBi}")
+    </dd>
+
+    <dt class="col-sm-3">Loại yêu cầu</dt>
+    <dd class="col-sm-9">@Model.LoaiYeuCau</dd>
+
+    <dt class="col-sm-3">Mô tả sự cố</dt>
+    <dd class="col-sm-9">@Model.MoTaSuCo</dd>
+
+    <dt class="col-sm-3">Mức độ ưu tiên</dt>
+    <dd class="col-sm-9">@Model.MucDoUuTien</dd>
+
+    <dt class="col-sm-3">Ngày gửi</dt>
+    <dd class="col-sm-9">@Model.NgayGui.ToString("dd/MM/yyyy HH:mm")</dd>
+
+    <dt class="col-sm-3">Trạng thái</dt>
+    <dd class="col-sm-9">@Model.TrangThai</dd>
+
+    <dt class="col-sm-3">Ngày xử lý</dt>
+    <dd class="col-sm-9">
+        @(Model.NgayXuLy?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa xử lý")
+    </dd>
+
+    <dt class="col-sm-3">Nhận xét tiếp nhận</dt>
+    <dd class="col-sm-9">
+        @(string.IsNullOrWhiteSpace(Model.NhanXetTiepNhan)
+            ? "Chưa có nhận xét"
+            : Model.NhanXetTiepNhan)
+    </dd>
+</dl>
+
+<a asp-action="Index" class="btn btn-secondary">Quay lại danh sách</a>
+
+@if (Model.TrangThai == "Chờ tiếp nhận")
+{
+    <a asp-action="Huy"
+       asp-route-id="@Model.MaYeuCau"
+       class="btn btn-danger">Hủy yêu cầu</a>
+}

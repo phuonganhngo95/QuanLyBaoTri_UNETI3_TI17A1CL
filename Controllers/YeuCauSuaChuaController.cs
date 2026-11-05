@@ -4,6 +4,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 public class YeuCauSuaChuaController : Controller
 {
@@ -14,7 +15,114 @@ public class YeuCauSuaChuaController : Controller
         _context = context;
 
 }
-private async Task<NguoiYeuCau?> LayHoSoNguoiDungAsync()
+    [HttpGet]
+    public async Task<IActionResult> Huy(int? id)
+    {
+        if (id == null)
+            return NotFound();
+
+        var hoSo = await LayHoSoNguoiDungAsync();
+
+        if (hoSo == null)
+            return RedirectToAction("HoSoCuaToi", "NguoiYeuCau");
+
+        var yeuCau = await _context.YeuCauSuaChua
+            .Include(y => y.ThietBi)
+            .FirstOrDefaultAsync(y =>
+                y.MaYeuCau == id.Value &&
+                y.MaNguoiYeuCau == hoSo.MaNguoiYeuCau);
+
+        if (yeuCau == null)
+            return NotFound();
+
+        if (yeuCau.TrangThai != "Chờ tiếp nhận")
+        {
+            TempData["ThongBao"] =
+                "Chỉ được hủy yêu cầu đang ở trạng thái Chờ tiếp nhận.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        return View(yeuCau);
+    }
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> XacNhanHuy(int id)
+    {
+        var hoSo = await LayHoSoNguoiDungAsync();
+
+        if (hoSo == null)
+            return RedirectToAction("HoSoCuaToi", "NguoiYeuCau");
+
+        var yeuCau = await _context.YeuCauSuaChua
+            .FirstOrDefaultAsync(y =>
+                y.MaYeuCau == id &&
+                y.MaNguoiYeuCau == hoSo.MaNguoiYeuCau);
+
+        if (yeuCau == null)
+            return NotFound();
+
+        if (yeuCau.TrangThai != "Chờ tiếp nhận")
+        {
+            TempData["ThongBao"] =
+                "Không thể hủy yêu cầu vì trạng thái đã thay đổi.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        yeuCau.TrangThai = "Đã hủy";
+
+        await _context.SaveChangesAsync();
+
+        TempData["ThongBao"] = "Đã hủy yêu cầu thành công.";
+
+        return RedirectToAction(nameof(Index));
+    }
+
+
+    private async Task NapDanhSachThietBiAsync(NguoiYeuCau hoSo)
+    {
+        var trangThaiDangXuLy = new[]
+        {
+        "Chờ tiếp nhận",
+        "Đã tiếp nhận",
+        "Chờ sửa chữa"
+    };
+
+        // Thiết bị đã có yêu cầu sửa chữa đang xử lý
+        var maThietBiDangCoYeuCau = _context.YeuCauSuaChua
+            .Where(y => trangThaiDangXuLy.Contains(y.TrangThai))
+            .Select(y => y.MaThietBi);
+
+        // Thiết bị đã có lịch sửa chữa chưa hoàn thành hoặc chưa hủy
+        var maThietBiDangCoLich = _context.LichSuaChua
+            .Where(l =>
+                l.TrangThai != "Đã hoàn thành" &&
+                l.TrangThai != "Đã hủy")
+            .Select(l => l.YeuCauSuaChua!.MaThietBi);
+
+        var danhSachThietBi = await _context.ThietBi
+            .Where(t =>
+                t.DonViQuanLy == hoSo.DonVi &&
+                t.TrangThai == "Đang sử dụng" &&
+                !maThietBiDangCoYeuCau.Contains(t.MaThietBi) &&
+                !maThietBiDangCoLich.Contains(t.MaThietBi))
+            .OrderBy(t => t.TenThietBi)
+            .Select(t => new
+            {
+                t.MaThietBi,
+                TenHienThi = t.MaThietBi + " - " + t.TenThietBi
+            })
+            .ToListAsync();
+
+        ViewBag.DanhSachThietBi = new SelectList(
+            danhSachThietBi,
+            "MaThietBi",
+            "TenHienThi");
+    }
+
+
+    private async Task<NguoiYeuCau?> LayHoSoNguoiDungAsync()
 {
     int? maTaiKhoan = HttpContext.Session.GetInt32("MaTaiKhoan");
 
@@ -70,26 +178,38 @@ private async Task<NguoiYeuCau?> LayHoSoNguoiDungAsync()
 
 
     // GET: YEUCAUSUACHUAS/Details/5
-    public async Task<IActionResult> Details(int? mayeucau)
+    public async Task<IActionResult> Details(int? id)
     {
-        if (mayeucau == null)
-        {
+        if (id == null)
             return NotFound();
-        }
 
-        var yeucausuachua = await _context.YeuCauSuaChua
-            .FirstOrDefaultAsync(m => m.MaYeuCau == mayeucau);
-        if (yeucausuachua == null)
-        {
+        var hoSo = await LayHoSoNguoiDungAsync();
+
+        if (hoSo == null)
+            return RedirectToAction("HoSoCuaToi", "NguoiYeuCau");
+
+        var yeuCau = await _context.YeuCauSuaChua
+            .Include(y => y.ThietBi)
+            .FirstOrDefaultAsync(y =>
+                y.MaYeuCau == id.Value &&
+                y.MaNguoiYeuCau == hoSo.MaNguoiYeuCau);
+
+        if (yeuCau == null)
             return NotFound();
-        }
 
-        return View(yeucausuachua);
+        return View(yeuCau);
     }
 
-// GET: YEUCAUSUACHUAS/Create
-public IActionResult Create()
+    // GET: YEUCAUSUACHUAS/Create
+    public async Task<IActionResult> Create()
     {
+        var hoSo = await LayHoSoNguoiDungAsync();
+
+        if (hoSo == null)
+            return RedirectToAction("HoSoCuaToi", "NguoiYeuCau");
+
+        await NapDanhSachThietBiAsync(hoSo);
+
         return View();
     }
 
@@ -105,6 +225,7 @@ public IActionResult Create()
 
         if (hoSo == null)
         {
+            await NapDanhSachThietBiAsync(hoSo);
             ModelState.AddModelError(string.Empty,
                 "Không tìm thấy hồ sơ người yêu cầu đang hoạt động.");
             return View(yeucausuachua);
@@ -208,6 +329,22 @@ public IActionResult Create()
             ModelState.AddModelError(
                 nameof(yeucausuachua.MaThietBi),
                 "Thiết bị đang có yêu cầu xử lý, không thể tạo yêu cầu mới.");
+            return View(yeucausuachua);
+        }
+        var coLichChuaHoanThanh = await _context.LichSuaChua
+    .AnyAsync(l =>
+        l.YeuCauSuaChua != null &&
+        l.YeuCauSuaChua.MaThietBi == yeucausuachua.MaThietBi &&
+        l.TrangThai != "Đã hoàn thành" &&
+        l.TrangThai != "Đã hủy");
+
+        if (coLichChuaHoanThanh)
+        {
+            ModelState.AddModelError(
+                nameof(yeucausuachua.MaThietBi),
+                "Thiết bị đã có lịch sửa chữa chưa hoàn thành.");
+
+            await NapDanhSachThietBiAsync(hoSo);
             return View(yeucausuachua);
         }
 

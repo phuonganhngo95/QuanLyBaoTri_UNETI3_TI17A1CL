@@ -5,7 +5,10 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels
 {
     public class TaiKyThuatVienItem
     {
+        public int MaKyThuatVien { get; set; }
         public string KyThuatVien { get; set; } = string.Empty;
+        public string TrangThai { get; set; } = string.Empty;
+        public string TrangThaiTaiKhoan { get; set; } = string.Empty;
         public int SoCongViecDangXuLy { get; set; }   // số yêu cầu đang ở trạng thái "Chờ sửa chữa"
         public int SoLichDaHoanThanh { get; set; }
         public DateTime? LichGanNhat { get; set; }
