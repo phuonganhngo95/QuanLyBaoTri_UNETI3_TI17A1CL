@@ -61,6 +61,12 @@
                                 "Đã hủy" => "status-cancelled",
                                 _ => "status-default"
                             };
+                            var isOverdue = item.ThoiGianKetThuc < DateTime.Now
+                                && item.TrangThai is not "Đã hoàn thành" and not "Đã hủy";
+                            var overdueDuration = DateTime.Now - item.ThoiGianKetThuc;
+                            var overdueText = overdueDuration.TotalDays < 1
+                                ? "Quá hạn dưới 1 ngày"
+                                : $"Quá hạn {(int)overdueDuration.TotalDays} ngày";
                             <tr>
                                 <td><span class="schedule-request-id">#@item.MaYeuCau</span></td>
                                 <td><span class="cell-truncate" title="@item.YeuCauSuaChua?.ThietBi?.TenThietBi">@item.YeuCauSuaChua?.ThietBi?.TenThietBi</span></td>
@@ -68,7 +74,17 @@
                                 <td>@item.ThoiGianKetThuc.ToString("dd/MM/yyyy HH:mm")</td>
                                 <td><span class="cell-truncate" title="@item.KyThuatVien?.HoTen">@item.KyThuatVien?.HoTen</span></td>
                                 <td><span class="cell-truncate" title="@item.DiaDiem">@item.DiaDiem</span></td>
-                                <td><span class="schedule-status @statusClass">@item.TrangThai</span></td>
+                                <td>
+                                    <div class="schedule-status-cell">
+                                        <span class="schedule-status @statusClass">@item.TrangThai</span>
+                                        @if (isOverdue)
+                                        {
+                                            <span class="schedule-overdue-warning">
+                                                <i class="bi bi-clock-history" aria-hidden="true"></i>@overdueText
+                                            </span>
+                                        }
+                                    </div>
+                                </td>
                                 <td>
                                     <div class="schedule-actions">
                                         <a class="btn btn-sm btn-outline-secondary action-details" asp-action="Details" asp-route-id="@item.MaLich">

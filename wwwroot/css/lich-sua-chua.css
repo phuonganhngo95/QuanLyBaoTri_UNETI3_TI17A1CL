@@ -172,6 +172,25 @@
     color: #4b5563;
 }
 
+.schedule-status-cell {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: .25rem;
+    min-width: 0;
+    text-align: center;
+}
+
+.schedule-overdue-warning {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    color: #dc2626;
+    font-size: .75rem;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
 .schedule-actions {
     display: flex;
     align-items: center;
