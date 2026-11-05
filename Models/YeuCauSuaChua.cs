@@ -12,10 +12,15 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Models
     {
         [Key]
         public int MaYeuCau { get; set; }
-        
-        [Required(ErrorMessage = "Vui lòng đăng nhập để gửi yêu cầu")]
-        public int MaNguoiYeuCau { get; set; } 
-        
+
+        [Display(Name = "Người yêu cầu")]
+        public int? MaNguoiYeuCau { get; set; }
+        [Display(Name = "Tài khoản tạo yêu cầu")]
+        public int? MaTaiKhoanTao { get; set; }
+
+        [ForeignKey("MaTaiKhoanTao")]
+        public virtual TaiKhoan? TaiKhoanTao { get; set; }
+
         [Required(ErrorMessage = "Vui lòng chọn thiết bị cần sửa chữa")]
         [Display(Name = "Thiết bị")]
         public int MaThietBi { get; set; } 

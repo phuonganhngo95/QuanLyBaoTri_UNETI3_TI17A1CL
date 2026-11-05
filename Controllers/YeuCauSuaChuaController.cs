@@ -18,19 +18,41 @@ public class YeuCauSuaChuaController : Controller
     [HttpGet]
     public async Task<IActionResult> Huy(int? id)
     {
+        if (!LaVaiTroHopLe())
+            return RedirectToAction("Index", "Login");
+
         if (id == null)
             return NotFound();
 
-        var hoSo = await LayHoSoNguoiDungAsync();
+        var vaiTro = LayVaiTro();
+        int maTaiKhoan = HttpContext.Session.GetInt32("MaTaiKhoan")!.Value;
 
-        if (hoSo == null)
-            return RedirectToAction("HoSoCuaToi", "NguoiYeuCau");
+        if (vaiTro == "Điều phối kỹ thuật")
+            return Forbid();
 
-        var yeuCau = await _context.YeuCauSuaChua
+        var truyVan = _context.YeuCauSuaChua
             .Include(y => y.ThietBi)
-            .FirstOrDefaultAsync(y =>
-                y.MaYeuCau == id.Value &&
+            .Where(y => y.MaYeuCau == id.Value);
+
+        if (vaiTro == "Admin")
+        {
+            // Admin chỉ được hủy yêu cầu do chính mình tạo.
+            truyVan = truyVan.Where(y =>
+                y.MaTaiKhoanTao == maTaiKhoan);
+        }
+        else if (vaiTro == "Người dùng")
+        {
+            var hoSo = await LayHoSoNguoiDungAsync();
+
+            if (hoSo == null)
+                return RedirectToAction("HoSoCuaToi", "NguoiYeuCau");
+
+            // Người dùng chỉ được hủy yêu cầu thuộc hồ sơ của mình.
+            truyVan = truyVan.Where(y =>
                 y.MaNguoiYeuCau == hoSo.MaNguoiYeuCau);
+        }
+
+        var yeuCau = await truyVan.FirstOrDefaultAsync();
 
         if (yeuCau == null)
             return NotFound();
@@ -49,15 +71,37 @@ public class YeuCauSuaChuaController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> XacNhanHuy(int id)
     {
-        var hoSo = await LayHoSoNguoiDungAsync();
+        if (!LaVaiTroHopLe())
+            return RedirectToAction("Index", "Login");
 
-        if (hoSo == null)
-            return RedirectToAction("HoSoCuaToi", "NguoiYeuCau");
+        var vaiTro = LayVaiTro();
+        int maTaiKhoan = HttpContext.Session.GetInt32("MaTaiKhoan")!.Value;
 
-        var yeuCau = await _context.YeuCauSuaChua
-            .FirstOrDefaultAsync(y =>
-                y.MaYeuCau == id &&
+        if (vaiTro == "Điều phối kỹ thuật")
+            return Forbid();
+
+        var truyVan = _context.YeuCauSuaChua
+            .Where(y => y.MaYeuCau == id);
+
+        if (vaiTro == "Admin")
+        {
+            // Admin chỉ được hủy yêu cầu do chính mình tạo.
+            truyVan = truyVan.Where(y =>
+                y.MaTaiKhoanTao == maTaiKhoan);
+        }
+        else if (vaiTro == "Người dùng")
+        {
+            var hoSo = await LayHoSoNguoiDungAsync();
+
+            if (hoSo == null)
+                return RedirectToAction("HoSoCuaToi", "NguoiYeuCau");
+
+            // Người dùng chỉ được hủy yêu cầu thuộc hồ sơ của mình.
+            truyVan = truyVan.Where(y =>
                 y.MaNguoiYeuCau == hoSo.MaNguoiYeuCau);
+        }
+
+        var yeuCau = await truyVan.FirstOrDefaultAsync();
 
         if (yeuCau == null)
             return NotFound();
@@ -81,8 +125,9 @@ public class YeuCauSuaChuaController : Controller
 
 
     private async Task NapDanhSachThietBiAsync(
-    NguoiYeuCau hoSo,
-    int? maThietBiDaChon = null)
+    NguoiYeuCau? hoSo,
+    int? maThietBiDaChon = null,
+    bool laAdmin = false)
     {
         var trangThaiDangXuLy = new[]
         {
@@ -105,7 +150,7 @@ public class YeuCauSuaChuaController : Controller
 
         var danhSachThietBi = await _context.ThietBi
             .Where(t =>
-                t.DonViQuanLy == hoSo.DonVi &&
+                (laAdmin || (hoSo != null && t.DonViQuanLy == hoSo.DonVi)) &&
                 t.TrangThai == "Đang sử dụng" &&
                 !maThietBiDangCoYeuCau.Contains(t.MaThietBi) &&
                 !maThietBiDangCoLich.Contains(t.MaThietBi))
@@ -125,6 +170,25 @@ public class YeuCauSuaChuaController : Controller
         );
     }
 
+    private bool KiemTraDangNhap()
+    {
+        return HttpContext.Session.GetInt32("MaTaiKhoan") != null;
+    }
+
+    private string? LayVaiTro()
+    {
+        return HttpContext.Session.GetString("VaiTro");
+    }
+
+    private bool LaVaiTroHopLe()
+    {
+        var vaiTro = LayVaiTro();
+
+        return KiemTraDangNhap() &&
+               (vaiTro == "Admin" ||
+                vaiTro == "Điều phối kỹ thuật" ||
+                vaiTro == "Người dùng");
+    }
 
     private async Task<NguoiYeuCau?> LayHoSoNguoiDungAsync()
 {
@@ -141,18 +205,76 @@ public class YeuCauSuaChuaController : Controller
 
     // GET: YEUCAUSUACHUAS
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? tuKhoa, int trang = 1)
     {
-        var hoSo = await LayHoSoNguoiDungAsync();
+        if (!LaVaiTroHopLe())
+            return RedirectToAction("Index", "Login");
 
-        if (hoSo == null)
-            return RedirectToAction("HoSoCuaToi", "NguoiYeuCau");
+        var vaiTro = LayVaiTro();
+        int maTaiKhoan = HttpContext.Session.GetInt32("MaTaiKhoan")!.Value;
 
-        var danhSach = await _context.YeuCauSuaChua
-            .Include(y => y.ThietBi)
-            .Where(y => y.MaNguoiYeuCau == hoSo.MaNguoiYeuCau)
+        const int kichThuocTrang = 10;
+
+        if (trang < 1)
+            trang = 1;
+
+        var truyVan = _context.YeuCauSuaChua
+        .AsNoTracking()
+        .Include(y => y.ThietBi)
+        .Include(y => y.NguoiYeuCau)
+        .Include(y => y.TaiKhoanTao)
+        .AsQueryable();
+
+        // Người dùng chỉ xem yêu cầu thuộc hồ sơ của mình.
+        if (vaiTro == "Người dùng")
+        {
+            truyVan = truyVan.Where(y =>
+                y.NguoiYeuCau != null &&
+                y.NguoiYeuCau.MaTaiKhoan == maTaiKhoan);
+        }
+
+        // Tìm kiếm thông tin yêu cầu.
+        if (!string.IsNullOrWhiteSpace(tuKhoa))
+        {
+            tuKhoa = tuKhoa.Trim();
+
+            if (int.TryParse(tuKhoa, out int maYeuCau))
+            {
+                truyVan = truyVan.Where(y =>
+                    y.MaYeuCau == maYeuCau ||
+                    (y.ThietBi != null && y.ThietBi.TenThietBi.Contains(tuKhoa)) ||
+                    (y.NguoiYeuCau != null && y.NguoiYeuCau.HoTen.Contains(tuKhoa)) ||
+                    y.TrangThai.Contains(tuKhoa));
+            }
+            else
+            {
+                truyVan = truyVan.Where(y =>
+                    (y.ThietBi != null && y.ThietBi.TenThietBi.Contains(tuKhoa)) ||
+                    (y.NguoiYeuCau != null && y.NguoiYeuCau.HoTen.Contains(tuKhoa)) ||
+                    y.TrangThai.Contains(tuKhoa) ||
+                    y.LoaiYeuCau.Contains(tuKhoa) ||
+                    y.MucDoUuTien.Contains(tuKhoa));
+            }
+        }
+
+        int tongSoBanGhi = await truyVan.CountAsync();
+
+        int tongSoTrang = (int)Math.Ceiling(
+            tongSoBanGhi / (double)kichThuocTrang);
+
+        if (tongSoTrang > 0 && trang > tongSoTrang)
+            trang = tongSoTrang;
+
+        var danhSach = await truyVan
             .OrderByDescending(y => y.NgayGui)
+            .Skip((trang - 1) * kichThuocTrang)
+            .Take(kichThuocTrang)
             .ToListAsync();
+
+        ViewBag.TuKhoa = tuKhoa;
+        ViewBag.TrangHienTai = trang;
+        ViewBag.TongSoTrang = tongSoTrang;
+        ViewBag.TongSoBanGhi = tongSoBanGhi;
 
         return View(danhSach);
     }
@@ -161,19 +283,29 @@ public class YeuCauSuaChuaController : Controller
     // GET: YEUCAUSUACHUAS/Details/5
     public async Task<IActionResult> Details(int? id)
     {
+        if (!LaVaiTroHopLe())
+            return RedirectToAction("Index", "Login");
+
         if (id == null)
             return NotFound();
 
-        var hoSo = await LayHoSoNguoiDungAsync();
+        var vaiTro = LayVaiTro();
+        int maTaiKhoan = HttpContext.Session.GetInt32("MaTaiKhoan")!.Value;
 
-        if (hoSo == null)
-            return RedirectToAction("HoSoCuaToi", "NguoiYeuCau");
-
-        var yeuCau = await _context.YeuCauSuaChua
+        var truyVan = _context.YeuCauSuaChua
             .Include(y => y.ThietBi)
-            .FirstOrDefaultAsync(y =>
-                y.MaYeuCau == id.Value &&
-                y.MaNguoiYeuCau == hoSo.MaNguoiYeuCau);
+            .Include(y => y.NguoiYeuCau)
+            .Include(y => y.TaiKhoanTao)
+            .Where(y => y.MaYeuCau == id.Value);
+
+        if (vaiTro == "Người dùng")
+        {
+            truyVan = truyVan.Where(y =>
+                y.NguoiYeuCau != null &&
+                y.NguoiYeuCau.MaTaiKhoan == maTaiKhoan);
+        }
+
+        var yeuCau = await truyVan.FirstOrDefaultAsync();
 
         if (yeuCau == null)
             return NotFound();
@@ -184,12 +316,27 @@ public class YeuCauSuaChuaController : Controller
     // GET: YEUCAUSUACHUAS/Create
     public async Task<IActionResult> Create()
     {
-        var hoSo = await LayHoSoNguoiDungAsync();
+        if (!LaVaiTroHopLe())
+            return RedirectToAction("Index", "Login");
 
-        if (hoSo == null)
-            return RedirectToAction("HoSoCuaToi", "NguoiYeuCau");
+        var vaiTro = LayVaiTro();
 
-        await NapDanhSachThietBiAsync(hoSo);
+        if (vaiTro == "Điều phối kỹ thuật")
+            return Forbid();
+
+        bool laAdmin = vaiTro == "Admin";
+
+        NguoiYeuCau? hoSo = null;
+
+        if (!laAdmin)
+        {
+            hoSo = await LayHoSoNguoiDungAsync();
+
+            if (hoSo == null)
+                return RedirectToAction("HoSoCuaToi", "NguoiYeuCau");
+        }
+
+        await NapDanhSachThietBiAsync(hoSo, null, laAdmin);
 
         return View();
     }
@@ -198,21 +345,37 @@ public class YeuCauSuaChuaController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(
-        [Bind("MaThietBi,LoaiYeuCau,MoTaSuCo,MucDoUuTien")]
+    [Bind("MaThietBi,LoaiYeuCau,MoTaSuCo,MucDoUuTien")]
     YeuCauSuaChua yeucausuachua)
     {
-        // Lấy hồ sơ người yêu cầu đang đăng nhập
-        var hoSo = await LayHoSoNguoiDungAsync();
+        if (!LaVaiTroHopLe())
+            return RedirectToAction("Index", "Login");
 
-        if (hoSo == null)
+        var vaiTro = LayVaiTro();
+
+        if (vaiTro == "Điều phối kỹ thuật")
+            return Forbid();
+
+        int maTaiKhoan = HttpContext.Session.GetInt32("MaTaiKhoan")!.Value;
+
+        bool laAdmin = vaiTro == "Admin";
+
+        NguoiYeuCau? hoSo = null;
+
+        // Người dùng phải có hồ sơ hoạt động
+        if (!laAdmin)
         {
-            TempData["Loi"] =
-                "Không tìm thấy hồ sơ người yêu cầu đang hoạt động.";
+            hoSo = await LayHoSoNguoiDungAsync();
 
-            return RedirectToAction("HoSoCuaToi", "NguoiYeuCau");
+            if (hoSo == null)
+            {
+                TempData["Loi"] =
+                    "Không tìm thấy hồ sơ người yêu cầu đang hoạt động.";
+
+                return RedirectToAction("HoSoCuaToi", "NguoiYeuCau");
+            }
         }
 
-        // Kiểm tra loại yêu cầu hợp lệ
         var cacLoaiYeuCau = new[]
         {
         "Bảo hành",
@@ -227,7 +390,6 @@ public class YeuCauSuaChuaController : Controller
                 "Vui lòng chọn loại yêu cầu hợp lệ.");
         }
 
-        // Kiểm tra mức độ ưu tiên hợp lệ
         var cacMucUuTien = new[]
         {
         "Thấp",
@@ -243,7 +405,6 @@ public class YeuCauSuaChuaController : Controller
                 "Vui lòng chọn mức độ ưu tiên hợp lệ.");
         }
 
-        // Kiểm tra mô tả sự cố tối thiểu 10 ký tự
         if (string.IsNullOrWhiteSpace(yeucausuachua.MoTaSuCo) ||
             yeucausuachua.MoTaSuCo.Trim().Length < 10)
         {
@@ -252,18 +413,16 @@ public class YeuCauSuaChuaController : Controller
                 "Mô tả sự cố phải có ít nhất 10 ký tự.");
         }
 
-        // Chỉ cho phép tạo yêu cầu khi dữ liệu hợp lệ
         if (!ModelState.IsValid)
         {
             await NapDanhSachThietBiAsync(
                 hoSo,
-                yeucausuachua.MaThietBi
-            );
+                yeucausuachua.MaThietBi,
+                laAdmin);
 
             return View(yeucausuachua);
         }
 
-        // Tìm thiết bị
         var thietBi = await _context.ThietBi
             .FirstOrDefaultAsync(t =>
                 t.MaThietBi == yeucausuachua.MaThietBi);
@@ -274,41 +433,43 @@ public class YeuCauSuaChuaController : Controller
                 nameof(yeucausuachua.MaThietBi),
                 "Thiết bị không tồn tại.");
 
-            await NapDanhSachThietBiAsync(hoSo);
+            await NapDanhSachThietBiAsync(hoSo, null, laAdmin);
             return View(yeucausuachua);
         }
 
-        // Thiết bị phải thuộc cùng đơn vị và đang sử dụng
-        if (thietBi.DonViQuanLy != hoSo.DonVi ||
-    thietBi.TrangThai != "Đang sử dụng")
+        // Người dùng chỉ được chọn thiết bị thuộc đơn vị của mình.
+        // Admin được chọn thiết bị thuộc mọi đơn vị.
+        if ((!laAdmin && thietBi.DonViQuanLy != hoSo!.DonVi) ||
+            thietBi.TrangThai != "Đang sử dụng")
         {
             ModelState.AddModelError(
                 nameof(yeucausuachua.MaThietBi),
-                "Thiết bị phải thuộc đơn vị của bạn và đang được sử dụng.");
-
-            await NapDanhSachThietBiAsync(hoSo);
-            return View(yeucausuachua);
-        }
-
-        // Nếu là yêu cầu bảo hành, thiết bị phải còn hạn bảo hành
-        if (yeucausuachua.LoaiYeuCau == "Bảo hành" &&
-    (!thietBi.HanBaoHanh.HasValue ||
-     thietBi.HanBaoHanh.Value.Date < DateTime.Today))
-        {
-            ModelState.AddModelError(
-                nameof(yeucausuachua.LoaiYeuCau),
-                "Thiết bị đã hết hạn bảo hành hoặc không có hạn bảo hành."
-            );
+                "Thiết bị không hợp lệ hoặc không đang được sử dụng.");
 
             await NapDanhSachThietBiAsync(
                 hoSo,
-                yeucausuachua.MaThietBi
-            );
+                yeucausuachua.MaThietBi,
+                laAdmin);
 
             return View(yeucausuachua);
         }
 
-        // Không cho tạo yêu cầu mới nếu thiết bị đang có yêu cầu xử lý
+        if (yeucausuachua.LoaiYeuCau == "Bảo hành" &&
+            (!thietBi.HanBaoHanh.HasValue ||
+             thietBi.HanBaoHanh.Value.Date < DateTime.Today))
+        {
+            ModelState.AddModelError(
+                nameof(yeucausuachua.LoaiYeuCau),
+                "Thiết bị đã hết hạn bảo hành hoặc không có hạn bảo hành.");
+
+            await NapDanhSachThietBiAsync(
+                hoSo,
+                yeucausuachua.MaThietBi,
+                laAdmin);
+
+            return View(yeucausuachua);
+        }
+
         var trangThaiDangXuLy = new[]
         {
         "Chờ tiếp nhận",
@@ -327,15 +488,20 @@ public class YeuCauSuaChuaController : Controller
                 nameof(yeucausuachua.MaThietBi),
                 "Thiết bị đang có yêu cầu xử lý, không thể tạo yêu cầu mới.");
 
-            await NapDanhSachThietBiAsync(hoSo);
+            await NapDanhSachThietBiAsync(
+                hoSo,
+                yeucausuachua.MaThietBi,
+                laAdmin);
+
             return View(yeucausuachua);
         }
+
         var coLichChuaHoanThanh = await _context.LichSuaChua
-    .AnyAsync(l =>
-        l.YeuCauSuaChua != null &&
-        l.YeuCauSuaChua.MaThietBi == yeucausuachua.MaThietBi &&
-        l.TrangThai != "Đã hoàn thành" &&
-        l.TrangThai != "Đã hủy");
+            .AnyAsync(l =>
+                l.YeuCauSuaChua != null &&
+                l.YeuCauSuaChua.MaThietBi == yeucausuachua.MaThietBi &&
+                l.TrangThai != "Đã hoàn thành" &&
+                l.TrangThai != "Đã hủy");
 
         if (coLichChuaHoanThanh)
         {
@@ -343,12 +509,20 @@ public class YeuCauSuaChuaController : Controller
                 nameof(yeucausuachua.MaThietBi),
                 "Thiết bị đã có lịch sửa chữa chưa hoàn thành.");
 
-            await NapDanhSachThietBiAsync(hoSo);
+            await NapDanhSachThietBiAsync(
+                hoSo,
+                yeucausuachua.MaThietBi,
+                laAdmin);
+
             return View(yeucausuachua);
         }
 
-        // Hệ thống tự thiết lập các thông tin, không lấy từ form
-        yeucausuachua.MaNguoiYeuCau = hoSo.MaNguoiYeuCau;
+        // Hệ thống tự thiết lập thông tin người tạo và người yêu cầu
+        yeucausuachua.MaTaiKhoanTao = maTaiKhoan;
+        yeucausuachua.MaNguoiYeuCau = laAdmin
+            ? null
+            : hoSo!.MaNguoiYeuCau;
+
         yeucausuachua.NgayGui = DateTime.Now;
         yeucausuachua.TrangThai = "Chờ tiếp nhận";
         yeucausuachua.NgayXuLy = null;
@@ -356,6 +530,8 @@ public class YeuCauSuaChuaController : Controller
 
         _context.YeuCauSuaChua.Add(yeucausuachua);
         await _context.SaveChangesAsync();
+
+        TempData["ThongBao"] = "Tạo yêu cầu sửa chữa thành công.";
 
         return RedirectToAction(nameof(Index));
     }
