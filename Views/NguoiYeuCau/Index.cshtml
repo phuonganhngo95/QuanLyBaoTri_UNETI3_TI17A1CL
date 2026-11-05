@@ -1,89 +1,154 @@
 @model IEnumerable<QuanLyBaoTri_UNETI3_TI17A1CL.Models.NguoiYeuCau>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Quản lý người yêu cầu";
+
+    string vaiTro = Context.Session.GetString("VaiTro") ?? "";
+    bool laAdmin = vaiTro == "Admin";
+
+    int trangHienTai = ViewBag.TrangHienTai ?? 1;
+    int tongSoTrang = ViewBag.TongSoTrang ?? 0;
+    int tongSoBanGhi = ViewBag.TongSoBanGhi ?? 0;
+    string tuKhoa = ViewBag.TuKhoa ?? "";
 }
 
-<h1>Index</h1>
+<div class="container-fluid mt-4">
+    <h2 class="mb-3">QUẢN LÝ NGƯỜI YÊU CẦU</h2>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.MaTaiKhoan)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.HoTen)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.DonVi)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.ChucVu)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.SoDienThoai)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Email)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.ViTriLamViec)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TrangThai)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TaiKhoan)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.YeuCauSuaChuas)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(model => item.MaTaiKhoan)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.HoTen)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.DonVi)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.ChucVu)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.SoDienThoai)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Email)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.ViTriLamViec)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.TrangThai)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.TaiKhoan)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.YeuCauSuaChuas)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.MaNguoiYeuCau">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.MaNguoiYeuCau">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.MaNguoiYeuCau">Delete</a>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+    <div class="card mb-3">
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="row g-2">
+                <div class="col-md-8">
+                    <input type="text"
+                           name="tuKhoa"
+                           value="@tuKhoa"
+                           class="form-control"
+                           placeholder="Tìm theo mã, họ tên, đơn vị, chức vụ, số điện thoại hoặc email..." />
+                </div>
+
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary">
+                        Tìm kiếm
+                    </button>
+
+                    <a asp-action="Index" class="btn btn-secondary">
+                        Làm mới
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <p class="text-muted">
+        Tổng số người yêu cầu: <strong>@tongSoBanGhi</strong>
+    </p>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã</th>
+                    <th>Họ và tên</th>
+                    <th>Đơn vị</th>
+                    <th>Chức vụ</th>
+                    <th>Số điện thoại</th>
+                    <th>Email</th>
+                    <th>Vị trí làm việc</th>
+                    <th>Trạng thái</th>
+                    <th>Tài khoản</th>
+                    <th style="min-width: 150px;">Thao tác</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.MaNguoiYeuCau</td>
+                            <td>@item.HoTen</td>
+                            <td>@item.DonVi</td>
+                            <td>@item.ChucVu</td>
+                            <td>@item.SoDienThoai</td>
+                            <td>@item.Email</td>
+                            <td>@item.ViTriLamViec</td>
+                            <td>@item.TrangThai</td>
+                            <td>@item.TaiKhoan?.TenDangNhap</td>
+
+                            <td>
+                                <a asp-action="Details"
+                                   asp-route-id="@item.MaNguoiYeuCau"
+                                   class="btn btn-info btn-sm">
+                                    Chi tiết
+                                </a>
+
+                                @if (laAdmin)
+                                {
+                                    <a asp-action="Edit"
+                                       asp-route-id="@item.MaNguoiYeuCau"
+                                       class="btn btn-warning btn-sm">
+                                        Sửa
+                                    </a>
+
+                                    <a asp-action="Delete"
+                                       asp-route-id="@item.MaNguoiYeuCau"
+                                       class="btn btn-danger btn-sm">
+                                        Xóa
+                                    </a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="10" class="text-center text-muted">
+                            Không tìm thấy người yêu cầu phù hợp.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (tongSoTrang > 1)
+    {
+        <nav aria-label="Phân trang">
+            <ul class="pagination justify-content-center">
+
+                <li class="page-item @(trangHienTai <= 1 ? "disabled" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-trang="@(trangHienTai - 1)"
+                       asp-route-tuKhoa="@tuKhoa">
+                        Trước
+                    </a>
+                </li>
+
+                @for (int i = 1; i <= tongSoTrang; i++)
+                {
+                    <li class="page-item @(i == trangHienTai ? "active" : "")">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-trang="@i"
+                           asp-route-tuKhoa="@tuKhoa">
+                            @i
+                        </a>
+                    </li>
+                }
+
+                <li class="page-item @(trangHienTai >= tongSoTrang ? "disabled" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-trang="@(trangHienTai + 1)"
+                       asp-route-tuKhoa="@tuKhoa">
+                        Sau
+                    </a>
+                </li>
+
+            </ul>
+        </nav>
+    }
+</div>

@@ -18,7 +18,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? tuKhoa, int trang = 1)
         {
             if (!DaDangNhap())
                 return ChuyenDenDangNhap();
@@ -26,11 +26,49 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
             if (!LaQuanTriHoacDieuPhoi())
                 return RedirectToAction(nameof(HoSoCuaToi));
 
-            var danhSach = await _context.NguoiYeuCau
+            const int kichThuocTrang = 10;
+
+            if (trang < 1)
+                trang = 1;
+
+            var truyVan = _context.NguoiYeuCau
                 .AsNoTracking()
                 .Include(x => x.TaiKhoan)
+                .AsQueryable();
+
+            // Tìm kiếm theo mã, họ tên, đơn vị, chức vụ,
+            // số điện thoại và email.
+            if (!string.IsNullOrWhiteSpace(tuKhoa))
+            {
+                tuKhoa = tuKhoa.Trim();
+
+                truyVan = truyVan.Where(x =>
+                    x.HoTen.Contains(tuKhoa) ||
+                    x.DonVi.Contains(tuKhoa) ||
+                    (x.ChucVu != null && x.ChucVu.Contains(tuKhoa)) ||
+                    (x.SoDienThoai != null && x.SoDienThoai.Contains(tuKhoa)) ||
+                    (x.Email != null && x.Email.Contains(tuKhoa)) ||
+                    x.MaNguoiYeuCau.ToString() == tuKhoa);
+            }
+
+            int tongSoBanGhi = await truyVan.CountAsync();
+
+            int tongSoTrang = (int)Math.Ceiling(
+                tongSoBanGhi / (double)kichThuocTrang);
+
+            if (tongSoTrang > 0 && trang > tongSoTrang)
+                trang = tongSoTrang;
+
+            var danhSach = await truyVan
                 .OrderBy(x => x.HoTen)
+                .Skip((trang - 1) * kichThuocTrang)
+                .Take(kichThuocTrang)
                 .ToListAsync();
+
+            ViewBag.TuKhoa = tuKhoa;
+            ViewBag.TrangHienTai = trang;
+            ViewBag.TongSoTrang = tongSoTrang;
+            ViewBag.TongSoBanGhi = tongSoBanGhi;
 
             return View(danhSach);
         }
@@ -59,6 +97,129 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
             return View(nguoiYeuCau);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Edit(int? id)
+        {
+            if (!DaDangNhap())
+                return ChuyenDenDangNhap();
+
+            if (HttpContext.Session.GetString("VaiTro") != "Admin")
+                return Forbid();
+
+            if (id == null)
+                return NotFound();
+
+            var nguoiYeuCau = await _context.NguoiYeuCau
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.MaNguoiYeuCau == id.Value);
+
+            if (nguoiYeuCau == null)
+                return NotFound();
+
+            return View(nguoiYeuCau);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(
+    int id,
+    [Bind("HoTen,DonVi,ChucVu,SoDienThoai,Email,ViTriLamViec,TrangThai")]
+    NguoiYeuCau model)
+        {
+            if (!DaDangNhap())
+                return ChuyenDenDangNhap();
+
+            if (HttpContext.Session.GetString("VaiTro") != "Admin")
+                return Forbid();
+
+            var nguoiYeuCau = await _context.NguoiYeuCau
+                .FirstOrDefaultAsync(x => x.MaNguoiYeuCau == id);
+
+            if (nguoiYeuCau == null)
+                return NotFound();
+
+            ModelState.Remove(nameof(NguoiYeuCau.TaiKhoan));
+
+            if (!ModelState.IsValid)
+            {
+                model.MaNguoiYeuCau = id;
+                model.MaTaiKhoan = nguoiYeuCau.MaTaiKhoan;
+                return View(model);
+            }
+
+            nguoiYeuCau.HoTen = model.HoTen.Trim();
+            nguoiYeuCau.DonVi = model.DonVi.Trim();
+            nguoiYeuCau.ChucVu = model.ChucVu?.Trim();
+            nguoiYeuCau.SoDienThoai = model.SoDienThoai?.Trim();
+            nguoiYeuCau.Email = model.Email?.Trim();
+            nguoiYeuCau.ViTriLamViec = model.ViTriLamViec?.Trim();
+            nguoiYeuCau.TrangThai = model.TrangThai;
+
+            await _context.SaveChangesAsync();
+
+            TempData["ThongBao"] = "Cập nhật người yêu cầu thành công.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Delete(int? id)
+        {
+            if (!DaDangNhap())
+                return ChuyenDenDangNhap();
+
+            if (HttpContext.Session.GetString("VaiTro") != "Admin")
+                return Forbid();
+
+            if (id == null)
+                return NotFound();
+
+            var nguoiYeuCau = await _context.NguoiYeuCau
+                .AsNoTracking()
+                .Include(x => x.TaiKhoan)
+                .FirstOrDefaultAsync(x => x.MaNguoiYeuCau == id.Value);
+
+            if (nguoiYeuCau == null)
+                return NotFound();
+
+            return View(nguoiYeuCau);
+        }
+
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            if (!DaDangNhap())
+                return ChuyenDenDangNhap();
+
+            if (HttpContext.Session.GetString("VaiTro") != "Admin")
+                return Forbid();
+
+            var nguoiYeuCau = await _context.NguoiYeuCau
+                .FirstOrDefaultAsync(x => x.MaNguoiYeuCau == id);
+
+            if (nguoiYeuCau == null)
+                return NotFound();
+
+            bool coYeuCauSuaChua = await _context.YeuCauSuaChua
+                .AnyAsync(x => x.MaNguoiYeuCau == id);
+
+            if (coYeuCauSuaChua)
+            {
+                TempData["Loi"] =
+                    "Không thể xóa người yêu cầu vì đã có yêu cầu sửa chữa liên quan.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            _context.NguoiYeuCau.Remove(nguoiYeuCau);
+
+            await _context.SaveChangesAsync();
+
+            TempData["ThongBao"] = "Xóa người yêu cầu thành công.";
+
+            return RedirectToAction(nameof(Index));
+        }
         public async Task<IActionResult> HoSoCuaToi()
         {
             var maTaiKhoan = MaTaiKhoanDangNhap();
