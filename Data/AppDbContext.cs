@@ -22,10 +22,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     {
         base.OnModelCreating(modelBuilder);
 
-        modelBuilder.Entity<NguoiYeuCau>()
-            .Property(n => n.SoDienThoai)
-            .IsRequired(false);
-
         // ----- Unique Index (không trùng) -----
         modelBuilder.Entity<TaiKhoan>()
             .HasIndex(t => t.TenDangNhap).IsUnique();
