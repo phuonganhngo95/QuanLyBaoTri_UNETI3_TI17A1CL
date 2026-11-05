@@ -1,0 +1,215 @@
+/* Shared responsive layer loaded after page-specific styles. */
+html,
+body {
+    max-width: 100%;
+}
+
+img,
+svg,
+canvas,
+video {
+    max-width: 100%;
+}
+
+.qt-main,
+.qt-content,
+.qt-content > *,
+.qt-content .row > *,
+.qt-panel,
+.qt-card {
+    min-width: 0;
+}
+
+.qt-content .table-responsive {
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+}
+
+.qt-content .form-control,
+.qt-content .form-select,
+.qt-content textarea {
+    max-width: 100%;
+}
+
+.qt-content .pagination {
+    flex-wrap: wrap;
+}
+
+.qt-content .pagination {
+    max-width: 100%;
+}
+
+.qt-content pre,
+.qt-content code {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 1199.98px) {
+    .qt-content {
+        padding: 20px;
+    }
+
+    .qt-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767.98px) {
+    :root {
+        --qt-sidebar-w: 54px;
+        --qt-sidebar-w-open: min(250px, calc(100vw - 54px));
+        --qt-header-h: 58px;
+    }
+
+    .qt-content {
+        padding: 14px 12px;
+    }
+
+    .qt-header {
+        gap: 8px;
+        padding: 0 10px;
+    }
+
+    .qt-crumb .qt-system {
+        font-size: .65rem;
+    }
+
+    .qt-crumb .qt-page {
+        font-size: .95rem;
+    }
+
+    .qt-user {
+        gap: 6px;
+    }
+
+    .qt-user form .btn {
+        padding: .25rem .4rem;
+        font-size: .75rem;
+    }
+
+    .qt-avatar {
+        width: 32px;
+        height: 32px;
+        flex: 0 0 32px;
+    }
+
+    .qt-footer {
+        padding: 10px 12px;
+        white-space: normal;
+        line-height: 1.5;
+    }
+
+    .qt-content .row > [class*="col-"] {
+        width: 100%;
+    }
+
+    .qt-content .d-flex {
+        flex-wrap: wrap;
+    }
+
+    .qt-content .table-responsive {
+        margin-bottom: 1rem;
+    }
+
+    .qt-panel-head {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: .5rem;
+        margin-top: 1.25rem;
+    }
+
+    .qt-content .btn-group,
+    .qt-content .device-filter-actions,
+    .qt-content .repair-create-actions {
+        width: 100%;
+    }
+
+    .qt-content .device-filter-actions .btn,
+    .qt-content .repair-create-actions .btn {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .qt-content .pagination {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .qt-hero {
+        padding: 28px 22px;
+    }
+
+    .qt-hero h1 {
+        font-size: 1.55rem;
+    }
+
+    .repair-results-summary,
+    .repair-create-grid,
+    .repair-details-info-grid,
+    .schedule-details-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    .repair-results-panel-header,
+    .repair-details-header,
+    .schedule-details-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .repair-results-sort,
+    .repair-results-sort-select {
+        width: 100%;
+        min-width: 0;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .qt-content {
+        padding: 12px 9px;
+    }
+
+    .qt-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .qt-user form .btn {
+        font-size: 0;
+    }
+
+    .qt-user form .btn i {
+        font-size: 1rem;
+    }
+
+    .device-filter-panel {
+        padding: .8rem;
+    }
+
+    .device-filter-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .device-filter-actions .btn {
+        width: 100%;
+    }
+
+    .qt-content h1 {
+        font-size: 1.45rem;
+        overflow-wrap: anywhere;
+    }
+
+    .qt-content h2 {
+        font-size: 1.2rem;
+    }
+
+    .qt-content .alert,
+    .qt-content .card-body,
+    .qt-content .qt-panel {
+        overflow-wrap: anywhere;
+    }
+
+    .qt-content .pagination .page-link {
+        padding: .35rem .55rem;
+    }
+}
