@@ -28,6 +28,14 @@ builder.Services.AddControllersWithViews(options =>
 
 builder.Services.AddScoped<ITiepNhanYeuCauRepository, TiepNhanYeuCauRepository>();
 builder.Services.AddScoped<ITiepNhanYeuCauService, TiepNhanYeuCauService>();
+builder.Services.AddScoped<ILichSuaChuaRepository, LichSuaChuaRepository>();
+builder.Services.AddScoped<ILichSuaChuaService, LichSuaChuaService>();
+builder.Services.AddScoped<IKetQuaSuaChuaRepository, KetQuaSuaChuaRepository>();
+builder.Services.AddScoped<IKetQuaSuaChuaService, KetQuaSuaChuaService>();
+builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
+builder.Services.AddScoped<IThongKeRepository, ThongKeRepository>();
+builder.Services.AddScoped<IThongKeService, ThongKeService>();
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
