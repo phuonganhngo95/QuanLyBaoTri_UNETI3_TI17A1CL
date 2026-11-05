@@ -638,6 +638,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("SoDienThoai")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("TrangThai")
@@ -1742,7 +1743,10 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("MaNguoiYeuCau")
+                    b.Property<int?>("MaNguoiYeuCau")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaTaiKhoanTao")
                         .HasColumnType("int");
 
                     b.Property<int>("MaThietBi")
@@ -1775,6 +1779,8 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                     b.HasKey("MaYeuCau");
 
                     b.HasIndex("MaNguoiYeuCau");
+
+                    b.HasIndex("MaTaiKhoanTao");
 
                     b.HasIndex("ThietBiMaThietBi");
 
@@ -2410,8 +2416,12 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                     b.HasOne("QuanLyBaoTri_UNETI3_TI17A1CL.Models.NguoiYeuCau", "NguoiYeuCau")
                         .WithMany("YeuCauSuaChuas")
                         .HasForeignKey("MaNguoiYeuCau")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("QuanLyBaoTri_UNETI3_TI17A1CL.Models.TaiKhoan", "TaiKhoanTao")
+                        .WithMany()
+                        .HasForeignKey("MaTaiKhoanTao")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("QuanLyBaoTri_UNETI3_TI17A1CL.Models.ThietBi", "ThietBi")
                         .WithMany("YeuCauSuaChua")
@@ -2424,6 +2434,8 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Migrations
                         .HasForeignKey("ThietBiMaThietBi");
 
                     b.Navigation("NguoiYeuCau");
+
+                    b.Navigation("TaiKhoanTao");
 
                     b.Navigation("ThietBi");
                 });
