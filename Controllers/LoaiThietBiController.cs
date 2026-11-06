@@ -4,24 +4,25 @@
 using Microsoft.EntityFrameworkCore;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Filters;
+using QuanLyBaoTri_UNETI3_TI17A1CL.Repositories;
 using Microsoft.AspNetCore.Mvc;
 [PhanQuyen("Admin")]
 public class LoaiThietBiController : Controller
 {
-    private readonly AppDbContext _context;
+    private readonly ILoaiThietBiRepository _repository;
 
     // Trạng thái hợp lệ của loại thiết bị (khớp với SeedData: "Đang sử dụng")
     private static readonly string[] TrangThaiHopLe = { "Đang sử dụng", "Ngừng sử dụng" };
 
-    public LoaiThietBiController(AppDbContext context)
+    public LoaiThietBiController(ILoaiThietBiRepository repository)
     {
-        _context = context;
+        _repository = repository;
     }
 
     // GET: LOAITHIETBIS
     public async Task<IActionResult> Index()
     {
-        return View(await _context.LoaiThietBi.ToListAsync());
+        return View(await _repository.Query().ToListAsync());
     }
 
     // GET: LOAITHIETBIS/Details?maloaithietbi=5
@@ -32,8 +33,7 @@ public class LoaiThietBiController : Controller
             return NotFound();
         }
 
-        var loaithietbi = await _context.LoaiThietBi
-            .FirstOrDefaultAsync(m => m.MaLoaiThietBi == maloaithietbi);
+        var loaithietbi = await _repository.FindAsync(maloaithietbi.Value);
         if (loaithietbi == null)
         {
             return NotFound();
@@ -61,8 +61,7 @@ public class LoaiThietBiController : Controller
         // Tên loại thiết bị không được trùng (EF Core + LINQ)
         if (!string.IsNullOrEmpty(loaithietbi.TenLoaiThietBi))
         {
-            var daTonTai = await _context.LoaiThietBi
-                .AnyAsync(x => x.TenLoaiThietBi == loaithietbi.TenLoaiThietBi);
+            var daTonTai = await _repository.NameExistsAsync(loaithietbi.TenLoaiThietBi);
 
             if (daTonTai)
             {
@@ -74,8 +73,8 @@ public class LoaiThietBiController : Controller
         {
             try
             {
-                _context.Add(loaithietbi);
-                await _context.SaveChangesAsync();
+                _repository.Add(loaithietbi);
+                await _repository.SaveChangesAsync();
                 TempData["Success"] = $"Đã thêm loại thiết bị \"{loaithietbi.TenLoaiThietBi}\".";
                 return RedirectToAction(nameof(Index));
             }
@@ -96,7 +95,7 @@ public class LoaiThietBiController : Controller
             return NotFound();
         }
 
-        var loaithietbi = await _context.LoaiThietBi.FindAsync(maloaithietbi);
+        var loaithietbi = await _repository.FindAsync(maloaithietbi.Value);
         if (loaithietbi == null)
         {
             return NotFound();
@@ -122,10 +121,9 @@ public class LoaiThietBiController : Controller
         // Tên loại thiết bị không được trùng, loại trừ chính loại đang sửa
         if (!string.IsNullOrEmpty(loaithietbi.TenLoaiThietBi))
         {
-            var daTonTai = await _context.LoaiThietBi
-                .AnyAsync(x =>
-                    x.TenLoaiThietBi == loaithietbi.TenLoaiThietBi &&
-                    x.MaLoaiThietBi != loaithietbi.MaLoaiThietBi);
+            var daTonTai = await _repository.NameExistsAsync(
+                loaithietbi.TenLoaiThietBi,
+                loaithietbi.MaLoaiThietBi);
 
             if (daTonTai)
             {
@@ -137,12 +135,12 @@ public class LoaiThietBiController : Controller
         {
             try
             {
-                _context.Update(loaithietbi);
-                await _context.SaveChangesAsync();
+                _repository.Update(loaithietbi);
+                await _repository.SaveChangesAsync();
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!LoaiThietBiExists(loaithietbi.MaLoaiThietBi))
+                if (!await _repository.ExistsAsync(loaithietbi.MaLoaiThietBi))
                 {
                     return NotFound();
                 }
@@ -170,8 +168,7 @@ public class LoaiThietBiController : Controller
             return NotFound();
         }
 
-        var loaithietbi = await _context.LoaiThietBi
-            .FirstOrDefaultAsync(m => m.MaLoaiThietBi == maloaithietbi);
+        var loaithietbi = await _repository.FindAsync(maloaithietbi.Value);
         if (loaithietbi == null)
         {
             return NotFound();
@@ -190,15 +187,14 @@ public class LoaiThietBiController : Controller
             return NotFound();
         }
 
-        var loaithietbi = await _context.LoaiThietBi.FindAsync(maloaithietbi);
+        var loaithietbi = await _repository.FindAsync(maloaithietbi.Value);
         if (loaithietbi == null)
         {
             return RedirectToAction(nameof(Index));
         }
 
         // Đề bài: không xóa loại thiết bị nếu còn thiết bị thuộc loại này
-        var coThietBi = await _context.ThietBi
-            .AnyAsync(x => x.MaLoaiThietBi == maloaithietbi);
+        var coThietBi = await _repository.HasDevicesAsync(maloaithietbi.Value);
 
         if (coThietBi)
         {
@@ -211,8 +207,8 @@ public class LoaiThietBiController : Controller
 
         try
         {
-            _context.LoaiThietBi.Remove(loaithietbi);
-            await _context.SaveChangesAsync();
+            _repository.Remove(loaithietbi);
+            await _repository.SaveChangesAsync();
             TempData["Success"] = $"Đã xóa loại thiết bị \"{loaithietbi.TenLoaiThietBi}\".";
         }
         catch (DbUpdateException)
@@ -222,11 +218,6 @@ public class LoaiThietBiController : Controller
         }
 
         return RedirectToAction(nameof(Index));
-    }
-
-    private bool LoaiThietBiExists(int? maloaithietbi)
-    {
-        return _context.LoaiThietBi.Any(e => e.MaLoaiThietBi == maloaithietbi);
     }
 
     // Trạng thái chỉ được chọn trong danh sách cho phép, không nhập tùy ý
