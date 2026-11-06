@@ -50,6 +50,7 @@ public class LichSuaChuaController : Controller
             x.ThoiGianKetThuc > lich.ThoiGianBatDau &&
             (x.MaKyThuatVien == lich.MaKyThuatVien || x.YeuCauSuaChua!.MaThietBi == maThietBi));
 
+    [PhanQuyen("Admin", "Điều phối kỹ thuật", "Kỹ thuật viên", "Người dùng")]
     public async Task<IActionResult> Index()
     {
         ViewBag.CoQuyenQuanLy = CoQuyenQuanLy;
@@ -86,6 +87,7 @@ public class LichSuaChuaController : Controller
         return View(await query.OrderByDescending(l => l.ThoiGianBatDau).ToListAsync());
     }
 
+    [PhanQuyen("Admin", "Điều phối kỹ thuật", "Kỹ thuật viên", "Người dùng")]
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null) return NotFound();

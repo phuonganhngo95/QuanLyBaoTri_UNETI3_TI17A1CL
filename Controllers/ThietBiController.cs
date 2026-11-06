@@ -5,6 +5,7 @@ using Humanizer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using QuanLyBaoTri_UNETI3_TI17A1CL.Filters;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
 
 public class ThietBiController : Controller
@@ -17,6 +18,7 @@ public class ThietBiController : Controller
     }
 
     // GET: THIETBIS
+    [PhanQuyen("Admin", "Điều phối kỹ thuật", "Người dùng")]
     public async Task<IActionResult> Index(
         string? tuKhoa,
         int? maLoaiThietBi,
@@ -218,6 +220,7 @@ public class ThietBiController : Controller
     }
 
     // GET: THIETBIS/Details/5
+    [PhanQuyen("Admin", "Điều phối kỹ thuật", "Người dùng")]
     public async Task<IActionResult> Details(int? mathietbi)
     {
         if (mathietbi == null)
@@ -235,10 +238,26 @@ public class ThietBiController : Controller
             return NotFound();
         }
 
+        if (HttpContext.Session.GetString("VaiTro") == "Người dùng")
+        {
+            var maTaiKhoan = HttpContext.Session.GetInt32("MaTaiKhoan");
+            var donViNguoiDung = await _context.NguoiYeuCau
+                .AsNoTracking()
+                .Where(n => n.MaTaiKhoan == maTaiKhoan)
+                .Select(n => n.DonVi)
+                .FirstOrDefaultAsync();
+
+            if (string.IsNullOrWhiteSpace(donViNguoiDung) || thietbi.DonViQuanLy != donViNguoiDung)
+            {
+                return Forbid();
+            }
+        }
+
         return View(thietbi);
     }
 
     // GET: THIETBIS/Create
+    [PhanQuyen("Admin", "Điều phối kỹ thuật")]
     public async Task<IActionResult> Create()
     {
         await NapDanhSachLoaiThietBi();
@@ -252,6 +271,7 @@ public class ThietBiController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [PhanQuyen("Admin", "Điều phối kỹ thuật")]
     public async Task<IActionResult> Create(
     [Bind("TenThietBi,MaLoaiThietBi,SoSeri,NhaSanXuat,NgayMua," +
           "HanBaoHanh,DonViQuanLy,ViTriLapDat,MoTaThongSo,GhiChu,TrangThai")]
@@ -277,6 +297,7 @@ public class ThietBiController : Controller
     }
 
     // GET: THIETBIS/Edit/5
+    [PhanQuyen("Admin", "Điều phối kỹ thuật")]
     public async Task<IActionResult> Edit(int? mathietbi)
     {
         if (mathietbi == null)
@@ -302,6 +323,7 @@ public class ThietBiController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [PhanQuyen("Admin", "Điều phối kỹ thuật")]
     public async Task<IActionResult> Edit(int? mathietbi, [Bind("MaThietBi,TenThietBi, MaLoaiThietBi,SoSeri,NhaSanXuat,NgayMua,HanBaoHanh,DonViQuanLy,ViTriLapDat,MoTaThongSo,GhiChu,TrangThai")] ThietBi thietbi)
     {
         if (mathietbi != thietbi.MaThietBi)
@@ -353,6 +375,7 @@ public class ThietBiController : Controller
     }
 
     // GET: THIETBIS/Delete/5
+    [PhanQuyen("Admin", "Điều phối kỹ thuật")]
     public async Task<IActionResult> Delete(int? mathietbi)
     {
         if (mathietbi == null)
@@ -373,6 +396,7 @@ public class ThietBiController : Controller
     // POST: THIETBIS/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [PhanQuyen("Admin", "Điều phối kỹ thuật")]
     public async Task<IActionResult> DeleteConfirmed(int? mathietbi)
     {
         if (mathietbi == null)

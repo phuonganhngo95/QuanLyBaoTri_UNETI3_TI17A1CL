@@ -38,6 +38,7 @@ public class KetQuaSuaChuaController : Controller
         ViewBag.MaLich = new SelectList(schedules, "MaLich", "Text", maLich);
     }
 
+    [PhanQuyen("Admin", "Điều phối kỹ thuật", "Kỹ thuật viên", "Người dùng")]
     public async Task<IActionResult> Index(string? sort)
     {
         sort = sort switch
@@ -74,6 +75,7 @@ public class KetQuaSuaChuaController : Controller
         return View(await orderedQuery.ToListAsync());
     }
 
+    [PhanQuyen("Admin", "Điều phối kỹ thuật", "Kỹ thuật viên", "Người dùng")]
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null) return NotFound();
@@ -324,7 +326,7 @@ public class KetQuaSuaChuaController : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    [PhanQuyen("Điều phối kỹ thuật")]
+    [PhanQuyen("Admin", "Điều phối kỹ thuật")]
     public async Task<IActionResult> XacNhanKhongSuaDuoc(int id)
     {
         var result = await _context.KetQuaSuaChua.Include(k => k.YeuCauSuaChua).ThenInclude(y => y!.ThietBi)

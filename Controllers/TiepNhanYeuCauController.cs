@@ -9,7 +9,7 @@ using QuanLyBaoTri_UNETI3_TI17A1CL.Constants;
 
 namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
 {
-    [PhanQuyen(HangSoNghiepVu.VaiTro.DieuPhoi)]
+    [PhanQuyen(HangSoNghiepVu.VaiTro.Admin, HangSoNghiepVu.VaiTro.DieuPhoi)]
     public class TiepNhanYeuCauController : Controller
     {
         private readonly ITiepNhanYeuCauService _service;

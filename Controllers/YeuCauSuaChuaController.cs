@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using QuanLyBaoTri_UNETI3_TI17A1CL.Filters;
 
 public class YeuCauSuaChuaController : Controller
 {
@@ -16,6 +17,7 @@ public class YeuCauSuaChuaController : Controller
 
 }
     [HttpGet]
+    [PhanQuyen("Admin", "Người dùng")]
     public async Task<IActionResult> Huy(int? id)
     {
         if (!LaVaiTroHopLe())
@@ -69,6 +71,7 @@ public class YeuCauSuaChuaController : Controller
     }
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [PhanQuyen("Admin", "Người dùng")]
     public async Task<IActionResult> XacNhanHuy(int id)
     {
         if (!LaVaiTroHopLe())
@@ -205,6 +208,7 @@ public class YeuCauSuaChuaController : Controller
 
     // GET: YEUCAUSUACHUAS
 
+    [PhanQuyen("Admin", "Điều phối kỹ thuật", "Người dùng")]
     public async Task<IActionResult> Index(string? tuKhoa, int trang = 1)
     {
         if (!LaVaiTroHopLe())
@@ -281,6 +285,7 @@ public class YeuCauSuaChuaController : Controller
 
 
     // GET: YEUCAUSUACHUAS/Details/5
+    [PhanQuyen("Admin", "Điều phối kỹ thuật", "Người dùng")]
     public async Task<IActionResult> Details(int? id)
     {
         if (!LaVaiTroHopLe())
@@ -314,6 +319,7 @@ public class YeuCauSuaChuaController : Controller
     }
 
     // GET: YEUCAUSUACHUAS/Create
+    [PhanQuyen("Admin", "Người dùng")]
     public async Task<IActionResult> Create()
     {
         if (!LaVaiTroHopLe())
@@ -344,6 +350,7 @@ public class YeuCauSuaChuaController : Controller
     // POST: YEUCAUSUACHUAS/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [PhanQuyen("Admin", "Người dùng")]
     public async Task<IActionResult> Create(
     [Bind("MaThietBi,LoaiYeuCau,MoTaSuCo,MucDoUuTien")]
     YeuCauSuaChua yeucausuachua)
@@ -538,6 +545,7 @@ public class YeuCauSuaChuaController : Controller
 
 
     // GET: YEUCAUSUACHUAS/Edit/5
+    [PhanQuyen("Admin", "Điều phối kỹ thuật")]
     public async Task<IActionResult> Edit(int? mayeucau)
     {
         if (mayeucau == null)
@@ -558,6 +566,7 @@ public class YeuCauSuaChuaController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [PhanQuyen("Admin", "Điều phối kỹ thuật")]
     public async Task<IActionResult> Edit(int? mayeucau, [Bind("MaYeuCau,MaNguoiYeuCau,MaThietBi,LoaiYeuCau,MoTaSuCo,MucDoUuTien,NgayGui,TrangThai,NgayXuLy,NhanXetTiepNhan,NguoiYeuCau,ThietBi,LichSuaChuas,KetQuaSuaChua")] YeuCauSuaChua yeucausuachua)
     {
         if (mayeucau != yeucausuachua.MaYeuCau)
@@ -589,6 +598,7 @@ public class YeuCauSuaChuaController : Controller
     }
 
     // GET: YEUCAUSUACHUAS/Delete/5
+    [PhanQuyen("Admin")]
     public async Task<IActionResult> Delete(int? mayeucau)
     {
         if (mayeucau == null)
@@ -609,6 +619,7 @@ public class YeuCauSuaChuaController : Controller
     // POST: YEUCAUSUACHUAS/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [PhanQuyen("Admin")]
     public async Task<IActionResult> DeleteConfirmed(int? mayeucau)
     {
         var yeucausuachua = await _context.YeuCauSuaChua.FindAsync(mayeucau);
