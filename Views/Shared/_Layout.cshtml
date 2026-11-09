@@ -30,7 +30,7 @@
     {
         menu.Add(("Quản trị", "Quản lý tài khoản", "bi-people", "TaiKhoan"));
         menu.Add(("Quản trị", "Quản lý loại thiết bị", "bi-boxes", "LoaiThietBi"));
-        menu.Add(("Nghiệp vụ", "Quản lý thiết bị", "bi-pc-display", "ThietBi"));
+        menu.Add(("Quản trị", "Quản lý thiết bị", "bi-pc-display", "ThietBi"));
         menu.Add(("Nghiệp vụ", "Người yêu cầu", "bi-person-badge", "NguoiYeuCau"));
         menu.Add(("Nghiệp vụ", "Yêu cầu sửa chữa", "bi-clipboard-check", "YeuCauSuaChua"));
         menu.Add(("Nghiệp vụ", "Lịch sửa chữa", "bi-calendar-week", "LichSuaChua"));
@@ -107,11 +107,23 @@
                     }
                     @* Module 4 (Ngô Phương Anh - 23103100014): các mục của TiepNhanYeuCau trỏ đúng action riêng *@
                     var actionHienTai = ViewContext.RouteData.Values["action"]?.ToString();
-                    var actionMenu = m.Ten == "Tải công việc KTV" ? "TaiCongViec"
-                                   : m.Ten == "Thiết bị hỏng lặp lại" ? "ThietBiHongLap" : "Index";
-                    var nhomHienTai = actionHienTai == "TaiCongViec" || actionHienTai == "ThietBiHongLap" ? actionHienTai : "Index";
-                    var dangMo = controllerHienTai == m.Controller
-                        && (m.Controller != "TiepNhanYeuCau" || nhomHienTai == actionMenu);
+
+                    var actionMenu = m.Ten switch
+                    {
+                        "Tải công việc KTV" => "TaiCongViec",
+                        "Thiết bị hỏng lặp lại" => "ThietBiHongLap",
+                        _ => "Index"
+                    };
+
+                    var dangMo = string.Equals(
+                        controllerHienTai,
+                        m.Controller,
+                        StringComparison.OrdinalIgnoreCase
+                    ) && string.Equals(
+                        actionHienTai,
+                        actionMenu,
+                        StringComparison.OrdinalIgnoreCase
+                    );
                     <a class="qt-item @(dangMo ? "active" : "")"
                        asp-area="" asp-controller="@m.Controller" asp-action="@actionMenu" title="@m.Ten">
                         <i class="bi @m.Icon"></i>

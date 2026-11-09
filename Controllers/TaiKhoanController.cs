@@ -5,24 +5,25 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Filters;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
+using QuanLyBaoTri_UNETI3_TI17A1CL.Repositories;
 [PhanQuyen("Admin")]
 public class TaiKhoanController : Controller
 {
-    private readonly AppDbContext _context;
+    private readonly ITaiKhoanRepository _repository;
 
     // Giá trị hợp lệ của Vai trò / Trạng thái (khớp với SeedData và LoginController)
     private static readonly string[] VaiTroHopLe = { "Admin", "Điều phối kỹ thuật", "Kỹ thuật viên", "Người dùng" };
     private static readonly string[] TrangThaiHopLe = { "Hoạt động", "Bị khóa" };
 
-    public TaiKhoanController(AppDbContext context)
+    public TaiKhoanController(ITaiKhoanRepository repository)
     {
-        _context = context;
+        _repository = repository;
     }
 
     // GET: TAIKHOANS
     public async Task<IActionResult> Index()
     {
-        return View(await _context.TaiKhoan.ToListAsync());
+        return View(await _repository.Query().ToListAsync());
     }
 
     // GET: TAIKHOANS/Details?mataikhoan=5
@@ -33,8 +34,7 @@ public class TaiKhoanController : Controller
             return NotFound();
         }
 
-        var taikhoan = await _context.TaiKhoan
-            .FirstOrDefaultAsync(m => m.MaTaiKhoan == mataikhoan);
+        var taikhoan = await _repository.FindAsync(mataikhoan.Value);
         if (taikhoan == null)
         {
             return NotFound();
@@ -62,8 +62,7 @@ public class TaiKhoanController : Controller
         // Tên đăng nhập không được trùng (EF Core + LINQ)
         if (!string.IsNullOrEmpty(taikhoan.TenDangNhap))
         {
-            var daTonTai = await _context.TaiKhoan
-                .AnyAsync(x => x.TenDangNhap == taikhoan.TenDangNhap);
+            var daTonTai = await _repository.UsernameExistsAsync(taikhoan.TenDangNhap);
 
             if (daTonTai)
             {
@@ -78,8 +77,8 @@ public class TaiKhoanController : Controller
         {
             try
             {
-                _context.Add(taikhoan);
-                await _context.SaveChangesAsync();
+                _repository.Add(taikhoan);
+                await _repository.SaveChangesAsync();
                 TempData["Success"] = $"Đã thêm tài khoản \"{taikhoan.TenDangNhap}\".";
                 return RedirectToAction(nameof(Index));
             }
@@ -100,7 +99,7 @@ public class TaiKhoanController : Controller
             return NotFound();
         }
 
-        var taikhoan = await _context.TaiKhoan.FindAsync(mataikhoan);
+        var taikhoan = await _repository.FindAsync(mataikhoan.Value);
         if (taikhoan == null)
         {
             return NotFound();
@@ -125,8 +124,7 @@ public class TaiKhoanController : Controller
 
         // Tài khoản đã gắn hồ sơ kỹ thuật viên phải giữ đúng vai trò KTV.
         // Nếu không, một form thiếu lựa chọn vai trò có thể vô tình đổi KTV thành Admin.
-        bool laTaiKhoanKyThuatVien = await _context.KyThuatVien
-            .AnyAsync(k => k.MaTaiKhoan == taikhoan.MaTaiKhoan);
+        bool laTaiKhoanKyThuatVien = await _repository.IsTechnicianAccountAsync(taikhoan.MaTaiKhoan);
         if (laTaiKhoanKyThuatVien && taikhoan.VaiTro != "Kỹ thuật viên")
         {
             ModelState.AddModelError(nameof(taikhoan.VaiTro), "Tài khoản đã liên kết với hồ sơ kỹ thuật viên phải giữ vai trò Kỹ thuật viên.");
@@ -135,10 +133,9 @@ public class TaiKhoanController : Controller
         // Tên đăng nhập không được trùng, loại trừ chính tài khoản đang sửa
         if (!string.IsNullOrEmpty(taikhoan.TenDangNhap))
         {
-            var daTonTai = await _context.TaiKhoan
-                .AnyAsync(x =>
-                    x.TenDangNhap == taikhoan.TenDangNhap &&
-                    x.MaTaiKhoan != taikhoan.MaTaiKhoan);
+            var daTonTai = await _repository.UsernameExistsAsync(
+                taikhoan.TenDangNhap,
+                taikhoan.MaTaiKhoan);
 
             if (daTonTai)
             {
@@ -163,12 +160,12 @@ public class TaiKhoanController : Controller
         {
             try
             {
-                _context.Update(taikhoan);
-                await _context.SaveChangesAsync();
+                _repository.Update(taikhoan);
+                await _repository.SaveChangesAsync();
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!TaiKhoanExists(taikhoan.MaTaiKhoan))
+                if (!await _repository.ExistsAsync(taikhoan.MaTaiKhoan))
                 {
                     return NotFound();
                 }
@@ -196,8 +193,7 @@ public class TaiKhoanController : Controller
             return NotFound();
         }
 
-        var taikhoan = await _context.TaiKhoan
-            .FirstOrDefaultAsync(m => m.MaTaiKhoan == mataikhoan);
+        var taikhoan = await _repository.FindAsync(mataikhoan.Value);
         if (taikhoan == null)
         {
             return NotFound();
@@ -223,13 +219,13 @@ public class TaiKhoanController : Controller
             return RedirectToAction(nameof(Index));
         }
 
-        var taikhoan = await _context.TaiKhoan.FindAsync(mataikhoan);
+        var taikhoan = await _repository.FindAsync(mataikhoan.Value);
         if (taikhoan != null)
         {
             try
             {
-                _context.TaiKhoan.Remove(taikhoan);
-                await _context.SaveChangesAsync();
+                _repository.Remove(taikhoan);
+                await _repository.SaveChangesAsync();
                 TempData["Success"] = $"Đã xóa tài khoản \"{taikhoan.TenDangNhap}\".";
             }
             catch (DbUpdateException)
@@ -240,11 +236,6 @@ public class TaiKhoanController : Controller
         }
 
         return RedirectToAction(nameof(Index));
-    }
-
-    private bool TaiKhoanExists(int? mataikhoan)
-    {
-        return _context.TaiKhoan.Any(e => e.MaTaiKhoan == mataikhoan);
     }
 
     // Không cho nhập Vai trò / Trạng thái tùy ý (nếu sai vai trò thì phân quyền sẽ hỏng)

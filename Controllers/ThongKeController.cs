@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
+using QuanLyBaoTri_UNETI3_TI17A1CL.Filters;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Services;
 
 public class ThongKeController(IThongKeService service) : Controller
 {
+    [PhanQuyen("Admin", "Điều phối kỹ thuật")]
     public async Task<IActionResult> Index(int? year)
     {
         var role = HttpContext.Session.GetString("VaiTro");
