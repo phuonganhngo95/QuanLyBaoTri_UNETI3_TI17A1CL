@@ -19,7 +19,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
             _context = context;
         }
 
-        [PhanQuyen("Admin", "Điều phối kỹ thuật")]
+        [PhanQuyen("Admin", "Điều phối kỹ thuật", "Người dùng")]
         public async Task<IActionResult> Index(string? tuKhoa, int trang = 1)
         {
             if (!DaDangNhap())
