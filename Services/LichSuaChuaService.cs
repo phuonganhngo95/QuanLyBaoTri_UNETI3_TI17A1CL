@@ -1,20 +1,22 @@
 using Microsoft.EntityFrameworkCore;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Repositories;
+using QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels;
 
 namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services;
 
 public sealed class LichSuaChuaService(ILichSuaChuaRepository repository) : ILichSuaChuaService
 {
-    public async Task<List<LichSuaChua>> GetSchedulesAsync(string? role, int? accountId)
+    public async Task<PaginatedViewModel<LichSuaChua>> GetSchedulesAsync(string? role, int? accountId, int page = 1)
     {
-        var query = repository.Query();
-        if (role == "Kỹ thuật viên")
-            query = query.Where(l => l.KyThuatVien!.MaTaiKhoan == accountId);
-        else if (role is not ("Admin" or "Điều phối kỹ thuật"))
-            query = query.Where(l => l.YeuCauSuaChua!.NguoiYeuCau.MaTaiKhoan == accountId);
-        return await query.OrderByDescending(l => l.ThoiGianBatDau).ToListAsync();
+        page = Math.Max(1, page);
+        var result = await repository.GetPagedAsync(role, accountId, page);
+        var lastPage = Math.Max(1, result.TotalPages);
+        return page > lastPage
+            ? await repository.GetPagedAsync(role, accountId, lastPage)
+            : result;
     }
+    public Task<KyThuatVien?> GetTechnicianByAccountAsync(int accountId) => repository.GetTechnicianByAccountAsync(accountId);
 
     public Task<LichSuaChua?> GetDetailsAsync(int id) => repository.GetWithRequestAsync(id);
     public Task<LichSuaChua?> GetForEditAsync(int id) => repository.GetWithRequestAsync(id);

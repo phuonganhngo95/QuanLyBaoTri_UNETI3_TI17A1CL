@@ -1,0 +1,28 @@
+@model QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels.PaginationViewModel
+
+@{
+    var totalPages = Math.Max(1, Model.TotalPages);
+    var start = Math.Max(1, Model.CurrentPage - 2);
+    var end = Math.Min(totalPages, start + 4);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-3 pt-3 border-top">
+    <div class="d-flex align-items-center gap-3">
+        <span class="text-muted">Tổng @Model.TotalRecords bản ghi</span>
+    </div>
+    @if (Model.TotalRecords > 0)
+    {
+        <nav aria-label="Phân trang">
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item @(!Model.CurrentPage.Equals(1) ? "" : "disabled")"><a class="page-link" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="1" asp-route-sort="@Model.Sort">Đầu</a></li>
+                <li class="page-item @(!Model.CurrentPage.Equals(1) ? "" : "disabled")"><a class="page-link" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="@(Math.Max(1, Model.CurrentPage - 1))" asp-route-sort="@Model.Sort">Trước</a></li>
+                @for (var pageNumber = start; pageNumber <= end; pageNumber++)
+                {
+                    <li class="page-item @(pageNumber == Model.CurrentPage ? "active" : "")"><a class="page-link" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="@pageNumber" asp-route-sort="@Model.Sort">@pageNumber</a></li>
+                }
+                <li class="page-item @(!Model.CurrentPage.Equals(totalPages) ? "" : "disabled")"><a class="page-link" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="@(Math.Min(totalPages, Model.CurrentPage + 1))" asp-route-sort="@Model.Sort">Sau</a></li>
+                <li class="page-item @(!Model.CurrentPage.Equals(totalPages) ? "" : "disabled")"><a class="page-link" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="@totalPages" asp-route-sort="@Model.Sort">Cuối</a></li>
+            </ul>
+        </nav>
+    }
+</div>

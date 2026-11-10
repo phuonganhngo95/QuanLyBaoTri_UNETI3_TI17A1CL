@@ -103,5 +103,14 @@
                 </table>
             </div>
         }
+        @await Html.PartialAsync("_Pagination", new QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels.PaginationViewModel
+        {
+            CurrentPage = Model.CurrentPage,
+            PageSize = 6,
+            TotalRecords = Model.TotalRecords,
+            TotalPages = Model.TotalPages,
+            Action = "Index",
+            Controller = "LichSuaChua"
+        })
     </section>
 </main>

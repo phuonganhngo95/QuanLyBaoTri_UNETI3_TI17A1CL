@@ -1,10 +1,12 @@
 using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
+using QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels;
 
 namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services;
 
 public interface ILichSuaChuaService
 {
-    Task<List<LichSuaChua>> GetSchedulesAsync(string? role, int? accountId);
+    Task<PaginatedViewModel<LichSuaChua>> GetSchedulesAsync(string? role, int? accountId, int page = 1);
+    Task<KyThuatVien?> GetTechnicianByAccountAsync(int accountId);
     Task<LichSuaChua?> GetDetailsAsync(int id);
     Task<LichSuaChua?> GetForEditAsync(int id);
     Task<List<YeuCauSuaChua>> GetSchedulableRequestsAsync(int? selected = null);

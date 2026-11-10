@@ -5,10 +5,10 @@
     ViewData["Title"] = "Kết quả sửa chữa";
     var results = Model.ToList();
     var culture = CultureInfo.GetCultureInfo("vi-VN");
-    var totalResults = results.Count;
-    var completedResults = results.Count(x => x.KetQua == "Hoàn thành");
-    var unrepairableResults = results.Count(x => x.KetQua == "Không sửa được");
-    var totalCost = results.Sum(x => x.TongChiPhi);
+    var totalResults = ViewBag.TotalResults is int total ? total : results.Count;
+    var completedResults = ViewBag.CompletedResults is int completed ? completed : results.Count(x => x.KetQua == "Hoàn thành");
+    var unrepairableResults = ViewBag.UnrepairableResults is int unrepairable ? unrepairable : results.Count(x => x.KetQua == "Không sửa được");
+    var totalCost = ViewBag.TotalCost is decimal cost ? cost : results.Sum(x => x.TongChiPhi);
 }
 
 <link rel="stylesheet" href="~/css/ket-qua-sua-chua.css" asp-append-version="true" />
@@ -151,6 +151,16 @@
                 </table>
             </div>
         }
+        @await Html.PartialAsync("_Pagination", new QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels.PaginationViewModel
+        {
+            CurrentPage = ViewBag.CurrentPage is int currentPage ? currentPage : 1,
+            PageSize = 6,
+            TotalRecords = ViewBag.TotalRecords is int totalRecords ? totalRecords : Model.Count(),
+            TotalPages = ViewBag.TotalPages is int totalPages ? totalPages : 1,
+            Action = "Index",
+            Controller = "KetQuaSuaChua",
+            Sort = ViewBag.Sort as string
+        })
     </section>
 </main>
 
