@@ -59,7 +59,7 @@ public class KetQuaSuaChuaController : Controller
         ViewBag.LaKyThuatVien = LaKyThuatVien;
         if (LaKyThuatVien)
         {
-            if (MaTaiKhoan is null) return StatusCode(403);
+            if (MaTaiKhoan is null) return Forbid();
             var maKyThuatVien = await _context.KyThuatVien.AsNoTracking()
                 .Where(k => k.MaTaiKhoan == MaTaiKhoan.Value)
                 .Select(k => (int?)k.MaKyThuatVien)
