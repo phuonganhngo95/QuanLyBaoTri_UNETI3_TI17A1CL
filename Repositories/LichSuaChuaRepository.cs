@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
+using QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels;
 
 namespace QuanLyBaoTri_UNETI3_TI17A1CL.Repositories;
 
@@ -13,6 +14,27 @@ public sealed class LichSuaChuaRepository(AppDbContext context) : ILichSuaChuaRe
 
     public IQueryable<YeuCauSuaChua> YeuCauQuery() => context.YeuCauSuaChua;
     public IQueryable<KyThuatVien> KyThuatVienQuery() => context.KyThuatVien;
+    public async Task<PaginatedViewModel<LichSuaChua>> GetPagedAsync(string? role, int? accountId, int page)
+    {
+        var query = Query();
+        if (role == "Kỹ thuật viên")
+            query = query.Where(l => l.KyThuatVien!.MaTaiKhoan == accountId);
+        else if (role is not ("Admin" or "Điều phối kỹ thuật"))
+            query = query.Where(l => l.YeuCauSuaChua!.NguoiYeuCau.MaTaiKhoan == accountId);
+
+        var total = await query.CountAsync();
+        var items = await query.OrderByDescending(l => l.ThoiGianBatDau)
+            .Skip((page - 1) * 6).Take(6).ToListAsync();
+        return new PaginatedViewModel<LichSuaChua>
+        {
+            Items = items,
+            CurrentPage = page,
+            PageSize = 6,
+            TotalRecords = total
+        };
+    }
+    public Task<KyThuatVien?> GetTechnicianByAccountAsync(int accountId) => context.KyThuatVien
+        .AsNoTracking().FirstOrDefaultAsync(k => k.MaTaiKhoan == accountId);
     public Task<LichSuaChua?> FindAsync(int id) => context.LichSuaChua.FindAsync(id).AsTask();
 
     public Task<LichSuaChua?> GetWithRequestAsync(int id) => context.LichSuaChua

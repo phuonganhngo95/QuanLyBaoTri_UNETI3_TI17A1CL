@@ -27,6 +27,8 @@ builder.Services.AddControllersWithViews(options =>
 });
 
 builder.Services.AddScoped<ITiepNhanYeuCauRepository, TiepNhanYeuCauRepository>();
+builder.Services.AddScoped<ILoaiThietBiRepository, LoaiThietBiRepository>();
+builder.Services.AddScoped<ITaiKhoanRepository, TaiKhoanRepository>();
 builder.Services.AddScoped<ITiepNhanYeuCauService, TiepNhanYeuCauService>();
 builder.Services.AddScoped<ILichSuaChuaRepository, LichSuaChuaRepository>();
 builder.Services.AddScoped<ILichSuaChuaService, LichSuaChuaService>();

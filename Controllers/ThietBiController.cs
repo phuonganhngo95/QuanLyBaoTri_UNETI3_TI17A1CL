@@ -5,6 +5,7 @@ using Humanizer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using QuanLyBaoTri_UNETI3_TI17A1CL.Filters;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
 
 public class ThietBiController : Controller
@@ -17,6 +18,7 @@ public class ThietBiController : Controller
     }
 
     // GET: THIETBIS
+    [PhanQuyen("Admin", "Điều phối kỹ thuật", "Người dùng")]
     public async Task<IActionResult> Index(
         string? tuKhoa,
         int? maLoaiThietBi,
@@ -218,6 +220,7 @@ public class ThietBiController : Controller
     }
 
     // GET: THIETBIS/Details/5
+    [PhanQuyen("Admin", "Điều phối kỹ thuật", "Người dùng")]
     public async Task<IActionResult> Details(int? mathietbi)
     {
         if (mathietbi == null)
@@ -235,10 +238,26 @@ public class ThietBiController : Controller
             return NotFound();
         }
 
+        if (HttpContext.Session.GetString("VaiTro") == "Người dùng")
+        {
+            var maTaiKhoan = HttpContext.Session.GetInt32("MaTaiKhoan");
+            var donViNguoiDung = await _context.NguoiYeuCau
+                .AsNoTracking()
+                .Where(n => n.MaTaiKhoan == maTaiKhoan)
+                .Select(n => n.DonVi)
+                .FirstOrDefaultAsync();
+
+            if (string.IsNullOrWhiteSpace(donViNguoiDung) || thietbi.DonViQuanLy != donViNguoiDung)
+            {
+                return Forbid();
+            }
+        }
+
         return View(thietbi);
     }
 
     // GET: THIETBIS/Create
+    [PhanQuyen("Admin", "Điều phối kỹ thuật")]
     public async Task<IActionResult> Create()
     {
         await NapDanhSachLoaiThietBi();
@@ -252,9 +271,10 @@ public class ThietBiController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [PhanQuyen("Admin", "Điều phối kỹ thuật")]
     public async Task<IActionResult> Create(
     [Bind("TenThietBi,MaLoaiThietBi,SoSeri,NhaSanXuat,NgayMua," +
-        "HanBaoHanh,DonViQuanLy,ViTriLapDat,MoTaThongSo,GhiChu,TrangThai")]
+          "HanBaoHanh,DonViQuanLy,ViTriLapDat,MoTaThongSo,GhiChu,TrangThai")]
     ThietBi thietbi)
     {
         if (await _context.ThietBi.AnyAsync(t => t.SoSeri == thietbi.SoSeri))
@@ -266,6 +286,9 @@ public class ThietBiController : Controller
         {
             _context.Add(thietbi);
             await _context.SaveChangesAsync();
+
+            TempData["Success"] = "Thêm thiết bị thành công.";
+
             return RedirectToAction(nameof(Index));
         }
         await NapDanhSachLoaiThietBi(thietbi.MaLoaiThietBi);
@@ -274,6 +297,7 @@ public class ThietBiController : Controller
     }
 
     // GET: THIETBIS/Edit/5
+    [PhanQuyen("Admin", "Điều phối kỹ thuật")]
     public async Task<IActionResult> Edit(int? mathietbi)
     {
         if (mathietbi == null)
@@ -299,6 +323,7 @@ public class ThietBiController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [PhanQuyen("Admin", "Điều phối kỹ thuật")]
     public async Task<IActionResult> Edit(int? mathietbi, [Bind("MaThietBi,TenThietBi, MaLoaiThietBi,SoSeri,NhaSanXuat,NgayMua,HanBaoHanh,DonViQuanLy,ViTriLapDat,MoTaThongSo,GhiChu,TrangThai")] ThietBi thietbi)
     {
         if (mathietbi != thietbi.MaThietBi)
@@ -350,6 +375,7 @@ public class ThietBiController : Controller
     }
 
     // GET: THIETBIS/Delete/5
+    [PhanQuyen("Admin", "Điều phối kỹ thuật")]
     public async Task<IActionResult> Delete(int? mathietbi)
     {
         if (mathietbi == null)
@@ -370,6 +396,7 @@ public class ThietBiController : Controller
     // POST: THIETBIS/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [PhanQuyen("Admin", "Điều phối kỹ thuật")]
     public async Task<IActionResult> DeleteConfirmed(int? mathietbi)
     {
         if (mathietbi == null)
@@ -401,10 +428,21 @@ public class ThietBiController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private async Task NapDanhSachLoaiThietBi(int? maLoaiDaChon = null)
+    private async Task NapDanhSachLoaiThietBi(
+    int? maLoaiDaChon = null,
+    bool chiLayDangSuDung = false)
     {
-        var danhSachLoai = await _context.LoaiThietBi
+        var query = _context.LoaiThietBi
             .AsNoTracking()
+            .AsQueryable();
+
+        // Chỉ lấy loại thiết bị đang sử dụng khi thêm mới
+        if (chiLayDangSuDung)
+        {
+            query = query.Where(l => l.TrangThai == "Đang sử dụng");
+        }
+
+        var danhSachLoai = await query
             .OrderBy(loai => loai.TenLoaiThietBi)
             .ToListAsync();
         var selectList = new SelectList(danhSachLoai,

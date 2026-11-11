@@ -1,14 +1,21 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using QuanLyBaoTri_UNETI3_TI17A1CL.Filters;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
+using QuanLyBaoTri_UNETI3_TI17A1CL.Services;
 using QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels;
 
 public class KetQuaSuaChuaController : Controller
 {
     private readonly AppDbContext _context;
+    private readonly IKetQuaSuaChuaService _service;
 
-    public KetQuaSuaChuaController(AppDbContext context) => _context = context;
+    public KetQuaSuaChuaController(AppDbContext context, IKetQuaSuaChuaService service)
+    {
+        _context = context;
+        _service = service;
+    }
 
     private string? VaiTro => HttpContext.Session.GetString("VaiTro");
     private bool CoQuyenQuanLy => VaiTro is "Admin" or "Điều phối kỹ thuật";
@@ -37,7 +44,8 @@ public class KetQuaSuaChuaController : Controller
         ViewBag.MaLich = new SelectList(schedules, "MaLich", "Text", maLich);
     }
 
-    public async Task<IActionResult> Index(string? sort)
+    [PhanQuyen("Admin", "Điều phối kỹ thuật", "Kỹ thuật viên", "Người dùng")]
+    public async Task<IActionResult> Index(string? sort, int page = 1)
     {
         sort = sort switch
         {
@@ -49,30 +57,20 @@ public class KetQuaSuaChuaController : Controller
         ViewBag.CoQuyenQuanLy = CoQuyenQuanLy;
         ViewBag.LaDieuPhoi = VaiTro == "Điều phối kỹ thuật";
         ViewBag.LaKyThuatVien = LaKyThuatVien;
-        var query = _context.KetQuaSuaChua.Include(k => k.YeuCauSuaChua).ThenInclude(y => y!.ThietBi).AsNoTracking();
-        if (LaKyThuatVien)
-        {
-            if (MaTaiKhoan is null) return Forbid();
-            var maKyThuatVien = await _context.KyThuatVien.AsNoTracking()
-                .Where(k => k.MaTaiKhoan == MaTaiKhoan.Value)
-                .Select(k => (int?)k.MaKyThuatVien)
-                .FirstOrDefaultAsync();
-            if (maKyThuatVien is null) return Forbid();
-            query = query.Where(k => k.YeuCauSuaChua!.LichSuaChuas.Any(l => l.MaKyThuatVien == maKyThuatVien.Value));
-        }
-        else if (!CoQuyenQuanLy)
-        {
-            query = query.Where(k => k.YeuCauSuaChua!.NguoiYeuCau.MaTaiKhoan == MaTaiKhoan);
-        }
-        var orderedQuery = sort switch
-        {
-            "cost-asc" => query.OrderBy(k => k.ChiPhiLinhKien + k.ChiPhiNhanCong).ThenByDescending(k => k.NgayCapNhat),
-            "cost-desc" => query.OrderByDescending(k => k.ChiPhiLinhKien + k.ChiPhiNhanCong).ThenByDescending(k => k.NgayCapNhat),
-            _ => query.OrderByDescending(k => k.NgayCapNhat)
-        };
-        return View(await orderedQuery.ToListAsync());
+        if (LaKyThuatVien && MaTaiKhoan is null) return Forbid();
+        var paged = await _service.GetResultsAsync(sort, VaiTro, MaTaiKhoan, page);
+        var summary = await _service.GetSummaryAsync(VaiTro, MaTaiKhoan);
+        ViewBag.CurrentPage = paged.CurrentPage;
+        ViewBag.TotalRecords = paged.TotalRecords;
+        ViewBag.TotalPages = paged.TotalPages;
+        ViewBag.TotalResults = summary.Total;
+        ViewBag.CompletedResults = summary.Completed;
+        ViewBag.UnrepairableResults = summary.Unrepairable;
+        ViewBag.TotalCost = summary.TotalCost;
+        return View(paged.Items);
     }
 
+    [PhanQuyen("Admin", "Điều phối kỹ thuật", "Kỹ thuật viên", "Người dùng")]
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null) return NotFound();
@@ -100,9 +98,9 @@ public class KetQuaSuaChuaController : Controller
         return View(result);
     }
 
+    [PhanQuyen("Admin", "Điều phối kỹ thuật", "Kỹ thuật viên")]
     public async Task<IActionResult> Edit(int? id)
     {
-        if (!CoQuyenQuanLy && !LaKyThuatVien) return Forbid();
         if (id == null) return NotFound();
 
         var result = await _context.KetQuaSuaChua
@@ -126,10 +124,9 @@ public class KetQuaSuaChuaController : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken]
+    [PhanQuyen("Admin", "Điều phối kỹ thuật", "Kỹ thuật viên")]
     public async Task<IActionResult> Edit(int id, KetQuaSuaChuaEditViewModel input)
     {
-        if (!CoQuyenQuanLy && !LaKyThuatVien) return Forbid();
-
         var result = await _context.KetQuaSuaChua
             .Include(k => k.YeuCauSuaChua).ThenInclude(y => y!.ThietBi)
             .Include(k => k.YeuCauSuaChua).ThenInclude(y => y!.LichSuaChuas)
@@ -211,10 +208,9 @@ public class KetQuaSuaChuaController : Controller
         }
     }
 
+    [PhanQuyen("Admin", "Điều phối kỹ thuật", "Kỹ thuật viên")]
     public async Task<IActionResult> Create(int? maLich)
     {
-        if (!CoQuyenQuanLy && !LaKyThuatVien) return Forbid();
-
         if (LaKyThuatVien)
         {
             if (MaTaiKhoan is null || maLich is null) return Forbid();
@@ -239,10 +235,9 @@ public class KetQuaSuaChuaController : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken]
+    [PhanQuyen("Admin", "Điều phối kỹ thuật", "Kỹ thuật viên")]
     public async Task<IActionResult> Create(KetQuaSuaChuaCreateViewModel input)
     {
-        if (!CoQuyenQuanLy && !LaKyThuatVien) return Forbid();
-
         if (input.KetQua == "Không sửa được")
         {
             input.ChiPhiLinhKien = 0m;
@@ -326,9 +321,9 @@ public class KetQuaSuaChuaController : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken]
+    [PhanQuyen("Admin", "Điều phối kỹ thuật")]
     public async Task<IActionResult> XacNhanKhongSuaDuoc(int id)
     {
-        if (VaiTro != "Điều phối kỹ thuật") return Forbid();
         var result = await _context.KetQuaSuaChua.Include(k => k.YeuCauSuaChua).ThenInclude(y => y!.ThietBi)
             .FirstOrDefaultAsync(k => k.MaKetQua == id);
         if (result == null) return NotFound();

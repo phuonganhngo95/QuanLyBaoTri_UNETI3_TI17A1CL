@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using QuanLyBaoTri_UNETI3_TI17A1CL.Filters;
 
 public class KyThuatVienController : Controller
 {
@@ -6,13 +7,6 @@ public class KyThuatVienController : Controller
 
     public KyThuatVienController(AppDbContext context) => _context = context;
 
-    private bool LaKyThuatVien => HttpContext.Session.GetString("VaiTro") == "Kỹ thuật viên";
-    private int? MaTaiKhoan => HttpContext.Session.GetInt32("MaTaiKhoan");
-
-    public async Task<IActionResult> Index()
-    {
-        if (!LaKyThuatVien || MaTaiKhoan is null) return Forbid();
-        return RedirectToAction("Index", "LichSuaChua");
-    }
-
+    [PhanQuyen("Kỹ thuật viên")]
+    public IActionResult Index() => RedirectToAction("Index", "LichSuaChua");
 }

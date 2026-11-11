@@ -5,6 +5,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using QuanLyBaoTri_UNETI3_TI17A1CL.Filters;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
 
 namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
@@ -18,6 +19,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
             _context = context;
         }
 
+        [PhanQuyen("Admin", "Điều phối kỹ thuật", "Người dùng")]
         public async Task<IActionResult> Index(string? tuKhoa, int trang = 1)
         {
             if (!DaDangNhap())
@@ -73,6 +75,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
             return View(danhSach);
         }
 
+        [PhanQuyen("Admin", "Điều phối kỹ thuật", "Người dùng")]
         public async Task<IActionResult> Details(int id)
         {
             if (!DaDangNhap())
@@ -98,6 +101,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
         }
 
         [HttpGet]
+        [PhanQuyen("Admin")]
         public async Task<IActionResult> Edit(int? id)
         {
             if (!DaDangNhap())
@@ -121,6 +125,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [PhanQuyen("Admin")]
         public async Task<IActionResult> Edit(
     int id,
     [Bind("HoTen,DonVi,ChucVu,SoDienThoai,Email,ViTriLamViec,TrangThai")]
@@ -163,6 +168,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
         }
 
         [HttpGet]
+        [PhanQuyen("Admin")]
         public async Task<IActionResult> Delete(int? id)
         {
             if (!DaDangNhap())
@@ -187,6 +193,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
 
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [PhanQuyen("Admin")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             if (!DaDangNhap())
@@ -220,6 +227,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+        [PhanQuyen("Người dùng")]
         public async Task<IActionResult> HoSoCuaToi()
         {
             var maTaiKhoan = MaTaiKhoanDangNhap();
@@ -241,6 +249,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
         }
 
         [HttpGet]
+        [PhanQuyen("Người dùng")]
         public async Task<IActionResult> TaoHoSo()
         {
             var maTaiKhoan = MaTaiKhoanDangNhap();
@@ -274,6 +283,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [PhanQuyen("Người dùng")]
         public async Task<IActionResult> TaoHoSo(
             [Bind("HoTen,DonVi,ChucVu,SoDienThoai,Email,ViTriLamViec")] NguoiYeuCau model)
         {
@@ -311,6 +321,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
         }
 
         [HttpGet]
+        [PhanQuyen("Người dùng")]
         public async Task<IActionResult> ChinhSuaHoSo()
         {
             var maTaiKhoan = MaTaiKhoanDangNhap();
@@ -330,6 +341,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [PhanQuyen("Người dùng")]
         public async Task<IActionResult> ChinhSuaHoSo(
             [Bind("HoTen,DonVi,ChucVu,SoDienThoai,Email,ViTriLamViec")] NguoiYeuCau model)
         {

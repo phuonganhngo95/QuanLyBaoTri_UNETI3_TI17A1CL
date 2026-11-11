@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
+using QuanLyBaoTri_UNETI3_TI17A1CL.Filters;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Services;
 using QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels;
 
 public class DashboardController(IDashboardService service) : Controller
 {
+    [PhanQuyen("Admin", "Điều phối kỹ thuật")]
     public async Task<IActionResult> Index(int? year, int? month, string? query)
     {
         var role = HttpContext.Session.GetString("VaiTro");
@@ -15,6 +17,7 @@ public class DashboardController(IDashboardService service) : Controller
     }
 
     [HttpGet]
+    [PhanQuyen("Admin", "Điều phối kỹ thuật")]
     public async Task<IActionResult> SearchSuggestions(string? term)
     {
         var role = HttpContext.Session.GetString("VaiTro");
