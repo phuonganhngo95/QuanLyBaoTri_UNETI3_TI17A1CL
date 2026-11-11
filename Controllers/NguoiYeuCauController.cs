@@ -20,7 +20,12 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
         }
 
         [PhanQuyen("Admin", "Điều phối kỹ thuật", "Người dùng")]
-        public async Task<IActionResult> Index(string? tuKhoa, int trang = 1)
+        public async Task<IActionResult> Index(
+    string? tuKhoa,
+    string? donVi,
+    string? trangThai,
+    string? sapXep,
+    int trang = 1)
         {
             if (!DaDangNhap())
                 return ChuyenDenDangNhap();
@@ -38,8 +43,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
                 .Include(x => x.TaiKhoan)
                 .AsQueryable();
 
-            // Tìm kiếm theo mã, họ tên, đơn vị, chức vụ,
-            // số điện thoại và email.
+            // 1. Tìm kiếm
             if (!string.IsNullOrWhiteSpace(tuKhoa))
             {
                 tuKhoa = tuKhoa.Trim();
@@ -53,6 +57,19 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
                     x.MaNguoiYeuCau.ToString() == tuKhoa);
             }
 
+            // 2. Lọc theo đơn vị
+            if (!string.IsNullOrWhiteSpace(donVi))
+            {
+                truyVan = truyVan.Where(x => x.DonVi == donVi);
+            }
+
+            // 3. Lọc theo trạng thái
+            if (!string.IsNullOrWhiteSpace(trangThai))
+            {
+                truyVan = truyVan.Where(x => x.TrangThai == trangThai);
+            }
+
+            // 4. Đếm tổng số bản ghi sau khi lọc
             int tongSoBanGhi = await truyVan.CountAsync();
 
             int tongSoTrang = (int)Math.Ceiling(
@@ -61,13 +78,36 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
             if (tongSoTrang > 0 && trang > tongSoTrang)
                 trang = tongSoTrang;
 
+            // 5. Sắp xếp
+            truyVan = sapXep switch
+            {
+                "ma_tang" => truyVan.OrderBy(x => x.MaNguoiYeuCau),
+                "ma_giam" => truyVan.OrderByDescending(x => x.MaNguoiYeuCau),
+                "ten_giam" => truyVan.OrderByDescending(x => x.HoTen),
+                "donvi" => truyVan.OrderBy(x => x.DonVi),
+                _ => truyVan.OrderBy(x => x.HoTen)
+            };
+
+            // 6. Phân trang
             var danhSach = await truyVan
-                .OrderBy(x => x.HoTen)
                 .Skip((trang - 1) * kichThuocTrang)
                 .Take(kichThuocTrang)
                 .ToListAsync();
 
+            // 7. Lấy danh sách đơn vị để hiển thị trong bộ lọc
+            var danhSachDonVi = await _context.NguoiYeuCau
+                .AsNoTracking()
+                .Select(x => x.DonVi)
+                .Distinct()
+                .OrderBy(x => x)
+                .ToListAsync();
+
+            ViewBag.DanhSachDonVi = danhSachDonVi;
             ViewBag.TuKhoa = tuKhoa;
+            ViewBag.DonVi = donVi;
+            ViewBag.TrangThai = trangThai;
+            ViewBag.SapXep = sapXep;
+
             ViewBag.TrangHienTai = trang;
             ViewBag.TongSoTrang = tongSoTrang;
             ViewBag.TongSoBanGhi = tongSoBanGhi;

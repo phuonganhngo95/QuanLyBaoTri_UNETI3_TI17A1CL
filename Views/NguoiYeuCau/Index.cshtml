@@ -9,43 +9,154 @@
     int trangHienTai = ViewBag.TrangHienTai ?? 1;
     int tongSoTrang = ViewBag.TongSoTrang ?? 0;
     int tongSoBanGhi = ViewBag.TongSoBanGhi ?? 0;
+
     string tuKhoa = ViewBag.TuKhoa ?? "";
+    string donVi = ViewBag.DonVi ?? "";
+    string trangThai = ViewBag.TrangThai ?? "";
+    string sapXep = ViewBag.SapXep ?? "";
+
+    var danhSachDonVi = ViewBag.DanhSachDonVi as List<string>
+                        ?? new List<string>();
 }
 
 <div class="container-fluid mt-4">
-    <h2 class="mb-3">QUẢN LÝ NGƯỜI YÊU CẦU</h2>
 
-    <div class="card mb-3">
-        <div class="card-body">
-            <form asp-action="Index" method="get" class="row g-2">
-                <div class="col-md-8">
-                    <input type="text"
-                           name="tuKhoa"
-                           value="@tuKhoa"
-                           class="form-control"
-                           placeholder="Tìm theo mã, họ tên, đơn vị, chức vụ, số điện thoại hoặc email..." />
-                </div>
-
-                <div class="col-md-4">
-                    <button type="submit" class="btn btn-primary">
-                        Tìm kiếm
-                    </button>
-
-                    <a asp-action="Index" class="btn btn-secondary">
-                        Làm mới
-                    </a>
-                </div>
-            </form>
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <div>
+            <h2 class="fw-bold mb-1">Quản lý người yêu cầu</h2>
+            <p class="text-muted mb-0">
+                Tìm kiếm và lọc thông tin người yêu cầu.
+            </p>
         </div>
     </div>
 
-    <p class="text-muted">
-        Tổng số người yêu cầu: <strong>@tongSoBanGhi</strong>
-    </p>
+    @if (TempData["ThongBao"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["ThongBao"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Loi"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Loi"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <h5 class="fw-bold mt-4 mb-2">Tìm kiếm & bộ lọc</h5>
+
+    <div class="card shadow-sm border-0 rounded-4 mb-3">
+        <div class="card-body p-3">
+
+            <form asp-action="Index" method="get">
+
+                <div class="row g-3">
+
+                    <div class="col-lg-5 col-md-6">
+                        <label class="form-label fw-semibold">
+                            Tìm kiếm người yêu cầu
+                        </label>
+                        <input type="text"
+                               name="tuKhoa"
+                               value="@tuKhoa"
+                               class="form-control"
+                               placeholder="Mã, họ tên, chức vụ, số điện thoại hoặc email..." />
+                    </div>
+
+                    <div class="col-lg-4 col-md-6">
+                        <label class="form-label fw-semibold">
+                            Đơn vị quản lý
+                        </label>
+                        <select name="donVi" class="form-select">
+                            <option value="">Tất cả đơn vị</option>
+                            @foreach (var item in danhSachDonVi)
+                            {
+                                <option value="@item"
+                                        selected="@(donVi == item)">
+                                    @item
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+                        <label class="form-label fw-semibold">
+                            Trạng thái
+                        </label>
+                        <select name="trangThai" class="form-select">
+                            <option value="">Tất cả trạng thái</option>
+                            <option value="Hoạt động"
+                                    selected="@(trangThai == "Hoạt động")">
+                                Hoạt động
+                            </option>
+                            <option value="Ngừng hoạt động"
+                                    selected="@(trangThai == "Ngừng hoạt động")">
+                                Ngừng hoạt động
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-lg-5 col-md-6">
+                        <label class="form-label fw-semibold">
+                            Sắp xếp theo
+                        </label>
+                        <select name="sapXep" class="form-select">
+                            <option value="">Tên người yêu cầu (A - Z)</option>
+                            <option value="ma_tang"
+                                    selected="@(sapXep == "ma_tang")">
+                                Mã hồ sơ tăng dần
+                            </option>
+                            <option value="ma_giam"
+                                    selected="@(sapXep == "ma_giam")">
+                                Mã hồ sơ giảm dần
+                            </option>
+                            <option value="ten_giam"
+                                    selected="@(sapXep == "ten_giam")">
+                                Tên người yêu cầu (Z - A)
+                            </option>
+                            <option value="donvi"
+                                    selected="@(sapXep == "donvi")">
+                                Đơn vị (A - Z)
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 d-flex align-items-end gap-2 flex-wrap">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search"></i>
+                            Tìm kiếm & lọc
+                        </button>
+
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                            Xóa bộ lọc
+                        </a>
+                    </div>
+
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <div class="text-muted">
+            Tổng số người yêu cầu:
+            <strong>@tongSoBanGhi</strong>
+        </div>
+
+        <div class="text-muted">
+            Trang @trangHienTai / @Math.Max(tongSoTrang, 1)
+        </div>
+    </div>
 
     <div class="table-responsive">
         <table class="table table-bordered table-hover align-middle">
-            <thead class="table-light">
+
+            <thead class="table-primary">
                 <tr>
                     <th>Mã</th>
                     <th>Họ và tên</th>
@@ -73,30 +184,47 @@
                             <td>@item.SoDienThoai</td>
                             <td>@item.Email</td>
                             <td>@item.ViTriLamViec</td>
-                            <td>@item.TrangThai</td>
+
+                            <td>
+                                @if (item.TrangThai == "Hoạt động")
+                                {
+                                    <span class="badge bg-success">
+                                        Hoạt động
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">
+                                        @item.TrangThai
+                                    </span>
+                                }
+                            </td>
+
                             <td>@item.TaiKhoan?.TenDangNhap</td>
 
                             <td>
-                                <a asp-action="Details"
-                                   asp-route-id="@item.MaNguoiYeuCau"
-                                   class="btn btn-info btn-sm">
-                                    Chi tiết
-                                </a>
-
-                                @if (laAdmin)
-                                {
-                                    <a asp-action="Edit"
+                                <div class="d-flex flex-wrap gap-1">
+                                    <a asp-action="Details"
                                        asp-route-id="@item.MaNguoiYeuCau"
-                                       class="btn btn-warning btn-sm">
-                                        Sửa
+                                       class="btn btn-outline-info btn-sm">
+                                        Chi tiết
                                     </a>
 
-                                    <a asp-action="Delete"
-                                       asp-route-id="@item.MaNguoiYeuCau"
-                                       class="btn btn-danger btn-sm">
-                                        Xóa
-                                    </a>
-                                }
+                                    @if (laAdmin)
+                                    {
+                                        <a asp-action="Edit"
+                                           asp-route-id="@item.MaNguoiYeuCau"
+                                           class="btn btn-outline-primary btn-sm">
+                                            Sửa
+                                        </a>
+
+                                        <a asp-action="Delete"
+                                           asp-route-id="@item.MaNguoiYeuCau"
+                                           class="btn btn-outline-danger btn-sm">
+                                            Xóa
+                                        </a>
+                                    }
+                                </div>
                             </td>
                         </tr>
                     }
@@ -104,12 +232,14 @@
                 else
                 {
                     <tr>
-                        <td colspan="10" class="text-center text-muted">
+                        <td colspan="10"
+                            class="text-center text-muted py-4">
                             Không tìm thấy người yêu cầu phù hợp.
                         </td>
                     </tr>
                 }
             </tbody>
+
         </table>
     </div>
 
@@ -122,7 +252,10 @@
                     <a class="page-link"
                        asp-action="Index"
                        asp-route-trang="@(trangHienTai - 1)"
-                       asp-route-tuKhoa="@tuKhoa">
+                       asp-route-tuKhoa="@tuKhoa"
+                       asp-route-donVi="@donVi"
+                       asp-route-trangThai="@trangThai"
+                       asp-route-sapXep="@sapXep">
                         Trước
                     </a>
                 </li>
@@ -133,7 +266,10 @@
                         <a class="page-link"
                            asp-action="Index"
                            asp-route-trang="@i"
-                           asp-route-tuKhoa="@tuKhoa">
+                           asp-route-tuKhoa="@tuKhoa"
+                           asp-route-donVi="@donVi"
+                           asp-route-trangThai="@trangThai"
+                           asp-route-sapXep="@sapXep">
                             @i
                         </a>
                     </li>
@@ -143,7 +279,10 @@
                     <a class="page-link"
                        asp-action="Index"
                        asp-route-trang="@(trangHienTai + 1)"
-                       asp-route-tuKhoa="@tuKhoa">
+                       asp-route-tuKhoa="@tuKhoa"
+                       asp-route-donVi="@donVi"
+                       asp-route-trangThai="@trangThai"
+                       asp-route-sapXep="@sapXep">
                         Sau
                     </a>
                 </li>
@@ -151,4 +290,5 @@
             </ul>
         </nav>
     }
+
 </div>

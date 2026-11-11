@@ -209,13 +209,21 @@ public class YeuCauSuaChuaController : Controller
     // GET: YEUCAUSUACHUAS
 
     [PhanQuyen("Admin", "Điều phối kỹ thuật", "Người dùng")]
-    public async Task<IActionResult> Index(string? tuKhoa, int trang = 1)
+
+    public async Task<IActionResult> Index(
+    string? tuKhoa,
+    string? loaiYeuCau,
+    string? mucDoUuTien,
+    string? trangThai,
+    string? sapXep,
+    int trang = 1)
     {
         if (!LaVaiTroHopLe())
             return RedirectToAction("Index", "Login");
 
         var vaiTro = LayVaiTro();
-        int maTaiKhoan = HttpContext.Session.GetInt32("MaTaiKhoan")!.Value;
+        int maTaiKhoan = HttpContext.Session
+            .GetInt32("MaTaiKhoan")!.Value;
 
         const int kichThuocTrang = 10;
 
@@ -223,13 +231,13 @@ public class YeuCauSuaChuaController : Controller
             trang = 1;
 
         var truyVan = _context.YeuCauSuaChua
-        .AsNoTracking()
-        .Include(y => y.ThietBi)
-        .Include(y => y.NguoiYeuCau)
-        .Include(y => y.TaiKhoanTao)
-        .AsQueryable();
+            .AsNoTracking()
+            .Include(y => y.ThietBi)
+            .Include(y => y.NguoiYeuCau)
+            .Include(y => y.TaiKhoanTao)
+            .AsQueryable();
 
-        // Người dùng chỉ xem yêu cầu thuộc hồ sơ của mình.
+        // 1. Người dùng chỉ xem yêu cầu thuộc hồ sơ của mình.
         if (vaiTro == "Người dùng")
         {
             truyVan = truyVan.Where(y =>
@@ -237,7 +245,8 @@ public class YeuCauSuaChuaController : Controller
                 y.NguoiYeuCau.MaTaiKhoan == maTaiKhoan);
         }
 
-        // Tìm kiếm thông tin yêu cầu.
+        // 2. Tìm kiếm theo mã, thiết bị, người yêu cầu,
+        // mô tả sự cố, trạng thái và loại yêu cầu.
         if (!string.IsNullOrWhiteSpace(tuKhoa))
         {
             tuKhoa = tuKhoa.Trim();
@@ -246,21 +255,49 @@ public class YeuCauSuaChuaController : Controller
             {
                 truyVan = truyVan.Where(y =>
                     y.MaYeuCau == maYeuCau ||
-                    (y.ThietBi != null && y.ThietBi.TenThietBi.Contains(tuKhoa)) ||
-                    (y.NguoiYeuCau != null && y.NguoiYeuCau.HoTen.Contains(tuKhoa)) ||
+                    (y.ThietBi != null &&
+                     y.ThietBi.TenThietBi.Contains(tuKhoa)) ||
+                    (y.NguoiYeuCau != null &&
+                     y.NguoiYeuCau.HoTen.Contains(tuKhoa)) ||
+                    y.MoTaSuCo.Contains(tuKhoa) ||
                     y.TrangThai.Contains(tuKhoa));
             }
             else
             {
                 truyVan = truyVan.Where(y =>
-                    (y.ThietBi != null && y.ThietBi.TenThietBi.Contains(tuKhoa)) ||
-                    (y.NguoiYeuCau != null && y.NguoiYeuCau.HoTen.Contains(tuKhoa)) ||
+                    (y.ThietBi != null &&
+                     y.ThietBi.TenThietBi.Contains(tuKhoa)) ||
+                    (y.NguoiYeuCau != null &&
+                     y.NguoiYeuCau.HoTen.Contains(tuKhoa)) ||
+                    y.MoTaSuCo.Contains(tuKhoa) ||
                     y.TrangThai.Contains(tuKhoa) ||
                     y.LoaiYeuCau.Contains(tuKhoa) ||
                     y.MucDoUuTien.Contains(tuKhoa));
             }
         }
 
+        // 3. Lọc theo loại yêu cầu.
+        if (!string.IsNullOrWhiteSpace(loaiYeuCau))
+        {
+            truyVan = truyVan.Where(y =>
+                y.LoaiYeuCau == loaiYeuCau);
+        }
+
+        // 4. Lọc theo mức độ ưu tiên.
+        if (!string.IsNullOrWhiteSpace(mucDoUuTien))
+        {
+            truyVan = truyVan.Where(y =>
+                y.MucDoUuTien == mucDoUuTien);
+        }
+
+        // 5. Lọc theo trạng thái.
+        if (!string.IsNullOrWhiteSpace(trangThai))
+        {
+            truyVan = truyVan.Where(y =>
+                y.TrangThai == trangThai);
+        }
+
+        // 6. Đếm tổng số bản ghi sau khi lọc.
         int tongSoBanGhi = await truyVan.CountAsync();
 
         int tongSoTrang = (int)Math.Ceiling(
@@ -269,19 +306,57 @@ public class YeuCauSuaChuaController : Controller
         if (tongSoTrang > 0 && trang > tongSoTrang)
             trang = tongSoTrang;
 
+        // 7. Sắp xếp.
+        truyVan = sapXep switch
+        {
+            "ngay_cu" => truyVan.OrderBy(y => y.NgayGui),
+            "ma_tang" => truyVan.OrderBy(y => y.MaYeuCau),
+            "ma_giam" => truyVan.OrderByDescending(y => y.MaYeuCau),
+            _ => truyVan.OrderByDescending(y => y.NgayGui)
+        };
+
+        // 8. Phân trang.
         var danhSach = await truyVan
-            .OrderByDescending(y => y.NgayGui)
             .Skip((trang - 1) * kichThuocTrang)
             .Take(kichThuocTrang)
             .ToListAsync();
 
+        // 9. Lấy dữ liệu thực tế để tạo các lựa chọn bộ lọc.
+        ViewBag.DanhSachLoaiYeuCau = await _context.YeuCauSuaChua
+            .AsNoTracking()
+            .Select(y => y.LoaiYeuCau)
+            .Distinct()
+            .OrderBy(x => x)
+            .ToListAsync();
+
+        ViewBag.DanhSachMucDoUuTien = await _context.YeuCauSuaChua
+            .AsNoTracking()
+            .Select(y => y.MucDoUuTien)
+            .Distinct()
+            .OrderBy(x => x)
+            .ToListAsync();
+
+        ViewBag.DanhSachTrangThai = await _context.YeuCauSuaChua
+            .AsNoTracking()
+            .Select(y => y.TrangThai)
+            .Distinct()
+            .OrderBy(x => x)
+            .ToListAsync();
+
+        // 10. Giữ lại điều kiện lọc trên giao diện.
         ViewBag.TuKhoa = tuKhoa;
+        ViewBag.LoaiYeuCau = loaiYeuCau;
+        ViewBag.MucDoUuTien = mucDoUuTien;
+        ViewBag.TrangThai = trangThai;
+        ViewBag.SapXep = sapXep;
+
         ViewBag.TrangHienTai = trang;
         ViewBag.TongSoTrang = tongSoTrang;
         ViewBag.TongSoBanGhi = tongSoBanGhi;
 
         return View(danhSach);
     }
+
 
 
     // GET: YEUCAUSUACHUAS/Details/5

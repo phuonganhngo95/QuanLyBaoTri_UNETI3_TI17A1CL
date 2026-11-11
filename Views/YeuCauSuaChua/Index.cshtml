@@ -3,68 +3,187 @@
 @{
     ViewData["Title"] = "Danh sách yêu cầu sửa chữa";
 
-    var vaiTro = Context.Session.GetString("VaiTro");
+    string vaiTro = Context.Session.GetString("VaiTro") ?? "";
+
     int trangHienTai = ViewBag.TrangHienTai ?? 1;
     int tongSoTrang = ViewBag.TongSoTrang ?? 0;
-    string tuKhoa = ViewBag.TuKhoa as string ?? "";
+    int tongSoBanGhi = ViewBag.TongSoBanGhi ?? 0;
+
+    string tuKhoa = ViewBag.TuKhoa ?? "";
+    string loaiYeuCau = ViewBag.LoaiYeuCau ?? "";
+    string mucDoUuTien = ViewBag.MucDoUuTien ?? "";
+    string trangThai = ViewBag.TrangThai ?? "";
+    string sapXep = ViewBag.SapXep ?? "";
+
+    var danhSachLoai = ViewBag.DanhSachLoaiYeuCau as List<string>
+                       ?? new List<string>();
+
+    var danhSachMucDo = ViewBag.DanhSachMucDoUuTien as List<string>
+                        ?? new List<string>();
+
+    var danhSachTrangThai = ViewBag.DanhSachTrangThai as List<string>
+                            ?? new List<string>();
+
+    int? maTaiKhoan = Context.Session.GetInt32("MaTaiKhoan");
 }
 
 <div class="container-fluid mt-4">
 
-    <h2 class="mb-3">DANH SÁCH YÊU CẦU SỬA CHỮA</h2>
+    <div class="mb-3">
+        <h2 class="fw-bold mb-1">DANH SÁCH YÊU CẦU SỬA CHỮA</h2>
+        <p class="text-muted mb-0">
+            Theo dõi, tìm kiếm và quản lý các yêu cầu sửa chữa thiết bị.
+        </p>
+    </div>
 
     @if (TempData["ThongBao"] != null)
     {
-        <div class="alert alert-success">
+        <div class="alert alert-success alert-dismissible fade show">
             @TempData["ThongBao"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     }
 
     @if (TempData["Loi"] != null)
     {
-        <div class="alert alert-danger">
+        <div class="alert alert-danger alert-dismissible fade show">
             @TempData["Loi"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     }
 
-    @* Nút tạo yêu cầu: Admin và Người dùng *@
+    @* Admin và Người dùng được tạo yêu cầu *@
     @if (vaiTro != "Điều phối kỹ thuật")
     {
         <div class="mb-3">
             <a asp-action="Create" class="btn btn-primary">
-                <i class="bi bi-plus-circle"></i> Tạo yêu cầu mới
+                <i class="bi bi-plus-circle"></i>
+                Tạo yêu cầu mới
             </a>
         </div>
     }
 
-    @* Tìm kiếm *@
-    <form asp-action="Index" method="get" class="row g-2 mb-3">
-        <div class="col-md-5 col-lg-4">
-            <input type="text"
-                   name="tuKhoa"
-                   value="@tuKhoa"
-                   class="form-control"
-                   placeholder="Tìm mã yêu cầu, thiết bị, người yêu cầu, trạng thái..." />
+    <h5 class="fw-bold mt-3 mb-2">Tìm kiếm & bộ lọc</h5>
+
+    <div class="card shadow-sm border-0 rounded-4 mb-3">
+        <div class="card-body p-3">
+
+            <form asp-action="Index" method="get">
+
+                <div class="row g-3">
+
+                    <div class="col-lg-6 col-md-12">
+                        <label class="form-label fw-semibold">
+                            Tìm kiếm yêu cầu
+                        </label>
+                        <input type="text"
+                               name="tuKhoa"
+                               value="@tuKhoa"
+                               class="form-control"
+                               placeholder="Mã yêu cầu, thiết bị, người yêu cầu, mô tả sự cố..." />
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+                        <label class="form-label fw-semibold">
+                            Loại yêu cầu
+                        </label>
+                        <select name="loaiYeuCau" class="form-select">
+                            <option value="">Tất cả loại yêu cầu</option>
+                            @foreach (var item in danhSachLoai)
+                            {
+                                <option value="@item"
+                                        selected="@(loaiYeuCau == item)">
+                                    @item
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+                        <label class="form-label fw-semibold">
+                            Mức độ ưu tiên
+                        </label>
+                        <select name="mucDoUuTien" class="form-select">
+                            <option value="">Tất cả mức ưu tiên</option>
+                            @foreach (var item in danhSachMucDo)
+                            {
+                                <option value="@item"
+                                        selected="@(mucDoUuTien == item)">
+                                    @item
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-lg-4 col-md-6">
+                        <label class="form-label fw-semibold">
+                            Trạng thái yêu cầu
+                        </label>
+                        <select name="trangThai" class="form-select">
+                            <option value="">Tất cả trạng thái</option>
+                            @foreach (var item in danhSachTrangThai)
+                            {
+                                <option value="@item"
+                                        selected="@(trangThai == item)">
+                                    @item
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-lg-4 col-md-6">
+                        <label class="form-label fw-semibold">
+                            Sắp xếp theo
+                        </label>
+                        <select name="sapXep" class="form-select">
+                            <option value="">Ngày gửi mới nhất</option>
+                            <option value="ngay_cu"
+                                    selected="@(sapXep == "ngay_cu")">
+                                Ngày gửi cũ nhất
+                            </option>
+                            <option value="ma_tang"
+                                    selected="@(sapXep == "ma_tang")">
+                                Mã yêu cầu tăng dần
+                            </option>
+                            <option value="ma_giam"
+                                    selected="@(sapXep == "ma_giam")">
+                                Mã yêu cầu giảm dần
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 d-flex align-items-end gap-2 flex-wrap">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search"></i>
+                            Tìm kiếm & lọc
+                        </button>
+
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                            Xóa bộ lọc
+                        </a>
+                    </div>
+
+                </div>
+            </form>
+
         </div>
-
-        <div class="col-auto">
-            <button type="submit" class="btn btn-primary">
-                <i class="bi bi-search"></i> Tìm kiếm
-            </button>
-
-            <a asp-action="Index" class="btn btn-secondary">
-                Làm mới
-            </a>
-        </div>
-    </form>
-
-    <div class="mb-2 text-muted">
-        Tổng số yêu cầu: @(ViewBag.TongSoBanGhi ?? 0)
     </div>
 
-    @* Bảng danh sách *@
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <div class="text-muted">
+            Tổng số yêu cầu:
+            <strong>@tongSoBanGhi</strong>
+        </div>
+
+        <div class="text-muted">
+            Trang @trangHienTai / @Math.Max(tongSoTrang, 1)
+        </div>
+    </div>
+
     <div class="table-responsive">
-        <table class="table table-bordered table-striped table-hover align-middle">
+        <table class="table table-bordered table-hover align-middle">
+
             <thead class="table-primary">
                 <tr>
                     <th>Mã yêu cầu</th>
@@ -130,20 +249,21 @@
 
                                     <a asp-action="Details"
                                        asp-route-id="@item.MaYeuCau"
-                                       class="btn btn-outline-primary btn-sm">
+                                       class="btn btn-outline-info btn-sm">
                                         Chi tiết
                                     </a>
 
-                                    @* Admin chỉ hủy yêu cầu do chính mình tạo *@
-                                    @* Người dùng chỉ hủy yêu cầu của chính mình *@
+                                    @* Admin chỉ hủy yêu cầu do chính mình tạo.
+                                       Người dùng chỉ hủy yêu cầu của chính mình. *@
+
                                     @if (item.TrangThai == "Chờ tiếp nhận"
                                         && (
                                             (vaiTro == "Admin"
-                                                && item.MaTaiKhoanTao == Context.Session.GetInt32("MaTaiKhoan"))
+                                                && item.MaTaiKhoanTao == maTaiKhoan)
                                             ||
                                             (vaiTro == "Người dùng"
                                                 && item.NguoiYeuCau != null
-                                                && item.NguoiYeuCau.MaTaiKhoan == Context.Session.GetInt32("MaTaiKhoan"))
+                                                && item.NguoiYeuCau.MaTaiKhoan == maTaiKhoan)
                                         ))
                                     {
                                         <a asp-action="Huy"
@@ -161,16 +281,18 @@
                 else
                 {
                     <tr>
-                        <td colspan="8" class="text-center text-muted py-4">
-                            Không tìm thấy yêu cầu sửa chữa nào.
+                        <td colspan="8"
+                            class="text-center text-muted py-4">
+                            Không tìm thấy yêu cầu sửa chữa phù hợp.
                         </td>
                     </tr>
                 }
             </tbody>
+
         </table>
     </div>
 
-    @* Phân trang *@
+    @* Phân trang, giữ nguyên toàn bộ điều kiện lọc *@
     @if (tongSoTrang > 1)
     {
         <nav aria-label="Phân trang yêu cầu sửa chữa">
@@ -180,6 +302,10 @@
                     <a class="page-link"
                        asp-action="Index"
                        asp-route-tuKhoa="@tuKhoa"
+                       asp-route-loaiYeuCau="@loaiYeuCau"
+                       asp-route-mucDoUuTien="@mucDoUuTien"
+                       asp-route-trangThai="@trangThai"
+                       asp-route-sapXep="@sapXep"
                        asp-route-trang="@(trangHienTai - 1)">
                         Trước
                     </a>
@@ -191,6 +317,10 @@
                         <a class="page-link"
                            asp-action="Index"
                            asp-route-tuKhoa="@tuKhoa"
+                           asp-route-loaiYeuCau="@loaiYeuCau"
+                           asp-route-mucDoUuTien="@mucDoUuTien"
+                           asp-route-trangThai="@trangThai"
+                           asp-route-sapXep="@sapXep"
                            asp-route-trang="@i">
                             @i
                         </a>
@@ -201,6 +331,10 @@
                     <a class="page-link"
                        asp-action="Index"
                        asp-route-tuKhoa="@tuKhoa"
+                       asp-route-loaiYeuCau="@loaiYeuCau"
+                       asp-route-mucDoUuTien="@mucDoUuTien"
+                       asp-route-trangThai="@trangThai"
+                       asp-route-sapXep="@sapXep"
                        asp-route-trang="@(trangHienTai + 1)">
                         Sau
                     </a>
@@ -209,4 +343,5 @@
             </ul>
         </nav>
     }
+
 </div>
