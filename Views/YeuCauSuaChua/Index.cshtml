@@ -6,10 +6,9 @@
     var vaiTro = Context.Session.GetString("VaiTro");
     int trangHienTai = ViewBag.TrangHienTai ?? 1;
     int tongSoTrang = ViewBag.TongSoTrang ?? 0;
-    string tuKhoa = ViewBag.TuKhoa as string ?? "";
 }
 
-<div class="container-fluid mt-4">
+<div class="request-list-page mt-3">
 
     <h2 class="mb-3">DANH SÁCH YÊU CẦU SỬA CHỮA</h2>
 
@@ -37,33 +36,30 @@
         </div>
     }
 
-    @* Tìm kiếm *@
-    <form asp-action="Index" method="get" class="row g-2 mb-3">
-        <div class="col-md-5 col-lg-4">
-            <input type="text"
-                   name="tuKhoa"
-                   value="@tuKhoa"
-                   class="form-control"
-                   placeholder="Tìm mã yêu cầu, thiết bị, người yêu cầu, trạng thái..." />
-        </div>
-
-        <div class="col-auto">
-            <button type="submit" class="btn btn-primary">
-                <i class="bi bi-search"></i> Tìm kiếm
-            </button>
-
-            <a asp-action="Index" class="btn btn-secondary">
-                Làm mới
-            </a>
+    <div class="qt-panel-head"><h2 class="qt-section-title">Tìm kiếm &amp; bộ lọc</h2></div>
+    <div class="qt-panel pt-3 mb-3">
+    <form asp-action="Index" method="get">
+        <div class="row g-3">
+            <div class="col-md-3"><label class="form-label" for="tenNguoiYeuCau">Họ tên người yêu cầu</label><input class="form-control" id="tenNguoiYeuCau" name="tenNguoiYeuCau" value="@ViewBag.TenNguoiYeuCau" placeholder="Nhập họ tên..." /></div>
+            <div class="col-md-3"><label class="form-label" for="tenThietBi">Tên thiết bị</label><input class="form-control" id="tenThietBi" name="tenThietBi" value="@ViewBag.TenThietBi" placeholder="Nhập tên thiết bị..." /></div>
+            <div class="col-md-2"><label class="form-label" for="maLoaiThietBi">Loại thiết bị</label><select class="form-select" id="maLoaiThietBi" name="maLoaiThietBi"><option value="">-- Tất cả --</option>@foreach (var loai in (ViewBag.DanhSachLoaiThietBi as IEnumerable<QuanLyBaoTri_UNETI3_TI17A1CL.Models.LoaiThietBi> ?? Enumerable.Empty<QuanLyBaoTri_UNETI3_TI17A1CL.Models.LoaiThietBi>())) { <option value="@loai.MaLoaiThietBi" selected="@(ViewBag.MaLoaiThietBi != null && (int)ViewBag.MaLoaiThietBi == loai.MaLoaiThietBi)">@loai.TenLoaiThietBi</option> }</select></div>
+            <div class="col-md-2"><label class="form-label" for="donViQuanLy">Đơn vị quản lý</label><select class="form-select" id="donViQuanLy" name="donViQuanLy"><option value="">-- Tất cả --</option>@foreach (var dv in (ViewBag.DanhSachDonViQuanLy as IEnumerable<string> ?? Enumerable.Empty<string>())) { <option value="@dv" selected="@(ViewBag.DonViQuanLy as string == dv)">@dv</option> }</select></div>
+            <div class="col-md-2"><label class="form-label" for="trangThai">Trạng thái</label><select class="form-select" id="trangThai" name="trangThai"><option value="">-- Tất cả --</option>@foreach (var x in new[] { "Chờ tiếp nhận", "Đã tiếp nhận", "Đang sửa chữa", "Hoàn thành", "Đã hủy", "Từ chối" }) { <option selected="@(ViewBag.TrangThaiLoc as string == x)" value="@x">@x</option> }</select></div>
+            <div class="col-md-2"><label class="form-label" for="mucDoUuTien">Mức ưu tiên</label><select class="form-select" id="mucDoUuTien" name="mucDoUuTien"><option value="">-- Tất cả --</option>@foreach (var x in new[] { "Khẩn cấp", "Cao", "Trung bình", "Thấp" }) { <option selected="@(ViewBag.MucDoUuTienLoc as string == x)" value="@x">@x</option> }</select></div>
+            <div class="col-md-2"><label class="form-label" for="ngayGuiTu">Gửi từ ngày</label><input class="form-control" type="date" id="ngayGuiTu" name="ngayGuiTu" value="@ViewBag.NgayGuiTu" /></div>
+            <div class="col-md-2"><label class="form-label" for="ngayGuiDen">Gửi đến ngày</label><input class="form-control" type="date" id="ngayGuiDen" name="ngayGuiDen" value="@ViewBag.NgayGuiDen" /></div>
+            <div class="col-md-4"><label class="form-label" for="sortOrder">Sắp xếp</label><select class="form-select" id="sortOrder" name="sortOrder"><option value="ngay_moi" selected="@(ViewBag.SortOrder as string != "ngay_cu")">Ngày gửi: mới nhất</option><option value="ngay_cu" selected="@(ViewBag.SortOrder as string == "ngay_cu")">Ngày gửi: cũ nhất</option></select></div>
+            <div class="col-md-4 d-flex align-items-end gap-2"><button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Tìm kiếm</button><a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-counterclockwise"></i> Xóa bộ lọc</a></div>
         </div>
     </form>
+    </div>
 
     <div class="mb-2 text-muted">
         Tổng số yêu cầu: @(ViewBag.TongSoBanGhi ?? 0)
     </div>
 
     @* Bảng danh sách *@
-    <div class="table-responsive">
+    <div class="qt-panel p-0 overflow-hidden table-responsive">
         <table class="table table-bordered table-striped table-hover align-middle">
             <thead class="table-primary">
                 <tr>
@@ -107,19 +103,19 @@
                             <td>
                                 @if (item.TrangThai == "Chờ tiếp nhận")
                                 {
-                                    <span class="badge bg-warning text-dark">
+                                    <span class="qt-pill cho">
                                         @item.TrangThai
                                     </span>
                                 }
                                 else if (item.TrangThai == "Đã hủy")
                                 {
-                                    <span class="badge bg-secondary">
+                                    <span class="qt-pill huy">
                                         @item.TrangThai
                                     </span>
                                 }
                                 else
                                 {
-                                    <span class="badge bg-success">
+                                    <span class="qt-pill xong">
                                         @item.TrangThai
                                     </span>
                                 }
@@ -179,7 +175,7 @@
                 <li class="page-item @(trangHienTai <= 1 ? "disabled" : "")">
                     <a class="page-link"
                        asp-action="Index"
-                       asp-route-tuKhoa="@tuKhoa"
+                       asp-route-tenNguoiYeuCau="@ViewBag.TenNguoiYeuCau" asp-route-tenThietBi="@ViewBag.TenThietBi" asp-route-donViQuanLy="@ViewBag.DonViQuanLy" asp-route-maLoaiThietBi="@ViewBag.MaLoaiThietBi" asp-route-trangThai="@ViewBag.TrangThaiLoc" asp-route-mucDoUuTien="@ViewBag.MucDoUuTienLoc" asp-route-ngayGuiTu="@ViewBag.NgayGuiTu" asp-route-ngayGuiDen="@ViewBag.NgayGuiDen" asp-route-sortOrder="@ViewBag.SortOrder"
                        asp-route-trang="@(trangHienTai - 1)">
                         Trước
                     </a>
@@ -190,17 +186,22 @@
                     <li class="page-item @(i == trangHienTai ? "active" : "")">
                         <a class="page-link"
                            asp-action="Index"
-                           asp-route-tuKhoa="@tuKhoa"
+                           asp-route-tenNguoiYeuCau="@ViewBag.TenNguoiYeuCau" asp-route-tenThietBi="@ViewBag.TenThietBi" asp-route-donViQuanLy="@ViewBag.DonViQuanLy" asp-route-maLoaiThietBi="@ViewBag.MaLoaiThietBi" asp-route-trangThai="@ViewBag.TrangThaiLoc" asp-route-mucDoUuTien="@ViewBag.MucDoUuTienLoc" asp-route-ngayGuiTu="@ViewBag.NgayGuiTu" asp-route-ngayGuiDen="@ViewBag.NgayGuiDen" asp-route-sortOrder="@ViewBag.SortOrder"
                            asp-route-trang="@i">
                             @i
                         </a>
                     </li>
                 }
 
+<style>
+    .request-list-page { max-width: 1500px; margin-left:auto; margin-right:auto; }
+    .request-list-page h2.mb-3 { color:var(--qt-primary-dark); font-weight:750; }
+</style>
+
                 <li class="page-item @(trangHienTai >= tongSoTrang ? "disabled" : "")">
                     <a class="page-link"
                        asp-action="Index"
-                       asp-route-tuKhoa="@tuKhoa"
+                       asp-route-tenNguoiYeuCau="@ViewBag.TenNguoiYeuCau" asp-route-tenThietBi="@ViewBag.TenThietBi" asp-route-donViQuanLy="@ViewBag.DonViQuanLy" asp-route-maLoaiThietBi="@ViewBag.MaLoaiThietBi" asp-route-trangThai="@ViewBag.TrangThaiLoc" asp-route-mucDoUuTien="@ViewBag.MucDoUuTienLoc" asp-route-ngayGuiTu="@ViewBag.NgayGuiTu" asp-route-ngayGuiDen="@ViewBag.NgayGuiDen" asp-route-sortOrder="@ViewBag.SortOrder"
                        asp-route-trang="@(trangHienTai + 1)">
                         Sau
                     </a>

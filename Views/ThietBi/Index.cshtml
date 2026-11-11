@@ -1,6 +1,8 @@
 @model IEnumerable<QuanLyBaoTri_UNETI3_TI17A1CL.Models.ThietBi>
 @{
     ViewData["Title"] = "Danh sách thiết bị";
+    var vaiTro = Context.Session.GetString("VaiTro");
+    bool coQuyenLocDonVi = vaiTro == "Admin" || vaiTro == "Điều phối kỹ thuật";
 }
 
 <div class="device-page-header">
@@ -26,6 +28,8 @@
                 <label for="maLoaiThietBi" class="form-label">Loại thiết bị</label>
                 <select id="maLoaiThietBi" name="maLoaiThietBi" asp-items="ViewBag.DanhSachLoaiThietBi" class="form-select"><option value="">Tất cả loại</option></select>
             </div>
+            @if (coQuyenLocDonVi)
+            {
             <div class="col-md-3">
                 <label for="donViQuanLy" class="form-label">Đơn vị quản lý</label>
                 <select id="donViQuanLy" name="donViQuanLy" class="form-select">
@@ -36,6 +40,7 @@
                     }
                 </select>
             </div>
+            }
             <div class="col-md-3">
                 <label for="nhaSanXuat" class="form-label">Nhà sản xuất</label>
                 <select id="nhaSanXuat" name="nhaSanXuat" class="form-select">
@@ -135,6 +140,9 @@
         </tr>
     </thead>
     <tbody>
+@if (!Model.Any()) {
+        <tr><td colspan="11" class="text-center text-muted py-4">Không tìm thấy thiết bị phù hợp với điều kiện tìm kiếm.</td></tr>
+}
 @foreach (var item in Model) {
         <tr>
             <td>

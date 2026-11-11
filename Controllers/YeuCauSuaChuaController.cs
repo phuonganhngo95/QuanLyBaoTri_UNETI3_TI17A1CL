@@ -30,7 +30,7 @@ public class YeuCauSuaChuaController : Controller
         int maTaiKhoan = HttpContext.Session.GetInt32("MaTaiKhoan")!.Value;
 
         if (vaiTro == "Điều phối kỹ thuật")
-            return Forbid();
+            return StatusCode(403);
 
         var truyVan = _context.YeuCauSuaChua
             .Include(y => y.ThietBi)
@@ -59,10 +59,14 @@ public class YeuCauSuaChuaController : Controller
         if (yeuCau == null)
             return NotFound();
 
-        if (yeuCau.TrangThai != "Chờ tiếp nhận")
+        bool coLichHieuLuc = await _context.LichSuaChua
+            .AnyAsync(l => l.MaYeuCau == yeuCau.MaYeuCau && l.TrangThai != "Đã hủy");
+        bool duocHuy = yeuCau.TrangThai == "Chờ tiếp nhận" ||
+            (yeuCau.TrangThai == "Đã tiếp nhận" && !coLichHieuLuc);
+        if (!duocHuy)
         {
             TempData["ThongBao"] =
-                "Chỉ được hủy yêu cầu đang ở trạng thái Chờ tiếp nhận.";
+                "Chỉ được hủy yêu cầu đang chờ tiếp nhận hoặc đã tiếp nhận nhưng chưa có lịch sửa chữa.";
 
             return RedirectToAction(nameof(Index));
         }
@@ -81,7 +85,7 @@ public class YeuCauSuaChuaController : Controller
         int maTaiKhoan = HttpContext.Session.GetInt32("MaTaiKhoan")!.Value;
 
         if (vaiTro == "Điều phối kỹ thuật")
-            return Forbid();
+            return StatusCode(403);
 
         var truyVan = _context.YeuCauSuaChua
             .Where(y => y.MaYeuCau == id);
@@ -109,10 +113,14 @@ public class YeuCauSuaChuaController : Controller
         if (yeuCau == null)
             return NotFound();
 
-        if (yeuCau.TrangThai != "Chờ tiếp nhận")
+        bool coLichHieuLuc = await _context.LichSuaChua
+            .AnyAsync(l => l.MaYeuCau == yeuCau.MaYeuCau && l.TrangThai != "Đã hủy");
+        bool duocHuy = yeuCau.TrangThai == "Chờ tiếp nhận" ||
+            (yeuCau.TrangThai == "Đã tiếp nhận" && !coLichHieuLuc);
+        if (!duocHuy)
         {
             TempData["ThongBao"] =
-                "Không thể hủy yêu cầu vì trạng thái đã thay đổi.";
+                "Không thể hủy yêu cầu vì trạng thái đã thay đổi hoặc yêu cầu đã có lịch sửa chữa.";
 
             return RedirectToAction(nameof(Index));
         }
@@ -209,7 +217,7 @@ public class YeuCauSuaChuaController : Controller
     // GET: YEUCAUSUACHUAS
 
     [PhanQuyen("Admin", "Điều phối kỹ thuật", "Người dùng")]
-    public async Task<IActionResult> Index(string? tuKhoa, int trang = 1)
+    public async Task<IActionResult> Index(string? tenNguoiYeuCau, string? tenThietBi, int? maLoaiThietBi, string? donViQuanLy, string? trangThai, string? mucDoUuTien, DateTime? ngayGuiTu, DateTime? ngayGuiDen, string? sortOrder, int trang = 1)
     {
         if (!LaVaiTroHopLe())
             return RedirectToAction("Index", "Login");
@@ -237,29 +245,17 @@ public class YeuCauSuaChuaController : Controller
                 y.NguoiYeuCau.MaTaiKhoan == maTaiKhoan);
         }
 
-        // Tìm kiếm thông tin yêu cầu.
-        if (!string.IsNullOrWhiteSpace(tuKhoa))
-        {
-            tuKhoa = tuKhoa.Trim();
-
-            if (int.TryParse(tuKhoa, out int maYeuCau))
-            {
-                truyVan = truyVan.Where(y =>
-                    y.MaYeuCau == maYeuCau ||
-                    (y.ThietBi != null && y.ThietBi.TenThietBi.Contains(tuKhoa)) ||
-                    (y.NguoiYeuCau != null && y.NguoiYeuCau.HoTen.Contains(tuKhoa)) ||
-                    y.TrangThai.Contains(tuKhoa));
-            }
-            else
-            {
-                truyVan = truyVan.Where(y =>
-                    (y.ThietBi != null && y.ThietBi.TenThietBi.Contains(tuKhoa)) ||
-                    (y.NguoiYeuCau != null && y.NguoiYeuCau.HoTen.Contains(tuKhoa)) ||
-                    y.TrangThai.Contains(tuKhoa) ||
-                    y.LoaiYeuCau.Contains(tuKhoa) ||
-                    y.MucDoUuTien.Contains(tuKhoa));
-            }
-        }
+        tenNguoiYeuCau = tenNguoiYeuCau?.Trim();
+        tenThietBi = tenThietBi?.Trim();
+        donViQuanLy = donViQuanLy?.Trim();
+        if (!string.IsNullOrEmpty(tenNguoiYeuCau)) truyVan = truyVan.Where(y => y.NguoiYeuCau != null && y.NguoiYeuCau.HoTen.Contains(tenNguoiYeuCau));
+        if (!string.IsNullOrEmpty(tenThietBi)) truyVan = truyVan.Where(y => y.ThietBi != null && y.ThietBi.TenThietBi.Contains(tenThietBi));
+        if (!string.IsNullOrEmpty(donViQuanLy)) truyVan = truyVan.Where(y => y.ThietBi != null && y.ThietBi.DonViQuanLy == donViQuanLy);
+        if (maLoaiThietBi.HasValue) truyVan = truyVan.Where(y => y.ThietBi != null && y.ThietBi.MaLoaiThietBi == maLoaiThietBi.Value);
+        if (!string.IsNullOrEmpty(trangThai)) truyVan = truyVan.Where(y => y.TrangThai == trangThai);
+        if (!string.IsNullOrEmpty(mucDoUuTien)) truyVan = truyVan.Where(y => y.MucDoUuTien == mucDoUuTien);
+        if (ngayGuiTu.HasValue) truyVan = truyVan.Where(y => y.NgayGui >= ngayGuiTu.Value.Date);
+        if (ngayGuiDen.HasValue) { var denNgay = ngayGuiDen.Value.Date.AddDays(1); truyVan = truyVan.Where(y => y.NgayGui < denNgay); }
 
         int tongSoBanGhi = await truyVan.CountAsync();
 
@@ -269,13 +265,17 @@ public class YeuCauSuaChuaController : Controller
         if (tongSoTrang > 0 && trang > tongSoTrang)
             trang = tongSoTrang;
 
+        truyVan = sortOrder == "ngay_cu" ? truyVan.OrderBy(y => y.NgayGui) : truyVan.OrderByDescending(y => y.NgayGui);
         var danhSach = await truyVan
-            .OrderByDescending(y => y.NgayGui)
             .Skip((trang - 1) * kichThuocTrang)
             .Take(kichThuocTrang)
             .ToListAsync();
 
-        ViewBag.TuKhoa = tuKhoa;
+        ViewBag.TenNguoiYeuCau = tenNguoiYeuCau; ViewBag.TenThietBi = tenThietBi; ViewBag.MaLoaiThietBi = maLoaiThietBi; ViewBag.DonViQuanLy = donViQuanLy;
+        ViewBag.TrangThaiLoc = trangThai; ViewBag.MucDoUuTienLoc = mucDoUuTien; ViewBag.NgayGuiTu = ngayGuiTu?.ToString("yyyy-MM-dd");
+        ViewBag.NgayGuiDen = ngayGuiDen?.ToString("yyyy-MM-dd"); ViewBag.SortOrder = sortOrder;
+        ViewBag.DanhSachLoaiThietBi = await _context.LoaiThietBi.AsNoTracking().OrderBy(x => x.TenLoaiThietBi).ToListAsync();
+        ViewBag.DanhSachDonViQuanLy = await _context.ThietBi.AsNoTracking().Where(x => x.DonViQuanLy != null && x.DonViQuanLy != "").Select(x => x.DonViQuanLy!).Distinct().OrderBy(x => x).ToListAsync();
         ViewBag.TrangHienTai = trang;
         ViewBag.TongSoTrang = tongSoTrang;
         ViewBag.TongSoBanGhi = tongSoBanGhi;
@@ -328,7 +328,7 @@ public class YeuCauSuaChuaController : Controller
         var vaiTro = LayVaiTro();
 
         if (vaiTro == "Điều phối kỹ thuật")
-            return Forbid();
+            return StatusCode(403);
 
         bool laAdmin = vaiTro == "Admin";
 
@@ -361,7 +361,7 @@ public class YeuCauSuaChuaController : Controller
         var vaiTro = LayVaiTro();
 
         if (vaiTro == "Điều phối kỹ thuật")
-            return Forbid();
+            return StatusCode(403);
 
         int maTaiKhoan = HttpContext.Session.GetInt32("MaTaiKhoan")!.Value;
 

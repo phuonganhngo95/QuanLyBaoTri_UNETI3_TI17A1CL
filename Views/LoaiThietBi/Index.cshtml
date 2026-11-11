@@ -39,7 +39,7 @@
                 <td>@item.MoTa</td>
                 <td>@(item.ChuKyBaoTriThang.HasValue ? item.ChuKyBaoTriThang.ToString() : "Chưa đặt")</td>
                 <td>
-                    <span class="badge @(item.TrangThai == "Ngừng sử dụng" ? "text-bg-secondary" : "text-bg-success")">@item.TrangThai</span>
+                    <span class="qt-pill @(item.TrangThai == "Ngừng sử dụng" ? "huy" : "xong")">@item.TrangThai</span>
                 </td>
                 <td class="text-end">
                     <a asp-action="Details" asp-route-maloaithietbi="@item.MaLoaiThietBi" class="btn btn-sm btn-outline-primary">Chi tiết</a>

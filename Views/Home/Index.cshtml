@@ -716,10 +716,20 @@ else
                                             </a>
                                             @if (laDieuPhoi)
                                             {
-                                                <a class="btn btn-sm btn-primary" title="Xử lý yêu cầu"
-                                                   asp-controller="YeuCauSuaChua" asp-action="Edit" asp-route-mayeucau="@r.Ma">
-                                                    <i class="bi bi-pencil-square"></i> Xử lý
-                                                </a>
+                                                @if (r.TrangThai == "Chờ tiếp nhận")
+                                                {
+                                                    <a class="btn btn-sm btn-primary" title="Xét duyệt yêu cầu"
+                                                       asp-controller="TiepNhanYeuCau" asp-action="XetDuyet" asp-route-id="@r.Ma">
+                                                        <i class="bi bi-clipboard-check"></i> Xét duyệt
+                                                    </a>
+                                                }
+                                                else
+                                                {
+                                                    <a class="btn btn-sm btn-primary" title="Lập lịch sửa chữa"
+                                                       asp-controller="LichSuaChua" asp-action="Create" asp-route-maYeuCau="@r.Ma">
+                                                        <i class="bi bi-calendar-plus"></i> Lập lịch
+                                                    </a>
+                                                }
                                             }
                                         </td>
                                     </tr>

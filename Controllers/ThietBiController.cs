@@ -79,7 +79,7 @@ public class ThietBiController : Controller
                 t => t.MaLoaiThietBi == maLoaiThietBi.Value);
         }
         // Lọc theo đơn vị quản lý
-        if (!string.IsNullOrWhiteSpace(donViQuanLy))
+        if (vaiTro != "Người dùng" && !string.IsNullOrWhiteSpace(donViQuanLy))
         {
             danhSachThietBi = danhSachThietBi.Where(
                 t => t.DonViQuanLy == donViQuanLy);
@@ -249,7 +249,7 @@ public class ThietBiController : Controller
 
             if (string.IsNullOrWhiteSpace(donViNguoiDung) || thietbi.DonViQuanLy != donViNguoiDung)
             {
-                return Forbid();
+                return StatusCode(403);
             }
         }
 
@@ -333,6 +333,13 @@ public class ThietBiController : Controller
 
         if (ModelState.IsValid)
         {
+            var soSeri = thietbi.SoSeri.Trim();
+            if (await _context.ThietBi.AnyAsync(t =>
+                    t.MaThietBi != thietbi.MaThietBi && t.SoSeri == soSeri))
+            {
+                ModelState.AddModelError(nameof(thietbi.SoSeri), "Số seri này đã được sử dụng.");
+            }
+
             // Kiểm tra nghiệp vụ trạng thái thiết bị khi chuyển sang Ngừng sử dụng hoặc Đã thanh lý
             if (thietbi.TrangThai == "Ngừng sử dụng" || thietbi.TrangThai == "Đã thanh lý")
             {
@@ -351,8 +358,11 @@ public class ThietBiController : Controller
 
                 try
                 {
+                    thietbi.SoSeri = soSeri;
                     _context.Update(thietbi);
                     await _context.SaveChangesAsync();
+                    TempData["Success"] = "Cập nhật thiết bị thành công.";
+                    return RedirectToAction(nameof(Index));
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -365,8 +375,10 @@ public class ThietBiController : Controller
                         throw;
                     }
                 }
-                TempData["Success"] = "Cập nhật thiết bị thành công.";
-                return RedirectToAction(nameof(Index));
+                catch (DbUpdateException)
+                {
+                    ModelState.AddModelError(nameof(thietbi.SoSeri), "Không thể lưu thiết bị. Số seri có thể đã được sử dụng.");
+                }
             }
         }
         // Nạp lại danh sách loại thiết bị khi hiển thị lỗi

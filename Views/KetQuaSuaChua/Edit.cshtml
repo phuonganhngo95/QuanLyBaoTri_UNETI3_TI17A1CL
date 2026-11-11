@@ -17,7 +17,7 @@
     </header>
 
     <section class="repair-create-card">
-        <form asp-action="Edit" asp-route-id="@ViewBag.MaKetQua" method="post" class="repair-create-form">
+        <form id="editKetQuaForm" asp-action="Edit" asp-route-id="@ViewBag.MaKetQua" method="post" class="repair-create-form">
             <div asp-validation-summary="ModelOnly" class="repair-create-validation text-danger"></div>
             <div class="repair-create-workspace">
                 <div class="repair-create-main">
@@ -57,12 +57,18 @@
             const ketQua = document.getElementById("KetQua"), vungChiPhi = document.getElementById("vungChiPhi"), linhKien = document.getElementById("ChiPhiLinhKien"), nhanCong = document.getElementById("ChiPhiNhanCong"), linhKienHienThi = document.getElementById("ChiPhiLinhKienHienThi"), nhanCongHienThi = document.getElementById("ChiPhiNhanCongHienThi"), tong = document.getElementById("tongChiPhiHienThi");
             const docSoTien = (value) => { const raw = String(value ?? "").trim(); if (!raw) return 0; const normalized = raw.includes(",") ? raw.replace(/\./g, "").replace(",", ".") : raw; return Number(normalized) || 0; };
             const dinhDang = (value) => value ? new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 }).format(value) : "";
-            const capNhatTien = (display, hidden) => { hidden.value = display.value.replace(/\D/g, ""); display.value = dinhDang(hidden.value); capNhat(); };
+            const capNhatTien = (display, hidden) => { const digits = display.value.replace(/\D/g, ""); hidden.value = digits || "0"; display.value = dinhDang(digits); capNhat(); };
             const capNhat = () => { const a = docSoTien(linhKien?.value), b = docSoTien(nhanCong?.value); if (tong) tong.textContent = new Intl.NumberFormat("vi-VN").format(a + b) + " ₫"; };
             linhKienHienThi.value = dinhDang(docSoTien(linhKien.value));
             nhanCongHienThi.value = dinhDang(docSoTien(nhanCong.value));
             linhKienHienThi.addEventListener("input", () => capNhatTien(linhKienHienThi, linhKien));
             nhanCongHienThi.addEventListener("input", () => capNhatTien(nhanCongHienThi, nhanCong));
+            document.getElementById("editKetQuaForm")?.addEventListener("submit", () => {
+                // Always submit plain integer digits; never let locale separators
+                // from the display fields reach ASP.NET's decimal model binder.
+                linhKien.value = linhKienHienThi.value.replace(/\D/g, "") || "0";
+                nhanCong.value = nhanCongHienThi.value.replace(/\D/g, "") || "0";
+            });
             const capNhatVung = () => { const enabled = ketQua?.value === "Hoàn thành"; if (vungChiPhi) vungChiPhi.hidden = !enabled; vungChiPhi?.querySelectorAll("input").forEach(input => input.disabled = !enabled); capNhat(); };
             ketQua?.addEventListener("change", capNhatVung); capNhatVung();
         })();

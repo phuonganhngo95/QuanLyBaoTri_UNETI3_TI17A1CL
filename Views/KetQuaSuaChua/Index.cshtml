@@ -115,7 +115,7 @@
                     <tbody>
                         @foreach (var item in results)
                         {
-                            var resultClass = item.KetQua == "Hoàn thành" ? "completed" : "unrepairable";
+                            var resultClass = item.KetQua == "Hoàn thành" ? "xong" : "khong-sua";
                             <tr>
                                 <td><span class="repair-results-id">#@item.MaYeuCau</span></td>
                                 <td><span class="repair-results-truncate" title="@item.YeuCauSuaChua?.ThietBi?.TenThietBi">@item.YeuCauSuaChua?.ThietBi?.TenThietBi</span></td>
@@ -124,7 +124,7 @@
                                 <td class="repair-results-money">@item.ChiPhiLinhKien.ToString("N0", culture) ₫</td>
                                 <td class="repair-results-money">@item.ChiPhiNhanCong.ToString("N0", culture) ₫</td>
                                 <td class="repair-results-money repair-results-total">@item.TongChiPhi.ToString("N0", culture) ₫</td>
-                                <td><span class="repair-results-status @resultClass">@item.KetQua</span></td>
+                                <td><span class="repair-results-status qt-pill @resultClass">@item.KetQua</span></td>
                                 <td class="text-nowrap">@item.NgayCapNhat.ToString("dd/MM/yyyy HH:mm")</td>
                                 <td>
                                     <div class="repair-results-actions">

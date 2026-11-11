@@ -23,7 +23,7 @@
         <div class="schedule-details-summary-divider" aria-hidden="true"></div>
         <div class="schedule-details-summary-item"><span>Kỹ thuật viên</span><strong>@(Model.KyThuatVien?.HoTen ?? "—")</strong></div>
         <div class="schedule-details-summary-divider" aria-hidden="true"></div>
-        <div class="schedule-details-summary-item"><span>Trạng thái</span><strong><span class="schedule-details-status badge text-bg-@(Model.TrangThai == "Đã hoàn thành" ? "success" : Model.TrangThai == "Đã hủy" ? "secondary" : "primary")">@Model.TrangThai</span></strong></div>
+        <div class="schedule-details-summary-item"><span>Trạng thái</span><strong><span class="schedule-details-status qt-pill @(Model.TrangThai == "Đã hoàn thành" ? "xong" : Model.TrangThai == "Đã hủy" ? "huy" : "tiep-nhan")">@Model.TrangThai</span></strong></div>
     </section>
 
     <section class="schedule-details-card" aria-labelledby="schedule-info-title">
@@ -39,7 +39,7 @@
             <div class="schedule-details-field"><span class="schedule-details-label">Kỹ thuật viên</span><strong><i class="bi bi-person-badge" aria-hidden="true"></i> @(Model.KyThuatVien?.HoTen ?? "—")</strong></div>
             <div class="schedule-details-field"><span class="schedule-details-label">Địa điểm</span><strong><i class="bi bi-geo-alt" aria-hidden="true"></i> @(Model.DiaDiem ?? "Chưa ghi")</strong></div>
             <div class="schedule-details-field full"><span class="schedule-details-label">Ghi chú</span><strong class="schedule-details-note">@(Model.GhiChu ?? "—")</strong></div>
-            <div class="schedule-details-field"><span class="schedule-details-label">Trạng thái</span><strong><span class="schedule-details-status badge text-bg-@(Model.TrangThai == "Đã hoàn thành" ? "success" : Model.TrangThai == "Đã hủy" ? "secondary" : "primary")">@Model.TrangThai</span></strong></div>
+            <div class="schedule-details-field"><span class="schedule-details-label">Trạng thái</span><strong><span class="schedule-details-status qt-pill @(Model.TrangThai == "Đã hoàn thành" ? "xong" : Model.TrangThai == "Đã hủy" ? "huy" : "tiep-nhan")">@Model.TrangThai</span></strong></div>
         </div>
         <footer class="schedule-details-actions">
             @if (laKyThuatVien)

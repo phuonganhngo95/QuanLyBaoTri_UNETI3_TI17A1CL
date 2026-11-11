@@ -148,6 +148,12 @@
     white-space: nowrap;
 }
 
+.schedule-status.qt-pill {
+    min-width: 88px;
+    border: 0;
+    padding: 5px 14px;
+}
+
 .schedule-status.status-scheduled {
     border-color: #bfdbfe;
     background: #eff6ff;
@@ -161,9 +167,9 @@
 }
 
 .schedule-status.status-cancelled {
-    border-color: #fecaca;
-    background: #fef2f2;
-    color: #b91c1c;
+    border-color: #e5e7eb;
+    background: #e5e7eb;
+    color: #374151;
 }
 
 .schedule-status.status-default {

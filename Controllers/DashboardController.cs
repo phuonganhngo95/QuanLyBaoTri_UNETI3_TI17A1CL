@@ -9,7 +9,7 @@ public class DashboardController(IDashboardService service) : Controller
     public async Task<IActionResult> Index(int? year, int? month, string? query)
     {
         var role = HttpContext.Session.GetString("VaiTro");
-        if (role is not ("Admin" or "Điều phối kỹ thuật")) return Forbid();
+        if (role is not ("Admin" or "Điều phối kỹ thuật")) return StatusCode(403);
         var now = DateTime.Now;
         if (!service.IsValidPeriod(year, month, now)) return BadRequest("Kỳ báo cáo không hợp lệ.");
         var model = await service.GetDashboardAsync(year ?? now.Year, month ?? now.Month, query, role);
@@ -21,7 +21,7 @@ public class DashboardController(IDashboardService service) : Controller
     public async Task<IActionResult> SearchSuggestions(string? term)
     {
         var role = HttpContext.Session.GetString("VaiTro");
-        if (role is not ("Admin" or "Điều phối kỹ thuật")) return Forbid();
+        if (role is not ("Admin" or "Điều phối kỹ thuật")) return StatusCode(403);
         if (string.IsNullOrWhiteSpace(term) || term.Trim().Length < 2)
             return Json(Array.Empty<DashboardSearchResultViewModel>());
         var normalized = term.Trim();
