@@ -3,13 +3,19 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Filters;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
+using QuanLyBaoTri_UNETI3_TI17A1CL.Services;
 using QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels;
 
 public class LichSuaChuaController : Controller
 {
     private readonly AppDbContext _context;
+    private readonly ILichSuaChuaService _service;
 
-    public LichSuaChuaController(AppDbContext context) => _context = context;
+    public LichSuaChuaController(AppDbContext context, ILichSuaChuaService service)
+    {
+        _context = context;
+        _service = service;
+    }
 
     private string? VaiTro => HttpContext.Session.GetString("VaiTro");
     private bool CoQuyenQuanLy => VaiTro is "Admin" or "Điều phối kỹ thuật";
@@ -51,7 +57,7 @@ public class LichSuaChuaController : Controller
             (x.MaKyThuatVien == lich.MaKyThuatVien || x.YeuCauSuaChua!.MaThietBi == maThietBi));
 
     [PhanQuyen("Admin", "Điều phối kỹ thuật", "Kỹ thuật viên", "Người dùng")]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(int page = 1)
     {
         ViewBag.CoQuyenQuanLy = CoQuyenQuanLy;
         ViewBag.LaKyThuatVien = VaiTro == "Kỹ thuật viên";
@@ -61,30 +67,23 @@ public class LichSuaChuaController : Controller
             var maTaiKhoan = HttpContext.Session.GetInt32("MaTaiKhoan");
             if (maTaiKhoan is null) return StatusCode(403);
 
-            var kyThuatVien = await _context.KyThuatVien.AsNoTracking()
-                .FirstOrDefaultAsync(k => k.MaTaiKhoan == maTaiKhoan.Value);
+            var kyThuatVien = await _service.GetTechnicianByAccountAsync(maTaiKhoan.Value);
             if (kyThuatVien == null) return NotFound("Tài khoản chưa được liên kết với hồ sơ kỹ thuật viên.");
-
-            var lichSuaChuas = await _context.LichSuaChua.AsNoTracking()
-                .Where(l => l.MaKyThuatVien == kyThuatVien.MaKyThuatVien)
-                .Include(l => l.YeuCauSuaChua).ThenInclude(y => y!.ThietBi)
-                .OrderByDescending(l => l.ThoiGianBatDau)
-                .ToListAsync();
+            var paged = await _service.GetSchedulesAsync(VaiTro, maTaiKhoan, page);
 
             return View("~/Views/KyThuatVien/Index.cshtml", new KyThuatVienViewModel
             {
                 KyThuatVien = kyThuatVien,
-                LichSuaChuas = lichSuaChuas
+                LichSuaChuas = paged.Items.ToList(),
+                CurrentPage = paged.CurrentPage,
+                TotalRecords = paged.TotalRecords
             });
         }
-
-        var query = _context.LichSuaChua.Include(l => l.KyThuatVien).Include(l => l.YeuCauSuaChua).ThenInclude(y => y!.ThietBi).AsNoTracking();
-        if (!CoQuyenQuanLy)
-        {
-            var maTaiKhoan = HttpContext.Session.GetInt32("MaTaiKhoan");
-            query = query.Where(l => l.YeuCauSuaChua!.NguoiYeuCau.MaTaiKhoan == maTaiKhoan);
-        }
-        return View(await query.OrderByDescending(l => l.ThoiGianBatDau).ToListAsync());
+        var result = await _service.GetSchedulesAsync(VaiTro, HttpContext.Session.GetInt32("MaTaiKhoan"), page);
+        ViewBag.CurrentPage = result.CurrentPage;
+        ViewBag.TotalRecords = result.TotalRecords;
+        ViewBag.TotalPages = result.TotalPages;
+        return View(result.Items);
     }
 
     [PhanQuyen("Admin", "Điều phối kỹ thuật", "Kỹ thuật viên", "Người dùng")]

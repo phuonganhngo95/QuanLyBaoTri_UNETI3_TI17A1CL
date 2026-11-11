@@ -1,28 +1,22 @@
 using Microsoft.EntityFrameworkCore;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Models;
 using QuanLyBaoTri_UNETI3_TI17A1CL.Repositories;
+using QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels;
 
 namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services;
 
 public sealed class KetQuaSuaChuaService(IKetQuaSuaChuaRepository repository) : IKetQuaSuaChuaService
 {
-    public async Task<List<KetQuaSuaChua>> GetResultsAsync(string? sort, string? role, int? accountId)
+    public Task<KetQuaSummary> GetSummaryAsync(string? role, int? accountId) => repository.GetSummaryAsync(role, accountId);
+    public async Task<PaginatedViewModel<KetQuaSuaChua>> GetResultsAsync(string? sort, string? role, int? accountId, int page = 1)
     {
-        var query = repository.Query();
-        if (role == "Kỹ thuật viên")
-        {
-            var technicianId = accountId.HasValue ? await repository.GetTechnicianIdAsync(accountId.Value) : null;
-            if (!technicianId.HasValue) return [];
-            query = query.Where(k => k.YeuCauSuaChua!.LichSuaChuas.Any(l => l.MaKyThuatVien == technicianId.Value));
-        }
-        else if (role is not ("Admin" or "Điều phối kỹ thuật"))
-            query = query.Where(k => k.YeuCauSuaChua!.NguoiYeuCau.MaTaiKhoan == accountId);
-        return await (sort switch
-        {
-            "cost-asc" => query.OrderBy(k => k.ChiPhiLinhKien + k.ChiPhiNhanCong).ThenByDescending(k => k.NgayCapNhat),
-            "cost-desc" => query.OrderByDescending(k => k.ChiPhiLinhKien + k.ChiPhiNhanCong).ThenByDescending(k => k.NgayCapNhat),
-            _ => query.OrderByDescending(k => k.NgayCapNhat)
-        }).ToListAsync();
+        sort = sort is "cost-asc" or "cost-desc" ? sort : "newest";
+        page = Math.Max(1, page);
+        var result = await repository.GetPagedAsync(sort, role, accountId, page);
+        var lastPage = Math.Max(1, result.TotalPages);
+        return page > lastPage
+            ? await repository.GetPagedAsync(sort, role, accountId, lastPage)
+            : result;
     }
 
     public Task<KetQuaSuaChua?> GetDetailsAsync(int id) => repository.GetAsync(id);
