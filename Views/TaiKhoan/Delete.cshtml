@@ -1,66 +1,13 @@
 @model QuanLyBaoTri_UNETI3_TI17A1CL.Models.TaiKhoan
-
-@{
-    ViewData["Title"] = "Delete";
-}
-
-<h1>Delete</h1>
-
-<h3>Are you sure you want to delete this?</h3>
-<div>
-    <h4>QuanLyBaoTri_UNETI3_TI17A1CL.Models.TaiKhoan</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.TenDangNhap)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.TenDangNhap)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.MatKhau)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.MatKhau)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.HoTen)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.HoTen)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Email)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Email)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.VaiTro)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.VaiTro)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.TrangThai)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.TrangThai)
-        </dd>
-    </dl>
-    <form asp-action="Delete">
-        <input type="hidden" asp-for="MaTaiKhoan" />
-        <input type="submit" value="Delete" class="btn btn-danger" /> |
-        <a asp-action="Index">Back to List</a>
-    </form>
-</div>
+@{ ViewData["Title"] = "Xóa tài khoản"; }
+<main class="account-form-page">
+    <header class="account-form-heading"><span class="account-eyebrow"><i class="bi bi-shield-exclamation"></i> Quản trị hệ thống</span><h1>Xóa tài khoản</h1><p class="text-muted">Xác nhận xóa tài khoản khỏi hệ thống.</p></header>
+    <section class="qt-panel account-form-card">
+        <div class="alert alert-warning"><i class="bi bi-exclamation-triangle"></i> Bạn có chắc chắn muốn xóa tài khoản này? Thao tác này không thể hoàn tác.</div>
+        <dl class="account-delete-list"><div><dt>Tên đăng nhập</dt><dd>@Model.TenDangNhap</dd></div><div><dt>Họ tên</dt><dd>@Model.HoTen</dd></div><div><dt>Email</dt><dd>@Model.Email</dd></div><div><dt>Vai trò</dt><dd>@Model.VaiTro</dd></div><div><dt>Trạng thái</dt><dd>@Model.TrangThai</dd></div></dl>
+        <form asp-action="Delete" method="post" class="account-delete-actions"><input type="hidden" asp-for="MaTaiKhoan" /><button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Xóa tài khoản</button><a asp-action="Index" class="btn btn-outline-secondary">Hủy</a></form>
+    </section>
+</main>
+<style>
+.account-form-page{width:min(100%,760px);margin:0 auto}.account-form-heading{padding:4px 0 16px;margin-bottom:18px;border-bottom:1px solid #dce3ef}.account-eyebrow{display:block;color:var(--qt-primary);font-size:.76rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px}.account-form-heading h1{color:var(--qt-primary-dark);font-size:clamp(1.6rem,2.4vw,2.15rem);font-weight:750;margin:0 0 5px}.account-form-card{padding:24px}.account-delete-list{margin:0}.account-delete-list div{display:grid;grid-template-columns:200px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid #eef1f6}.account-delete-list dt{color:#64748b}.account-delete-list dd{margin:0;color:#172554;overflow-wrap:anywhere}.account-delete-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}@@media(max-width:575.98px){.account-form-card{padding:18px}.account-delete-list div{grid-template-columns:1fr;gap:4px}.account-delete-actions{flex-direction:column}.account-delete-actions .btn{width:100%}}
+</style>

@@ -56,10 +56,10 @@
                         {
                             var statusClass = item.TrangThai switch
                             {
-                                "Đã lên lịch" => "status-scheduled",
-                                "Đã hoàn thành" => "status-completed",
-                                "Đã hủy" => "status-cancelled",
-                                _ => "status-default"
+                                "Đã lên lịch" => "tiep-nhan",
+                                "Đã hoàn thành" => "xong",
+                                "Đã hủy" => "huy",
+                                _ => "huy"
                             };
                             var isOverdue = item.ThoiGianKetThuc < DateTime.Now
                                 && item.TrangThai is not "Đã hoàn thành" and not "Đã hủy";
@@ -76,7 +76,7 @@
                                 <td><span class="cell-truncate" title="@item.DiaDiem">@item.DiaDiem</span></td>
                                 <td>
                                     <div class="schedule-status-cell">
-                                        <span class="schedule-status @statusClass">@item.TrangThai</span>
+                                        <span class="schedule-status qt-pill @statusClass">@item.TrangThai</span>
                                         @if (isOverdue)
                                         {
                                             <span class="schedule-overdue-warning">

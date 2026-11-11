@@ -4,51 +4,63 @@
     ViewData["Title"] = "Chi tiết yêu cầu";
 }
 
-<h1>Chi tiết yêu cầu sửa chữa</h1>
-<hr />
+<div class="request-details-page">
+    <header class="request-details-heading">
+        <div>
+            <div class="request-details-eyebrow"><i class="bi bi-clipboard-check"></i> Theo dõi bảo trì</div>
+            <h1>Chi tiết yêu cầu sửa chữa</h1>
+            <p class="text-muted mb-0">Thông tin sự cố và tiến độ xử lý yêu cầu.</p>
+        </div>
+        <span class="request-details-id">Mã yêu cầu <strong>#@Model.MaYeuCau</strong></span>
+    </header>
 
-<dl class="row">
-    <dt class="col-sm-3">Mã yêu cầu</dt>
-    <dd class="col-sm-9">@Model.MaYeuCau</dd>
+    <section class="qt-panel request-details-card">
+        <div class="request-details-card-head">
+            <div class="request-details-symbol"><i class="bi bi-tools"></i></div>
+            <div class="request-details-title">
+                <h2>@(Model.ThietBi?.TenThietBi ?? $"Mã thiết bị {Model.MaThietBi}")</h2>
+                <span>@Model.LoaiYeuCau</span>
+            </div>
+            <span class="request-status-badge @(Model.TrangThai == "Hoàn thành" ? "xong" : Model.TrangThai == "Đã hủy" ? "huy" : Model.TrangThai == "Chờ sửa chữa" ? "cho-sua" : Model.TrangThai == "Từ chối" ? "tu-choi" : "tiep-nhan")">@Model.TrangThai</span>
+        </div>
+        <div class="request-details-grid">
+            <div class="request-detail-item"><span class="request-detail-label">Mức độ ưu tiên</span><span class="request-detail-value">@Model.MucDoUuTien</span></div>
+            <div class="request-detail-item"><span class="request-detail-label">Ngày gửi</span><span class="request-detail-value">@Model.NgayGui.ToString("dd/MM/yyyy HH:mm")</span></div>
+            <div class="request-detail-item"><span class="request-detail-label">Ngày xử lý</span><span class="request-detail-value">@(Model.NgayXuLy?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa xử lý")</span></div>
+            <div class="request-detail-item"><span class="request-detail-label">Mã yêu cầu</span><span class="request-detail-value">@Model.MaYeuCau</span></div>
+        </div>
+        <div class="request-details-note"><span class="request-detail-label">Mô tả sự cố</span><p class="request-detail-value">@Model.MoTaSuCo</p></div>
+        <div class="request-details-note"><span class="request-detail-label">Nhận xét tiếp nhận</span><p class="request-detail-value">@(string.IsNullOrWhiteSpace(Model.NhanXetTiepNhan) ? "Chưa có nhận xét" : Model.NhanXetTiepNhan)</p></div>
+        <div class="request-details-actions">
+            <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Quay lại danh sách</a>
+            @if (Model.TrangThai == "Chờ tiếp nhận")
+            {
+                <a asp-action="Huy" asp-route-id="@Model.MaYeuCau" class="btn btn-outline-danger"><i class="bi bi-x-circle"></i> Hủy yêu cầu</a>
+            }
+        </div>
+    </section>
+</div>
 
-    <dt class="col-sm-3">Thiết bị</dt>
-    <dd class="col-sm-9">
-        @(Model.ThietBi?.TenThietBi ?? $"Mã thiết bị {Model.MaThietBi}")
-    </dd>
-
-    <dt class="col-sm-3">Loại yêu cầu</dt>
-    <dd class="col-sm-9">@Model.LoaiYeuCau</dd>
-
-    <dt class="col-sm-3">Mô tả sự cố</dt>
-    <dd class="col-sm-9">@Model.MoTaSuCo</dd>
-
-    <dt class="col-sm-3">Mức độ ưu tiên</dt>
-    <dd class="col-sm-9">@Model.MucDoUuTien</dd>
-
-    <dt class="col-sm-3">Ngày gửi</dt>
-    <dd class="col-sm-9">@Model.NgayGui.ToString("dd/MM/yyyy HH:mm")</dd>
-
-    <dt class="col-sm-3">Trạng thái</dt>
-    <dd class="col-sm-9">@Model.TrangThai</dd>
-
-    <dt class="col-sm-3">Ngày xử lý</dt>
-    <dd class="col-sm-9">
-        @(Model.NgayXuLy?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa xử lý")
-    </dd>
-
-    <dt class="col-sm-3">Nhận xét tiếp nhận</dt>
-    <dd class="col-sm-9">
-        @(string.IsNullOrWhiteSpace(Model.NhanXetTiepNhan)
-            ? "Chưa có nhận xét"
-            : Model.NhanXetTiepNhan)
-    </dd>
-</dl>
-
-<a asp-action="Index" class="btn btn-secondary">Quay lại danh sách</a>
-
-@if (Model.TrangThai == "Chờ tiếp nhận")
-{
-    <a asp-action="Huy"
-       asp-route-id="@Model.MaYeuCau"
-       class="btn btn-danger">Hủy yêu cầu</a>
-}
+<style>
+    .request-details-page { width: min(100%, 1100px); margin-inline: auto; }
+    .request-details-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; padding:4px 0 20px; margin-bottom:20px; border-bottom:1px solid #dce3ef; }
+    .request-details-eyebrow { color:var(--qt-primary); text-transform:uppercase; letter-spacing:.07em; font-size:.76rem; font-weight:700; margin-bottom:6px; }
+    .request-details-heading h1 { color:var(--qt-primary-dark); font-size:clamp(1.6rem, 2.4vw, 2.15rem); font-weight:750; margin:0 0 5px; }
+    .request-details-id { color:#64748b; font-size:.9rem; white-space:nowrap; }
+    .request-details-id strong { color:var(--qt-primary-dark); }
+    .request-details-card { padding:0; overflow:hidden; }
+    .request-details-card-head { display:flex; align-items:center; gap:16px; padding:24px; border-bottom:1px solid #e8edf5; }
+    .request-details-symbol { width:52px; height:52px; flex:0 0 52px; display:grid; place-items:center; border-radius:14px; background:#e8eefc; color:var(--qt-primary); font-size:1.5rem; }
+    .request-details-title { min-width:0; flex:1; }
+    .request-details-title h2 { color:#172554; font-size:1.2rem; font-weight:700; margin:0 0 5px; overflow-wrap:anywhere; }
+    .request-details-title span,.request-detail-label { color:#64748b; font-size:.85rem; }
+    .request-status-badge { border-radius:999px; padding:6px 12px; font-size:.82rem; font-weight:650; }
+    .request-details-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); padding:8px 24px; column-gap:36px; }
+    .request-detail-item { min-height:68px; display:flex; flex-direction:column; justify-content:center; gap:5px; border-bottom:1px solid #eef1f6; }
+    .request-detail-label { font-weight:600; }
+    .request-detail-value { color:#172554; font-size:.96rem; overflow-wrap:anywhere; white-space:pre-line; margin:0; }
+    .request-details-note { margin:14px 24px 0; padding:14px 16px; border-radius:10px; background:#f7f9fc; }
+    .request-details-note p { margin:5px 0 0; }
+    .request-details-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:10px; padding:20px 24px; margin-top:16px; border-top:1px solid #e8edf5; }
+    @@media (max-width:575.98px) { .request-details-heading { align-items:flex-start; flex-direction:column; } .request-details-card-head { align-items:flex-start; flex-wrap:wrap; padding:18px; } .request-details-grid { grid-template-columns:1fr; padding:4px 18px; } .request-details-note { margin-left:18px; margin-right:18px; } .request-details-actions { padding:16px 18px; } .request-details-actions .btn { flex:1 1 100%; } }
+</style>

@@ -20,7 +20,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
         }
 
         [PhanQuyen("Admin", "Điều phối kỹ thuật", "Người dùng")]
-        public async Task<IActionResult> Index(string? tuKhoa, int trang = 1)
+        public async Task<IActionResult> Index(string? hoTen, string? donVi, string? chucVu, string? lienHe, string? trangThai, string? tuKhoa, int trang = 1)
         {
             if (!DaDangNhap())
                 return ChuyenDenDangNhap();
@@ -38,8 +38,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
                 .Include(x => x.TaiKhoan)
                 .AsQueryable();
 
-            // Tìm kiếm theo mã, họ tên, đơn vị, chức vụ,
-            // số điện thoại và email.
+            // Giữ tương thích liên kết tìm kiếm cũ.
             if (!string.IsNullOrWhiteSpace(tuKhoa))
             {
                 tuKhoa = tuKhoa.Trim();
@@ -52,6 +51,12 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
                     (x.Email != null && x.Email.Contains(tuKhoa)) ||
                     x.MaNguoiYeuCau.ToString() == tuKhoa);
             }
+            hoTen = hoTen?.Trim(); donVi = donVi?.Trim(); chucVu = chucVu?.Trim(); lienHe = lienHe?.Trim();
+            if (!string.IsNullOrWhiteSpace(hoTen)) truyVan = truyVan.Where(x => x.HoTen.Contains(hoTen));
+            if (!string.IsNullOrWhiteSpace(donVi)) truyVan = truyVan.Where(x => x.DonVi.Contains(donVi));
+            if (!string.IsNullOrWhiteSpace(chucVu)) truyVan = truyVan.Where(x => x.ChucVu != null && x.ChucVu.Contains(chucVu));
+            if (!string.IsNullOrWhiteSpace(lienHe)) truyVan = truyVan.Where(x => (x.SoDienThoai != null && x.SoDienThoai.Contains(lienHe)) || (x.Email != null && x.Email.Contains(lienHe)));
+            if (!string.IsNullOrWhiteSpace(trangThai)) truyVan = truyVan.Where(x => x.TrangThai == trangThai);
 
             int tongSoBanGhi = await truyVan.CountAsync();
 
@@ -67,7 +72,9 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
                 .Take(kichThuocTrang)
                 .ToListAsync();
 
-            ViewBag.TuKhoa = tuKhoa;
+            ViewBag.HoTen = hoTen; ViewBag.DonVi = donVi; ViewBag.ChucVu = chucVu; ViewBag.LienHe = lienHe; ViewBag.TrangThaiLoc = trangThai; ViewBag.TuKhoa = tuKhoa;
+            ViewBag.DanhSachDonVi = await _context.NguoiYeuCau.AsNoTracking().Where(x => x.DonVi != null && x.DonVi != "").Select(x => x.DonVi).Distinct().OrderBy(x => x).ToListAsync();
+            ViewBag.DanhSachChucVu = await _context.NguoiYeuCau.AsNoTracking().Where(x => x.ChucVu != null && x.ChucVu != "").Select(x => x.ChucVu!).Distinct().OrderBy(x => x).ToListAsync();
             ViewBag.TrangHienTai = trang;
             ViewBag.TongSoTrang = tongSoTrang;
             ViewBag.TongSoBanGhi = tongSoBanGhi;
@@ -94,7 +101,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
             if (!LaQuanTriHoacDieuPhoi() &&
                 nguoiYeuCau.MaTaiKhoan != maTaiKhoan)
             {
-                return Forbid();
+                return StatusCode(403);
             }
 
             return View(nguoiYeuCau);
@@ -108,7 +115,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
                 return ChuyenDenDangNhap();
 
             if (HttpContext.Session.GetString("VaiTro") != "Admin")
-                return Forbid();
+                return StatusCode(403);
 
             if (id == null)
                 return NotFound();
@@ -135,7 +142,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
                 return ChuyenDenDangNhap();
 
             if (HttpContext.Session.GetString("VaiTro") != "Admin")
-                return Forbid();
+                return StatusCode(403);
 
             var nguoiYeuCau = await _context.NguoiYeuCau
                 .FirstOrDefaultAsync(x => x.MaNguoiYeuCau == id);
@@ -175,7 +182,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
                 return ChuyenDenDangNhap();
 
             if (HttpContext.Session.GetString("VaiTro") != "Admin")
-                return Forbid();
+                return StatusCode(403);
 
             if (id == null)
                 return NotFound();
@@ -200,7 +207,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
                 return ChuyenDenDangNhap();
 
             if (HttpContext.Session.GetString("VaiTro") != "Admin")
-                return Forbid();
+                return StatusCode(403);
 
             var nguoiYeuCau = await _context.NguoiYeuCau
                 .FirstOrDefaultAsync(x => x.MaNguoiYeuCau == id);
@@ -300,6 +307,10 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
                 return RedirectToAction(nameof(HoSoCuaToi));
             }
 
+            // MaTaiKhoan is assigned from the authenticated session and TaiKhoan
+            // is an EF navigation property; neither is posted by the form.
+            ModelState.Remove(nameof(NguoiYeuCau.TaiKhoan));
+            ModelState.Remove(nameof(NguoiYeuCau.MaTaiKhoan));
             if (!ModelState.IsValid)
                 return View(model);
 

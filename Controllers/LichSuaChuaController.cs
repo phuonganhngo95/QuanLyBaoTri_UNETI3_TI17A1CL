@@ -65,7 +65,7 @@ public class LichSuaChuaController : Controller
         if (VaiTro == "Kỹ thuật viên")
         {
             var maTaiKhoan = HttpContext.Session.GetInt32("MaTaiKhoan");
-            if (maTaiKhoan is null) return Forbid();
+            if (maTaiKhoan is null) return StatusCode(403);
 
             var kyThuatVien = await _service.GetTechnicianByAccountAsync(maTaiKhoan.Value);
             if (kyThuatVien == null) return NotFound("Tài khoản chưa được liên kết với hồ sơ kỹ thuật viên.");
@@ -102,7 +102,7 @@ public class LichSuaChuaController : Controller
             var coQuyenXem = VaiTro == "Kỹ thuật viên"
                 ? schedule.KyThuatVien?.MaTaiKhoan == maTaiKhoan
                 : schedule.YeuCauSuaChua?.NguoiYeuCau?.MaTaiKhoan == maTaiKhoan;
-            if (!coQuyenXem) return Forbid();
+            if (!coQuyenXem) return StatusCode(403);
         }
         ViewBag.LaKyThuatVien = VaiTro == "Kỹ thuật viên";
         return View(schedule);

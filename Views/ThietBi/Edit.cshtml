@@ -1,95 +1,21 @@
 @model QuanLyBaoTri_UNETI3_TI17A1CL.Models.ThietBi
-
-@{
-    ViewData["Title"] = "Edit";
-}
-
-<h1>Edit</h1>
-
-<h4>ThietBi</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="MaThietBi" />
-            <div class="form-group">
-                <label asp-for="TenThietBi" class="control-label"></label>
-                <input asp-for="TenThietBi" class="form-control" />
-                <span asp-validation-for="TenThietBi" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="MaLoaiThietBi" class="control-label">Loại thiết bị</label>
-                <select asp-for="MaLoaiThietBi"
-                        asp-items="ViewBag.DanhSachLoaiThietBi"
-                        class="form-control">
-                    <option value="">-- Chọn loại thiết bị --</option>
-                    </select>
-                <span asp-validation-for="MaLoaiThietBi" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="SoSeri" class="control-label"></label>
-                <input asp-for="SoSeri" class="form-control" />
-                <span asp-validation-for="SoSeri" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="NhaSanXuat" class="control-label"></label>
-                <input asp-for="NhaSanXuat" class="form-control" />
-                <span asp-validation-for="NhaSanXuat" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="NgayMua" class="control-label"></label>
-                <input asp-for="NgayMua" class="form-control" />
-                <span asp-validation-for="NgayMua" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="HanBaoHanh" class="control-label"></label>
-                <input asp-for="HanBaoHanh" class="form-control" />
-                <span asp-validation-for="HanBaoHanh" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="DonViQuanLy" class="control-label"></label>
-                <input asp-for="DonViQuanLy" class="form-control" />
-                <span asp-validation-for="DonViQuanLy" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="ViTriLapDat" class="control-label"></label>
-                <input asp-for="ViTriLapDat" class="form-control" />
-                <span asp-validation-for="ViTriLapDat" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="MoTaThongSo" class="control-lable">Mô tả thông số</label>
-                <textarea asp-for="MoTaThongSo" class="form-control" rows="4"></textarea>
-
-                <span asp-validation-for="MoTaThongSo" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="GhiChu" class="control-label"></label>
-                <textarea asp-for="GhiChu" class="form-control" rows="3"></textarea>
-                <span asp-validation-for="GhiChu" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="TrangThai" class="control-label"></label>
-                <select asp-for="TrangThai" class="form-control">
-                    <option value="Đang sử dụng">Đang sử dụng</option>
-                    <option value="Đang sửa chữa">Đang sửa chữa</option>
-                    <option value="Ngừng sử dụng">Ngừng sử dụng</option>
-                    <option value="Đã thanh lý">Đã thanh lý</option>
-                </select>
-                <span asp-validation-for="TrangThai" class="text-danger"></span>
-            </div>
-            
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
-    </div>
-</div>
-
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
-@section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-}
+@{ ViewData["Title"] = "Sửa thiết bị"; }
+<main class="device-edit-page"><header class="device-edit-heading"><span><i class="bi bi-pc-display-horizontal"></i> Hồ sơ thiết bị · #@Model.MaThietBi</span><h1>Sửa thiết bị</h1><p class="text-muted">Cập nhật thông tin quản lý và tình trạng thiết bị.</p></header>
+<section class="qt-panel device-edit-card"><form asp-action="Edit" asp-route-mathietbi="@Model.MaThietBi" method="post"><div asp-validation-summary="ModelOnly" class="alert alert-danger"></div><input type="hidden" asp-for="MaThietBi" />
+<div class="device-edit-grid">
+<div><label asp-for="TenThietBi" class="form-label"></label><input asp-for="TenThietBi" class="form-control" /><span asp-validation-for="TenThietBi" class="text-danger"></span></div>
+<div><label asp-for="MaLoaiThietBi" class="form-label">Loại thiết bị</label><select asp-for="MaLoaiThietBi" asp-items="ViewBag.DanhSachLoaiThietBi" class="form-select"><option value="">-- Chọn loại thiết bị --</option></select><span asp-validation-for="MaLoaiThietBi" class="text-danger"></span></div>
+<div><label asp-for="SoSeri" class="form-label"></label><input asp-for="SoSeri" class="form-control" /><span asp-validation-for="SoSeri" class="text-danger"></span></div>
+<div><label asp-for="NhaSanXuat" class="form-label"></label><input asp-for="NhaSanXuat" class="form-control" /><span asp-validation-for="NhaSanXuat" class="text-danger"></span></div>
+<div><label asp-for="NgayMua" class="form-label"></label><input asp-for="NgayMua" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" /><span asp-validation-for="NgayMua" class="text-danger"></span></div>
+<div><label asp-for="HanBaoHanh" class="form-label"></label><input asp-for="HanBaoHanh" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" /><span asp-validation-for="HanBaoHanh" class="text-danger"></span></div>
+<div><label asp-for="DonViQuanLy" class="form-label"></label><input asp-for="DonViQuanLy" class="form-control" /><span asp-validation-for="DonViQuanLy" class="text-danger"></span></div>
+<div><label asp-for="ViTriLapDat" class="form-label"></label><input asp-for="ViTriLapDat" class="form-control" /><span asp-validation-for="ViTriLapDat" class="text-danger"></span></div>
+<div class="wide"><label asp-for="MoTaThongSo" class="form-label">Mô tả thông số</label><textarea asp-for="MoTaThongSo" class="form-control" rows="3"></textarea><span asp-validation-for="MoTaThongSo" class="text-danger"></span></div>
+<div class="wide"><label asp-for="GhiChu" class="form-label"></label><textarea asp-for="GhiChu" class="form-control" rows="3"></textarea><span asp-validation-for="GhiChu" class="text-danger"></span></div>
+<div><label asp-for="TrangThai" class="form-label"></label><select asp-for="TrangThai" class="form-select"><option>Đang sử dụng</option><option>Đang sửa chữa</option><option>Ngừng sử dụng</option><option>Đã thanh lý</option></select><span asp-validation-for="TrangThai" class="text-danger"></span></div>
+</div><div class="device-edit-actions"><a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Quay lại danh sách</a><button type="submit" class="btn btn-primary"><i class="bi bi-check2-circle"></i> Lưu thay đổi</button></div></form></section></main>
+<style>
+.device-edit-page{width:min(100%,1100px);margin:0 auto}.device-edit-heading{padding:4px 0 16px;margin-bottom:18px;border-bottom:1px solid #dce3ef}.device-edit-heading>span{color:var(--qt-primary);font-size:.76rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase}.device-edit-heading h1{color:var(--qt-primary-dark);font-size:clamp(1.6rem,2.4vw,2.15rem);font-weight:750;margin:5px 0}.device-edit-card{padding:24px}.device-edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px}.device-edit-grid .form-label{font-weight:600;color:#34466e}.device-edit-grid .form-control,.device-edit-grid .form-select{min-height:44px}.device-edit-grid .wide{grid-column:1/-1}.device-edit-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:22px;padding-top:18px;border-top:1px solid #e8edf5}.@@media(max-width:575.98px){.device-edit-card{padding:18px}.device-edit-grid{grid-template-columns:1fr}.device-edit-grid .wide{grid-column:auto}.device-edit-actions{flex-direction:column-reverse}.device-edit-actions .btn{width:100%}}
+</style>
+@section Scripts { @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); } }

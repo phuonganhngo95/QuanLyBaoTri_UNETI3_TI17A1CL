@@ -41,7 +41,7 @@
                 <td>@item.Email</td>
                 <td>@item.VaiTro</td>
                 <td>
-                    <span class="badge @(item.TrangThai == "Hoạt động" ? "text-bg-success" : "text-bg-danger")">@item.TrangThai</span>
+                    <span class="qt-pill @(item.TrangThai == "Hoạt động" ? "xong" : "huy")">@item.TrangThai</span>
                 </td>
                 <td class="text-end">
                     <a asp-action="Details" asp-route-mataikhoan="@item.MaTaiKhoan" class="btn btn-sm btn-outline-primary">Chi tiết</a>

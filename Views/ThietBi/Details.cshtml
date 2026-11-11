@@ -1,86 +1,114 @@
 @model QuanLyBaoTri_UNETI3_TI17A1CL.Models.ThietBi
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Chi tiết thiết bị";
 }
 
-<h1>Details</h1>
+<div class="device-details-page">
+    <div class="device-details-heading">
+        <div>
+            <div class="device-details-eyebrow"><i class="bi bi-pc-display-horizontal"></i> Hồ sơ thiết bị</div>
+            <h1>Chi tiết thiết bị</h1>
+            <p class="text-muted mb-0">Thông tin quản lý và tình trạng hiện tại của thiết bị.</p>
+        </div>
+        <span class="device-details-id">Mã thiết bị <strong>#@Model.MaThietBi</strong></span>
+    </div>
 
-<div>
-    <h4>ThietBi</h4>
-    <hr />
-<dl class="row">
-    <dt class="col-sm-2">
-        @Html.DisplayNameFor(model => model.TenThietBi)
-    </dt>
-    <dd class="col-sm-10">
-        @Html.DisplayFor(model => model.TenThietBi)
-    </dd>
+    <section class="qt-panel device-details-card" aria-labelledby="device-details-name">
+        <div class="device-details-card-head">
+            <div class="device-details-symbol"><i class="bi bi-cpu"></i></div>
+            <div class="device-details-title">
+                <h2 id="device-details-name">@Model.TenThietBi</h2>
+                <div class="device-details-subtitle">
+                    <span>@(Model.LoaiThietBi?.TenLoaiThietBi ?? "Chưa phân loại")</span>
+                    <span class="device-details-dot">•</span>
+                    <span>Số seri: @(string.IsNullOrWhiteSpace(Model.SoSeri) ? "Chưa cập nhật" : Model.SoSeri)</span>
+                </div>
+            </div>
+            <span class="device-status-badge @(Model.TrangThai == "Đang sử dụng" ? "xong" : Model.TrangThai == "Đang sửa chữa" ? "cho-sua" : "huy")">@Model.TrangThai</span>
+        </div>
 
-    <dt class="col-sm-2">
-        @Html.DisplayNameFor(model => model.MaLoaiThietBi)
-    </dt>
-    <dd class="col-sm-10">
-        @Html.DisplayFor(model => model.MaLoaiThietBi)
-    </dd>
+        <div class="device-details-grid">
+            <div class="device-detail-item">
+                <span class="device-detail-label">Nhà sản xuất</span>
+                <span class="device-detail-value">@(string.IsNullOrWhiteSpace(Model.NhaSanXuat) ? "Chưa cập nhật" : Model.NhaSanXuat)</span>
+            </div>
+            <div class="device-detail-item">
+                <span class="device-detail-label">Đơn vị quản lý</span>
+                <span class="device-detail-value">@Model.DonViQuanLy</span>
+            </div>
+            <div class="device-detail-item">
+                <span class="device-detail-label">Vị trí lắp đặt</span>
+                <span class="device-detail-value">@(string.IsNullOrWhiteSpace(Model.ViTriLapDat) ? "Chưa cập nhật" : Model.ViTriLapDat)</span>
+            </div>
+            <div class="device-detail-item">
+                <span class="device-detail-label">Ngày mua</span>
+                <span class="device-detail-value">@(Model.NgayMua?.ToString("dd/MM/yyyy") ?? "Chưa cập nhật")</span>
+            </div>
+            <div class="device-detail-item">
+                <span class="device-detail-label">Hạn bảo hành</span>
+                <span class="device-detail-value">@(Model.HanBaoHanh?.ToString("dd/MM/yyyy") ?? "Chưa cập nhật")</span>
+            </div>
+            <div class="device-detail-item">
+                <span class="device-detail-label">Mã thiết bị</span>
+                <span class="device-detail-value">@Model.MaThietBi</span>
+            </div>
+        </div>
 
-    <dt class="col-sm-2">
-        @Html.DisplayNameFor(model => model.SoSeri)
-    </dt>
-    <dd class="col-sm-10">
-        @Html.DisplayFor(model => model.SoSeri)
-    </dd>
+        @if (!string.IsNullOrWhiteSpace(Model.MoTaThongSo))
+        {
+            <div class="device-details-note">
+                <span class="device-detail-label">Mô tả thông số</span>
+                <p class="device-detail-value">@Model.MoTaThongSo</p>
+            </div>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.GhiChu))
+        {
+            <div class="device-details-note">
+                <span class="device-detail-label">Ghi chú</span>
+                <p class="device-detail-value">@Model.GhiChu</p>
+            </div>
+        }
 
-    <dt class="col-sm-2">
-        @Html.DisplayNameFor(model => model.NhaSanXuat)
-    </dt>
-    <dd class="col-sm-10">
-        @Html.DisplayFor(model => model.NhaSanXuat)
-    </dd>
-
-    <dt class="col-sm-2">
-        @Html.DisplayNameFor(model => model.NgayMua)
-    </dt>
-    <dd class="col-sm-10">
-        @Html.DisplayFor(model => model.NgayMua)
-    </dd>
-
-    <dt class="col-sm-2">
-        @Html.DisplayNameFor(model => model.HanBaoHanh)
-    </dt>
-    <dd class="col-sm-10">
-        @Html.DisplayFor(model => model.HanBaoHanh)
-    </dd>
-
-    <dt class="col-sm-2">
-        @Html.DisplayNameFor(model => model.DonViQuanLy)
-    </dt>
-    <dd class="col-sm-10">
-        @Html.DisplayFor(model => model.DonViQuanLy)
-    </dd>
-
-    <dt class="col-sm-2">
-        @Html.DisplayNameFor(model => model.ViTriLapDat)
-    </dt>
-    <dd class="col-sm-10">
-        @Html.DisplayFor(model => model.ViTriLapDat)
-    </dd>
-
-    <dt class="col-sm-2">
-        @Html.DisplayNameFor(model => model.GhiChu)
-    </dt>
-    <dd class="col-sm-10">
-        @Html.DisplayFor(model => model.GhiChu)
-    </dd>
-
-    <dt class="col-sm-2">
-        @Html.DisplayNameFor(model => model.TrangThai)
-    </dt>
-    <dd class="col-sm-10">
-        @Html.DisplayFor(model => model.TrangThai)
-    </dd>
-</dl>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.MaThietBi">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+        <div class="device-details-actions">
+            <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Quay lại danh sách</a>
+            @if (Context.Session.GetString("VaiTro") != "Người dùng")
+            {
+                <a asp-action="Edit" asp-route-mathietbi="@Model.MaThietBi" class="btn btn-primary"><i class="bi bi-pencil-square"></i> Chỉnh sửa thiết bị</a>
+            }
+        </div>
+    </section>
 </div>
+
+<style>
+    .device-details-page { width: min(100%, 1100px); margin-inline: auto; }
+    .device-details-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; padding:4px 0 20px; margin-bottom:20px; border-bottom:1px solid #dce3ef; }
+    .device-details-eyebrow { color:var(--qt-primary); text-transform:uppercase; letter-spacing:.07em; font-size:.76rem; font-weight:700; margin-bottom:6px; }
+    .device-details-heading h1 { color:var(--qt-primary-dark); font-size:clamp(1.6rem, 2.4vw, 2.15rem); font-weight:750; margin:0 0 5px; }
+    .device-details-id { color:#64748b; font-size:.9rem; white-space:nowrap; }
+    .device-details-id strong { color:var(--qt-primary-dark); }
+    .device-details-card { padding:0; overflow:hidden; }
+    .device-details-card-head { display:flex; align-items:center; gap:16px; padding:24px; border-bottom:1px solid #e8edf5; }
+    .device-details-symbol { width:52px; height:52px; flex:0 0 52px; display:grid; place-items:center; border-radius:14px; background:#e8eefc; color:var(--qt-primary); font-size:1.5rem; }
+    .device-details-title { min-width:0; flex:1; }
+    .device-details-title h2 { color:#172554; font-size:1.25rem; font-weight:700; margin:0 0 5px; overflow-wrap:anywhere; }
+    .device-details-subtitle { color:#64748b; font-size:.9rem; display:flex; flex-wrap:wrap; gap:8px; }
+    .device-details-dot { color:#94a3b8; }
+    .device-status-badge { border-radius:999px; padding:6px 12px; font-size:.82rem; font-weight:650; white-space:nowrap; }
+    .device-details-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); padding:8px 24px; column-gap:36px; }
+    .device-detail-item { min-height:68px; display:flex; flex-direction:column; justify-content:center; gap:5px; border-bottom:1px solid #eef1f6; }
+    .device-detail-label { color:#64748b; font-size:.82rem; font-weight:600; }
+    .device-detail-value { color:#172554; font-size:.96rem; overflow-wrap:anywhere; white-space:pre-line; }
+    .device-details-note { margin:8px 24px 0; padding:14px 16px; border-radius:10px; background:#f7f9fc; }
+    .device-details-note p { margin:5px 0 0; }
+    .device-details-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:10px; padding:20px 24px; margin-top:12px; border-top:1px solid #e8edf5; }
+    @@media (max-width:575.98px) {
+        .device-details-heading { align-items:flex-start; flex-direction:column; }
+        .device-details-card-head { align-items:flex-start; flex-wrap:wrap; padding:18px; }
+        .device-status-badge { margin-left:68px; }
+        .device-details-grid { grid-template-columns:1fr; padding:4px 18px; }
+        .device-details-note { margin-left:18px; margin-right:18px; }
+        .device-details-actions { padding:16px 18px; }
+        .device-details-actions .btn { flex:1 1 100%; }
+    }
+</style>

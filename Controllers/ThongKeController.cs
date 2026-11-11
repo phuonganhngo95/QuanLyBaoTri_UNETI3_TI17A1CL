@@ -8,7 +8,7 @@ public class ThongKeController(IThongKeService service) : Controller
     public async Task<IActionResult> Index(int? year)
     {
         var role = HttpContext.Session.GetString("VaiTro");
-        if (role is not ("Admin" or "Điều phối kỹ thuật")) return Forbid();
+        if (role is not ("Admin" or "Điều phối kỹ thuật")) return StatusCode(403);
 
         var availableYears = await service.GetAvailableYearsAsync();
         var selectedYear = year ?? availableYears.First();

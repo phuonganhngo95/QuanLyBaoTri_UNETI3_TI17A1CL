@@ -57,7 +57,15 @@ public class KetQuaSuaChuaController : Controller
         ViewBag.CoQuyenQuanLy = CoQuyenQuanLy;
         ViewBag.LaDieuPhoi = VaiTro == "Điều phối kỹ thuật";
         ViewBag.LaKyThuatVien = LaKyThuatVien;
-        if (LaKyThuatVien && MaTaiKhoan is null) return Forbid();
+        if (LaKyThuatVien)
+        {
+            if (MaTaiKhoan is null) return Forbid();
+            var maKyThuatVien = await _context.KyThuatVien.AsNoTracking()
+                .Where(k => k.MaTaiKhoan == MaTaiKhoan.Value)
+                .Select(k => (int?)k.MaKyThuatVien)
+                .FirstOrDefaultAsync();
+            if (maKyThuatVien is null) return BadRequest("Tài khoản chưa được liên kết với hồ sơ kỹ thuật viên.");
+        }
         var paged = await _service.GetResultsAsync(sort, VaiTro, MaTaiKhoan, page);
         var summary = await _service.GetSummaryAsync(VaiTro, MaTaiKhoan);
         ViewBag.CurrentPage = paged.CurrentPage;
@@ -82,7 +90,7 @@ public class KetQuaSuaChuaController : Controller
         if (result == null) return NotFound();
         if (LaKyThuatVien)
         {
-            if (MaTaiKhoan is null) return Forbid();
+            if (MaTaiKhoan is null) return StatusCode(403);
             var maKyThuatVien = await _context.KyThuatVien.AsNoTracking()
                 .Where(k => k.MaTaiKhoan == MaTaiKhoan.Value)
                 .Select(k => (int?)k.MaKyThuatVien)
@@ -90,9 +98,9 @@ public class KetQuaSuaChuaController : Controller
             var duocPhanCong = maKyThuatVien.HasValue &&
                 result.YeuCauSuaChua?.LichSuaChuas.Any(l => l.MaKyThuatVien == maKyThuatVien.Value) == true;
             if (!duocPhanCong)
-                return Forbid();
+                return StatusCode(403);
         }
-        else if (!CoQuyenQuanLy && result.YeuCauSuaChua?.NguoiYeuCau?.MaTaiKhoan != MaTaiKhoan) return Forbid();
+        else if (!CoQuyenQuanLy && result.YeuCauSuaChua?.NguoiYeuCau?.MaTaiKhoan != MaTaiKhoan) return StatusCode(403);
         ViewBag.CoTheSua = CoQuyenQuanLy || LaKyThuatVien;
         ViewBag.ChoXacNhan = VaiTro == "Điều phối kỹ thuật" && result.KetQua == "Không sửa được" && result.YeuCauSuaChua?.TrangThai == "Đã sửa chữa";
         return View(result);
@@ -108,7 +116,7 @@ public class KetQuaSuaChuaController : Controller
             .Include(k => k.YeuCauSuaChua).ThenInclude(y => y!.LichSuaChuas)
             .FirstOrDefaultAsync(k => k.MaKetQua == id.Value);
         if (result == null) return NotFound();
-        if (!await CoTheSua(result)) return Forbid();
+        if (!await CoTheSua(result)) return StatusCode(403);
 
         ViewBag.MaKetQua = result.MaKetQua;
         ViewBag.MaYeuCau = result.MaYeuCau;
@@ -132,7 +140,7 @@ public class KetQuaSuaChuaController : Controller
             .Include(k => k.YeuCauSuaChua).ThenInclude(y => y!.LichSuaChuas)
             .FirstOrDefaultAsync(k => k.MaKetQua == id);
         if (result == null) return NotFound();
-        if (!await CoTheSua(result)) return Forbid();
+        if (!await CoTheSua(result)) return StatusCode(403);
         var previousMaThietBi = result.YeuCauSuaChua?.MaThietBi;
 
         ViewBag.MaKetQua = result.MaKetQua;
@@ -213,12 +221,19 @@ public class KetQuaSuaChuaController : Controller
     {
         if (LaKyThuatVien)
         {
-            if (MaTaiKhoan is null || maLich is null) return Forbid();
+            if (MaTaiKhoan is null) return RedirectToAction("Index", "Login");
+            if (maLich is null) return BadRequest("Vui lòng chọn lịch sửa chữa.");
+            var technicianId = await _context.KyThuatVien.AsNoTracking()
+                .Where(k => k.MaTaiKhoan == MaTaiKhoan.Value)
+                .Select(k => (int?)k.MaKyThuatVien)
+                .FirstOrDefaultAsync();
+            if (technicianId is null)
+                return BadRequest("Tài khoản kỹ thuật viên chưa được liên kết với hồ sơ kỹ thuật viên.");
+
             var schedule = await _context.LichSuaChua.AsNoTracking()
-                .Include(l => l.KyThuatVien)
                 .Include(l => l.YeuCauSuaChua).ThenInclude(y => y!.ThietBi)
-                .FirstOrDefaultAsync(l => l.MaLich == maLich && l.KyThuatVien!.MaTaiKhoan == MaTaiKhoan.Value);
-            if (schedule == null) return NotFound();
+                .FirstOrDefaultAsync(l => l.MaLich == maLich && l.MaKyThuatVien == technicianId.Value);
+            if (schedule == null) return NotFound("Không tìm thấy lịch được giao hoặc lịch không thuộc kỹ thuật viên này.");
             if (schedule.TrangThai != "Đã lên lịch" || schedule.YeuCauSuaChua?.TrangThai != "Chờ sửa chữa")
                 return BadRequest("Lịch này không còn chờ kỹ thuật viên xác nhận kết quả.");
             if (schedule.ThoiGianBatDau > DateTime.Now)
@@ -256,7 +271,7 @@ public class KetQuaSuaChuaController : Controller
         if (LaKyThuatVien)
         {
             if (MaTaiKhoan is null || schedule?.KyThuatVien?.MaTaiKhoan != MaTaiKhoan.Value)
-                return Forbid();
+                return StatusCode(403);
             if (schedule.TrangThai != "Đã lên lịch" || schedule.YeuCauSuaChua?.TrangThai != "Chờ sửa chữa")
                 ModelState.AddModelError(nameof(input.MaLich), "Lịch này không còn chờ sửa chữa.");
             if (schedule.ThoiGianBatDau > DateTime.Now)
