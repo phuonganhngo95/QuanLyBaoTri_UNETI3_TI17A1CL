@@ -2,11 +2,17 @@
 
 @{
     var totalPages = Math.Max(1, Model.TotalPages);
-    var ketQuaSuaChua = Model.Controller == "KetQuaSuaChua";
-    var start = Math.Max(1, Model.CurrentPage - (ketQuaSuaChua ? 1 : 2));
-    var end = Math.Min(totalPages, start + (ketQuaSuaChua ? 2 : 4));
-    start = Math.Max(1, end - (ketQuaSuaChua ? 2 : 4));
-    var scopeClass = Model.Controller == "KetQuaSuaChua" ? "repair-results-pagination" : string.Empty;
+    var compactPagination = Model.Controller is "KetQuaSuaChua" or "LichSuaChua";
+    var pageWindow = compactPagination ? 2 : 4;
+    var start = Math.Max(1, Model.CurrentPage - (compactPagination ? 1 : 2));
+    var end = Math.Min(totalPages, start + pageWindow);
+    start = Math.Max(1, end - pageWindow);
+    var scopeClass = Model.Controller switch
+    {
+        "KetQuaSuaChua" => "repair-results-pagination",
+        "LichSuaChua" => "schedule-list-pagination",
+        _ => string.Empty
+    };
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-3 pt-3 border-top @scopeClass">
@@ -17,7 +23,7 @@
     {
         <nav aria-label="Phân trang @Model.Controller">
             <ul class="pagination pagination-sm mb-0">
-                @if (Model.Controller == "KetQuaSuaChua")
+                @if (compactPagination)
                 {
                     <li class="page-item @(Model.CurrentPage <= 1 ? "disabled" : "")"><a class="page-link" aria-label="Trang đầu" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="1" asp-route-sort="@Model.Sort">«</a></li>
                     <li class="page-item @(Model.CurrentPage <= 1 ? "disabled" : "")"><a class="page-link" aria-label="Trang trước" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="@(Math.Max(1, Model.CurrentPage - 1))" asp-route-sort="@Model.Sort">‹ Trước</a></li>

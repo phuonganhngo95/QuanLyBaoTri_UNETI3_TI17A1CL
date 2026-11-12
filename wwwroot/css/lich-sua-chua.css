@@ -217,6 +217,65 @@
     text-align: center;
 }
 
+.schedule-list-pagination {
+    padding: .85rem 1.1rem;
+    margin-top: 0 !important;
+    border-top: 1px solid #dce8f4 !important;
+    background: #fff;
+}
+
+.schedule-list-pagination nav { max-width: 100%; }
+.schedule-list-pagination .pagination {
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid #dce3eb;
+    border-radius: .5rem;
+    background: #fff;
+}
+.schedule-list-pagination .page-item + .page-item { margin-left: -1px; }
+.schedule-list-pagination .pagination .page-item .page-link {
+    display: inline-flex;
+    min-width: 2.45rem;
+    min-height: 2.4rem;
+    align-items: center;
+    justify-content: center;
+    padding: .4rem .65rem;
+    border: 1px solid #dce3eb;
+    border-radius: 0;
+    background: #fff;
+    color: #55728f;
+    font-size: .9rem;
+    font-weight: 400;
+    line-height: 1.2;
+    box-shadow: none;
+    transition: background-color .15s ease, color .15s ease;
+}
+.schedule-list-pagination .page-item:first-child .page-link { border-top-left-radius: .45rem; border-bottom-left-radius: .45rem; }
+.schedule-list-pagination .page-item:last-child .page-link { border-top-right-radius: .45rem; border-bottom-right-radius: .45rem; }
+.schedule-list-pagination .page-item:nth-child(2) .page-link,
+.schedule-list-pagination .page-item:nth-last-child(2) .page-link { min-width: auto; }
+.schedule-list-pagination .page-item.disabled .page-link {
+    border-color: #e0e5eb;
+    background: #eef0f3;
+    color: #91a0af;
+    font-weight: 400;
+}
+.schedule-list-pagination .page-item:not(.active):not(.disabled) .page-link:hover {
+    z-index: 1;
+    background: #f3f7ff;
+    color: #1d4ed8;
+}
+.schedule-list-pagination .page-item.active .page-link {
+    z-index: 2;
+    border-color: #1677f2;
+    background: #1677f2;
+    color: #fff;
+    font-weight: 500;
+}
+.schedule-list-pagination > div > span { color: #64748b !important; font-size: .84rem; }
+
 .schedule-kpi-row {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -282,6 +341,12 @@
     .schedule-table-card {
         border-radius: 9px;
     }
+
+    .schedule-list-pagination { align-items: stretch !important; padding: .8rem; }
+    .schedule-list-pagination > div { justify-content: center; }
+    .schedule-list-pagination nav { width: 100%; overflow-x: auto; }
+    .schedule-list-pagination .pagination { justify-content: flex-start; width: max-content; min-width: 100%; margin-inline: auto; }
+    .schedule-list-pagination .pagination .page-item .page-link { min-width: 2.25rem; min-height: 2.25rem; padding: .35rem .5rem; }
 
     .schedule-kpi-row {
         grid-template-columns: 1fr;
