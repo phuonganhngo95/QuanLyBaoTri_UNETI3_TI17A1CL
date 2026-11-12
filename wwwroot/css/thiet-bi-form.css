@@ -1,0 +1,36 @@
+.device-create-page { width: min(100%, 1240px); }
+.device-create-card { padding: 1rem; }
+.device-create-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(270px, .75fr); align-items: start; gap: 1rem; }
+.device-create-main, .device-create-side { display: grid; min-width: 0; gap: 1rem; }
+.device-form-section { min-width: 0; padding: 1.2rem 1.25rem; border: 1px solid #e1eaf4; border-radius: 11px; background: #fff; box-shadow: 0 4px 13px rgba(22, 58, 99, .045); }
+.device-form-section .repair-create-section-heading { margin-bottom: 1rem; }
+.device-form-section .repair-create-grid { width: 100%; }
+.device-form-section .repair-create-field { min-width: 0; }
+.device-form-section .repair-create-field .form-control,
+.device-form-section .repair-create-field .form-select { width: 100%; min-height: 42px; border-color: #d7e2ee; border-radius: 8px; }
+.device-form-section .repair-create-field textarea.form-control { min-height: 122px; resize: vertical; }
+.device-form-section .repair-create-field .form-control:focus,
+.device-form-section .repair-create-field .form-select:focus { border-color: #2563eb; box-shadow: 0 0 0 .2rem rgba(37, 99, 235, .12); }
+.device-form-section .select2-container { width: 100% !important; }
+.device-form-section .select2-container--default .select2-selection--single { height: 42px; border: 1px solid #d7e2ee; border-radius: 8px; }
+.device-form-section .select2-container--default .select2-selection--single .select2-selection__rendered { padding: 6px 12px; color: #294766; line-height: 28px; }
+.device-form-section .select2-container--default .select2-selection--single .select2-selection__arrow { height: 40px; right: 6px; }
+.device-form-section .select2-container--default.select2-container--focus .select2-selection--single,
+.device-form-section .select2-container--default.select2-container--open .select2-selection--single { border-color: #2563eb; box-shadow: 0 0 0 .2rem rgba(37, 99, 235, .12); }
+.device-form-section .text-danger { display: block; margin-top: .3rem; font-size: .78rem; }
+.device-status-section { position: sticky; top: calc(var(--qt-header-h, 64px) + 1rem); }
+.device-create-actions { flex-direction: column; }
+.device-create-actions .btn { width: 100%; }
+@media (max-width: 900px) {
+    .device-create-grid { grid-template-columns: 1fr; }
+    .device-status-section { position: static; }
+    .device-create-actions { flex-direction: row; }
+    .device-create-actions .btn { width: auto; flex: 1; }
+}
+@media (max-width: 575.98px) {
+    .device-create-card { padding: .65rem; }
+    .device-form-section { padding: 1rem; }
+    .device-form-section .repair-create-grid { grid-template-columns: 1fr; }
+    .device-create-actions { flex-direction: column-reverse; padding: .85rem; }
+    .device-create-actions .btn { width: 100%; }
+}

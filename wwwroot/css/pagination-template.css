@@ -1,0 +1,55 @@
+/* Shared pagination matching the compact page selector used in the reference. */
+.qt-pagination {
+    display: inline-flex !important;
+    width: fit-content;
+    max-width: 100%;
+    margin: 1rem auto 0;
+    flex-wrap: nowrap;
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid #dce3eb;
+    border-radius: .4rem;
+    background: #fff;
+}
+
+.repair-results-pagination .qt-pagination,
+.schedule-list-pagination .qt-pagination { margin-top: 0; }
+
+.qt-list-pagination {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin: 1rem 0 .25rem;
+}
+
+.qt-list-pagination .qt-pagination { display: inline-flex !important; flex: 0 0 auto; width: fit-content !important; max-width: 100%; margin: 0 auto !important; }
+
+.qt-pagination .page-item + .page-item { margin-left: -1px; }
+.qt-pagination .page-link {
+    display: inline-flex;
+    min-width: 2.45rem;
+    min-height: 2.35rem;
+    align-items: center;
+    justify-content: center;
+    padding: .35rem .65rem;
+    border: 1px solid #dce3eb;
+    border-radius: 0;
+    background: #fff;
+    color: #55728f;
+    font-size: .9rem;
+    line-height: 1.2;
+    box-shadow: none;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+.qt-pagination .page-item:first-child .page-link { border-top-left-radius: .4rem; border-bottom-left-radius: .4rem; }
+.qt-pagination .page-item:last-child .page-link { border-top-right-radius: .4rem; border-bottom-right-radius: .4rem; }
+.qt-pagination .page-item:nth-child(2) .page-link,
+.qt-pagination .page-item:nth-last-child(2) .page-link { min-width: auto; }
+.qt-pagination .page-item.disabled .page-link { background: #eef0f3; color: #91a0af; }
+.qt-pagination .page-item:not(.active):not(.disabled) .page-link:hover { z-index: 1; background: #f3f7ff; color: #1d4ed8; }
+.qt-pagination .page-item.active .page-link { z-index: 2; border-color: #1677f2; background: #1677f2; color: #fff; }
+
+@media (max-width: 575.98px) {
+    .qt-pagination .page-link { min-width: 2.2rem; min-height: 2.2rem; padding: .3rem .45rem; }
+}

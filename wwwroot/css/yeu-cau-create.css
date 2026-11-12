@@ -1,0 +1,31 @@
+.request-create-page { width: min(100%, 1180px); }
+.request-create-card { padding: 1rem; }
+.request-create-workspace { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, .75fr); align-items: start; gap: 1rem; }
+.request-create-main, .request-create-side { display: grid; min-width: 0; gap: 1rem; }
+.request-create-section { min-width: 0; padding: 1.2rem 1.25rem; border: 1px solid #e1eaf4; border-radius: 11px; background: #fff; box-shadow: 0 4px 13px rgba(22, 58, 99, .045); }
+.request-create-section .repair-create-section-heading { margin-bottom: 1rem; }
+.request-create-section .repair-create-field { min-width: 0; }
+.request-create-section .repair-create-field .form-control,
+.request-create-section .repair-create-field .form-select { width: 100%; min-height: 42px; border-color: #d7e2ee; border-radius: 8px; }
+.request-create-section .repair-create-field textarea.form-control { min-height: 142px; resize: vertical; }
+.request-create-section .repair-create-field .form-control:focus,
+.request-create-section .repair-create-field .form-select:focus { border-color: #2563eb; box-shadow: 0 0 0 .2rem rgba(37, 99, 235, .12); }
+.request-create-section .repair-create-field .text-danger { display: block; margin-top: .3rem; font-size: .78rem; }
+.request-create-priority { position: sticky; top: calc(var(--qt-header-h, 64px) + 1rem); }
+.request-create-warranty-note { display: none; margin-top: .55rem; color: #b45309; font-size: .8rem; }
+.request-create-priority-hint { display: flex; align-items: flex-start; gap: .55rem; margin-top: 1rem; padding: .8rem; border: 1px solid #dbeafe; border-radius: 8px; background: #eff6ff; color: #315b86; font-size: .8rem; line-height: 1.45; }
+.request-create-priority-hint i { margin-top: .08rem; color: #2563eb; }
+.request-create-actions { flex-direction: column; }
+.request-create-actions .btn { width: 100%; }
+@media (max-width: 900px) {
+    .request-create-workspace { grid-template-columns: 1fr; }
+    .request-create-priority { position: static; }
+    .request-create-actions { flex-direction: row; }
+    .request-create-actions .btn { width: auto; flex: 1; }
+}
+@media (max-width: 575.98px) {
+    .request-create-card { padding: .65rem; }
+    .request-create-section { padding: 1rem; }
+    .request-create-actions { flex-direction: column-reverse; padding: .85rem; }
+    .request-create-actions .btn { width: 100%; }
+}

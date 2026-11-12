@@ -1,200 +1,95 @@
 @model QuanLyBaoTri_UNETI3_TI17A1CL.Models.ThietBi
-<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css"
-      rel="stylesheet" />
+
 @{
     ViewData["Title"] = "Thêm thiết bị";
 }
 
-<h1>Thêm thiết bị</h1>
+<link rel="stylesheet" href="~/css/ket-qua-sua-chua.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/thiet-bi-form.css" asp-append-version="true" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" />
 
-<h4>Thông tin thiết bị</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<main class="repair-results-page repair-create-page device-create-page">
+    <header class="repair-details-header repair-create-header">
+        <div class="repair-details-heading">
+            <div class="repair-details-breadcrumb"><a asp-action="Index">Thiết bị</a><i class="bi bi-chevron-right" aria-hidden="true"></i> Thêm mới</div>
+            <h1>Thêm thiết bị</h1>
+            <p>Nhập thông tin nhận diện, quản lý và tình trạng ban đầu của thiết bị.</p>
+        </div>
+        <a class="btn btn-outline-secondary repair-details-back" asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại danh sách</a>
+    </header>
 
-            <div class="form-group">
-                <label asp-for="TenThietBi" class="control-label"></label>
-                <input asp-for="TenThietBi" class="form-control" />
-                <span asp-validation-for="TenThietBi" class="text-danger"></span>
-            </div>
+    <section class="repair-create-card device-create-card">
+        <form asp-action="Create" method="post" class="repair-create-form">
+            <div asp-validation-summary="ModelOnly" class="repair-create-validation text-danger"></div>
+            <div class="device-create-grid">
+                <div class="device-create-main">
+                    <section class="repair-create-section-card device-form-section">
+                        <div class="repair-create-section-heading">
+                            <div><h2 class="repair-create-section-title"><span class="repair-details-title-icon"><i class="bi bi-pc-display" aria-hidden="true"></i></span>Thông tin thiết bị</h2><p class="repair-create-section-description">Tên, loại, số sê-ri và nhà sản xuất.</p></div>
+                        </div>
+                        <div class="repair-create-grid">
+                            <div class="repair-create-field"><label asp-for="TenThietBi" class="form-label"></label><input asp-for="TenThietBi" class="form-control" placeholder="Nhập tên thiết bị" /><span asp-validation-for="TenThietBi" class="text-danger"></span></div>
+                            <div class="repair-create-field"><label asp-for="MaLoaiThietBi" class="form-label">Loại thiết bị</label><select asp-for="MaLoaiThietBi" asp-items="ViewBag.MaLoaiThietBi" class="form-select select2-loai"><option value="0">-- Chọn loại thiết bị --</option></select><span asp-validation-for="MaLoaiThietBi" class="text-danger"></span></div>
+                            <div class="repair-create-field"><label asp-for="SoSeri" class="form-label"></label><input asp-for="SoSeri" class="form-control" placeholder="Nhập số sê-ri" /><span asp-validation-for="SoSeri" class="text-danger"></span></div>
+                            <div class="repair-create-field"><label asp-for="NhaSanXuat" class="form-label">Nhà sản xuất</label><select asp-for="NhaSanXuat" class="form-select select2-tags"><option value="">-- Chọn hoặc nhập nhà sản xuất --</option>
+                                @foreach (string nhaSanXuat in (ViewBag.DanhSachNhaSanXuat as List<string> ?? new List<string>())) { <option value="@nhaSanXuat">@nhaSanXuat</option> }
+                                @if (Model != null && !string.IsNullOrWhiteSpace(Model.NhaSanXuat) && !(ViewBag.DanhSachNhaSanXuat as List<string> ?? new List<string>()).Contains(Model.NhaSanXuat)) { <option value="@Model.NhaSanXuat" selected>@Model.NhaSanXuat</option> }
+                            </select><span asp-validation-for="NhaSanXuat" class="text-danger"></span></div>
+                        </div>
+                    </section>
 
-            <div class="form-group mb-3">
-                <label asp-for="MaLoaiThietBi" class="form-label">Loại thiết bị</label>
-                <select asp-for="MaLoaiThietBi"
-                        asp-items="ViewBag.MaLoaiThietBi"
-                        class="form-select select2-loai"
-                        style="width:100%">
-                    <option value="0">-- Chọn loại thiết bị --</option></select>
+                    <section class="repair-create-section-card device-form-section">
+                        <div class="repair-create-section-heading">
+                            <div><h2 class="repair-create-section-title"><span class="repair-details-title-icon"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>Thông tin quản lý</h2><p class="repair-create-section-description">Ngày mua, bảo hành, đơn vị quản lý và vị trí lắp đặt.</p></div>
+                        </div>
+                        <div class="repair-create-grid">
+                            <div class="repair-create-field"><label asp-for="NgayMua" class="form-label">Ngày mua</label><input asp-for="NgayMua" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" /><span asp-validation-for="NgayMua" class="text-danger"></span></div>
+                            <div class="repair-create-field"><label asp-for="HanBaoHanh" class="form-label">Hạn bảo hành</label><input asp-for="HanBaoHanh" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" /><span asp-validation-for="HanBaoHanh" class="text-danger"></span></div>
+                            <div class="repair-create-field"><label asp-for="DonViQuanLy" class="form-label">Đơn vị quản lý</label><select asp-for="DonViQuanLy" class="form-select select2-tags"><option value="">-- Chọn hoặc nhập đơn vị quản lý --</option>
+                                @foreach (string donVi in (ViewBag.DanhSachDonViQuanLy as List<string> ?? new List<string>())) { <option value="@donVi">@donVi</option> }
+                                @if (Model != null && !string.IsNullOrWhiteSpace(Model.DonViQuanLy) && !(ViewBag.DanhSachDonViQuanLy as List<string> ?? new List<string>()).Contains(Model.DonViQuanLy)) { <option value="@Model.DonViQuanLy" selected>@Model.DonViQuanLy</option> }
+                            </select><span asp-validation-for="DonViQuanLy" class="text-danger"></span></div>
+                            <div class="repair-create-field"><label asp-for="ViTriLapDat" class="form-label">Vị trí lắp đặt</label><select asp-for="ViTriLapDat" class="form-select select2-tags"><option value="">-- Chọn hoặc nhập vị trí lắp đặt --</option>
+                                @foreach (string viTri in (ViewBag.DanhSachViTriLapDat as List<string> ?? new List<string>())) { <option value="@viTri">@viTri</option> }
+                                @if (Model != null && !string.IsNullOrWhiteSpace(Model.ViTriLapDat) && !(ViewBag.DanhSachViTriLapDat as List<string> ?? new List<string>()).Contains(Model.ViTriLapDat)) { <option value="@Model.ViTriLapDat" selected>@Model.ViTriLapDat</option> }
+                            </select><span asp-validation-for="ViTriLapDat" class="text-danger"></span></div>
+                        </div>
+                    </section>
 
-                <span asp-validation-for="MaLoaiThietBi" class="text-danger"></span>
-            </div>
+                    <section class="repair-create-section-card device-form-section">
+                        <div class="repair-create-section-heading">
+                            <div><h2 class="repair-create-section-title"><span class="repair-details-title-icon"><i class="bi bi-card-text" aria-hidden="true"></i></span>Mô tả và ghi chú</h2><p class="repair-create-section-description">Bổ sung cấu hình và thông tin cần lưu ý.</p></div>
+                        </div>
+                        <div class="repair-create-grid">
+                            <div class="repair-create-field"><label asp-for="MoTaThongSo" class="form-label">Mô tả thông số</label><textarea asp-for="MoTaThongSo" class="form-control" rows="4" placeholder="Ví dụ: CPU Intel Core i5, RAM 8GB, SSD 256 GB"></textarea><span asp-validation-for="MoTaThongSo" class="text-danger"></span></div>
+                            <div class="repair-create-field"><label asp-for="GhiChu" class="form-label">Ghi chú</label><textarea asp-for="GhiChu" class="form-control" rows="4" placeholder="Nhập ghi chú về thiết bị nếu có"></textarea><span asp-validation-for="GhiChu" class="text-danger"></span></div>
+                        </div>
+                    </section>
+                </div>
 
-            <div class="form-group">
-                <label asp-for="SoSeri" class="control-label"></label>
-                <input asp-for="SoSeri" class="form-control" />
-                <span asp-validation-for="SoSeri" class="text-danger"></span>
-            </div>
-
-            <div class="form-group mb-3">
-                <label asp-for="NhaSanXuat" class="form-label">Nhà sản xuất</label>
-                <select asp-for="NhaSanXuat" class="form-select select2-tags"
-                        style="width: 100%;">
-                    <option value="">-- Chọn hoặc nhập nhà sản xuất --</option>
-
-                    @foreach (string nhaSanXuat in
-                        (ViewBag.DanhSachNhaSanXuat as List<string> ?? new List<string>()))
-                    {
-                        <option value="@nhaSanXuat">@nhaSanXuat</option>
-                    }
-
-                    @if (Model != null && !string.IsNullOrWhiteSpace(Model.NhaSanXuat) &&
-                         !(ViewBag.DanhSachNhaSanXuat as List<string> ?? new List<string>())
-                            .Contains(Model.NhaSanXuat))
-                    {
-                        <option value="@Model.NhaSanXuat" selected>
-                            @Model.NhaSanXuat
-                        </option>
-                    }
-                </select>
-                <span asp-validation-for="NhaSanXuat" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="NgayMua" class="control-label">Ngày mua</label>
-                <input asp-for="NgayMua" type="date"
-                asp-format="{0:yyyy-MM-dd}"
-                class="form-control" />
-                <span asp-validation-for="NgayMua" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="HanBaoHanh" class="control-label">Hạn bảo hành</label>
-                <input asp-for="HanBaoHanh"  type="date" 
-                asp-format="{0:yyyy-MM-dd}"
-                class="form-control" />
-                <span asp-validation-for="HanBaoHanh" class="text-danger"></span>
-            </div>
-
-            <div class="form-group mb-3">
-                <label asp-for="DonViQuanLy" class="form-label">Đơn vị quản lý</label>
-                <select asp-for="DonViQuanLy" class="form-select select2-tags" style="width: 100%;">
-                    <option value="">-- Chọn hoặc nhập đơn vị quản lý -</option>
-                    @foreach (string donVi in (ViewBag.DanhSachDonViQuanLy as List<string> ?? new List<string>()))
-                    {
-                         <option value="@donVi">@donVi</option>
-                    }
-                    @if (Model != null && !string.IsNullOrWhiteSpace(Model.DonViQuanLy) &&
-                    !(ViewBag.DanhSachDonViQuanLy as List<string> ?? new List<string>())
-                        .Contains(Model.DonViQuanLy))
-                        {
-                            <option value="@Model.DonViQuanLy" selected>
-                                @Model.DonViQuanLy
-                            </option>
-                        }
-                </select>
-
-                <span asp-validation-for="DonViQuanLy" class="text-danger"></span>
-            </div>
-
-            <div class="form-group mb-3">
-                <label asp-for="ViTriLapDat" class="form-label">Vị trí lắp đặt</label>
-                <select asp-for="ViTriLapDat"
-                        class="form-select select2-tags"
-                        style="width: 100%;">
-                    <option value="">-- Chọn hoặc nhập vị trí lắp đặt --</option>
-
-                    @foreach (string viTri in
-                        (ViewBag.DanhSachViTriLapDat as List<string> ?? new List<string>()))
-                    {
-                        <option value="@viTri">@viTri</option>
-                    }
-
-                    @if (Model != null &&
-                         !string.IsNullOrWhiteSpace(Model.ViTriLapDat) &&
-                         !(ViewBag.DanhSachViTriLapDat as List<string> ?? new List<string>())
-                            .Contains(Model.ViTriLapDat))
-                    {
-                        <option value="@Model.ViTriLapDat" selected>
-                            @Model.ViTriLapDat
-                        </option>
-                    }
-                </select>
-                <span asp-validation-for="ViTriLapDat" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="MoTaThongSo" class="control-label">Mô tả thông số</label>
-            <textarea asp-for="MoTaThongSo" class="form-control" rows="4"
-            placeholder="Ví dụ: CPU Intel Core i5, RAM 8GB, SSD 256 GB"></textarea>
-            <span asp-validation-for="MoTaThongSo" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="GhiChu" class="control-label">Ghi chú</label>
-                <textarea asp-for="GhiChu" class="form-control" rows="3"
-                placeholder="Nhập ghi chú về thiết bị nếu có"></textarea>
-                <span asp-validation-for="GhiChu" class="text-danger"></span>
-            </div>
-
-            <div class="form-group mb-3">
-                <label asp-for="TrangThai" class="form-label">Trạng thái</label>
-                <select asp-for="TrangThai" class="form-select select2-fixed"
-                        style="width: 100%;">
-                    <option value="">-- Chọn trạng thái --</option>
-                    <option value="Đang sử dụng">Đang sử dụng</option>
-                    <option value="Đang sửa chữa">Đang sửa chữa</option>
-                    <option value="Ngừng sử dụng">Ngừng sử dụng</option>
-                    <option value="Đã thanh lý">Đã thanh lý</option>
-                </select>
-                <span asp-validation-for="TrangThai" class="text-danger"></span>
-            </div>
-
-            
-            <div class="form-group">
-                @* <input type="submit" value="Create" class="btn btn-primary" /> *@
-                <input type="submit"
-                       value="Lưu thiết bị"
-                       class="btn btn-primary" />
+                <aside class="device-create-side">
+                    <section class="repair-create-section-card device-form-section device-status-section">
+                        <div class="repair-create-section-heading"><div><h2 class="repair-create-section-title"><span class="repair-details-title-icon"><i class="bi bi-activity" aria-hidden="true"></i></span>Trạng thái ban đầu</h2><p class="repair-create-section-description">Chọn tình trạng hiện tại của thiết bị.</p></div></div>
+                        <div class="repair-create-field"><label asp-for="TrangThai" class="form-label">Trạng thái</label><select asp-for="TrangThai" class="form-select select2-fixed"><option value="">-- Chọn trạng thái --</option><option value="Đang sử dụng">Đang sử dụng</option><option value="Đang sửa chữa">Đang sửa chữa</option><option value="Ngừng sử dụng">Ngừng sử dụng</option><option value="Đã thanh lý">Đã thanh lý</option></select><span asp-validation-for="TrangThai" class="text-danger"></span></div>
+                    </section>
+                    <div class="repair-create-actions device-create-actions">
+                        <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại</a>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check2-circle" aria-hidden="true"></i> Lưu thiết bị</button>
+                    </div>
+                </aside>
             </div>
         </form>
-    </div>
-</div>
+    </section>
+</main>
 
-<div>
-    <a asp-action="Index">Quay lại danh sách</a>
-</div>
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-
     <script>
         $(document).ready(function () {
-
-        // Loại thiết bị: chỉ chọn dữ liệu có sẵn
-        $('.select2-loai').select2({
-            placeholder: "-- Chọn loại thiết bị --",
-            width: '100%',
-            minimumResultsForSearch: 0
-        });
-
-        // Đơn vị quản lý, vị trí lắp đặt, nhà sản xuất: Có danh sách xổ xuống và cho phép nhập mới
-        $('.select2-tags').select2({
-            width: '100%',
-            tags: true,
-            allowClear: true,
-            minimumResultsForSearch: 0
-        });
-
-        // Trạng thái: chỉ chọn 4 trạng thái hợp lệ
-        $('.select2-fixed').select2({
-            placeholder: "-- Chọn trạng thái --",
-            width: '100%',
-            minimumResultsForSearch: 0
-        });
-
+            $('.select2-loai').select2({ placeholder: "-- Chọn loại thiết bị --", width: '100%', minimumResultsForSearch: 0 });
+            $('.select2-tags').select2({ width: '100%', tags: true, allowClear: true, minimumResultsForSearch: 0 });
+            $('.select2-fixed').select2({ placeholder: "-- Chọn trạng thái --", width: '100%', minimumResultsForSearch: 0 });
         });
     </script>
-
     <partial name="_ValidationScriptsPartial" />
 }
