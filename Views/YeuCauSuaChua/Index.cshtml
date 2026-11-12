@@ -43,7 +43,10 @@
             <div class="col-md-3"><label class="form-label" for="tenNguoiYeuCau">Họ tên người yêu cầu</label><input class="form-control" id="tenNguoiYeuCau" name="tenNguoiYeuCau" value="@ViewBag.TenNguoiYeuCau" placeholder="Nhập họ tên..." /></div>
             <div class="col-md-3"><label class="form-label" for="tenThietBi">Tên thiết bị</label><input class="form-control" id="tenThietBi" name="tenThietBi" value="@ViewBag.TenThietBi" placeholder="Nhập tên thiết bị..." /></div>
             <div class="col-md-2"><label class="form-label" for="maLoaiThietBi">Loại thiết bị</label><select class="form-select" id="maLoaiThietBi" name="maLoaiThietBi"><option value="">-- Tất cả --</option>@foreach (var loai in (ViewBag.DanhSachLoaiThietBi as IEnumerable<QuanLyBaoTri_UNETI3_TI17A1CL.Models.LoaiThietBi> ?? Enumerable.Empty<QuanLyBaoTri_UNETI3_TI17A1CL.Models.LoaiThietBi>())) { <option value="@loai.MaLoaiThietBi" selected="@(ViewBag.MaLoaiThietBi != null && (int)ViewBag.MaLoaiThietBi == loai.MaLoaiThietBi)">@loai.TenLoaiThietBi</option> }</select></div>
-            <div class="col-md-2"><label class="form-label" for="donViQuanLy">Đơn vị quản lý</label><select class="form-select" id="donViQuanLy" name="donViQuanLy"><option value="">-- Tất cả --</option>@foreach (var dv in (ViewBag.DanhSachDonViQuanLy as IEnumerable<string> ?? Enumerable.Empty<string>())) { <option value="@dv" selected="@(ViewBag.DonViQuanLy as string == dv)">@dv</option> }</select></div>
+            @if (vaiTro != "Người dùng")
+            {
+                <div class="col-md-2"><label class="form-label" for="donViQuanLy">Đơn vị quản lý</label><select class="form-select" id="donViQuanLy" name="donViQuanLy"><option value="">-- Tất cả --</option>@foreach (var dv in (ViewBag.DanhSachDonViQuanLy as IEnumerable<string> ?? Enumerable.Empty<string>())) { <option value="@dv" selected="@(ViewBag.DonViQuanLy as string == dv)">@dv</option> }</select></div>
+            }
             <div class="col-md-2"><label class="form-label" for="trangThai">Trạng thái</label><select class="form-select" id="trangThai" name="trangThai"><option value="">-- Tất cả --</option>@foreach (var x in new[] { "Chờ tiếp nhận", "Đã tiếp nhận", "Đang sửa chữa", "Hoàn thành", "Đã hủy", "Từ chối" }) { <option selected="@(ViewBag.TrangThaiLoc as string == x)" value="@x">@x</option> }</select></div>
             <div class="col-md-2"><label class="form-label" for="mucDoUuTien">Mức ưu tiên</label><select class="form-select" id="mucDoUuTien" name="mucDoUuTien"><option value="">-- Tất cả --</option>@foreach (var x in new[] { "Khẩn cấp", "Cao", "Trung bình", "Thấp" }) { <option selected="@(ViewBag.MucDoUuTienLoc as string == x)" value="@x">@x</option> }</select></div>
             <div class="col-md-2"><label class="form-label" for="ngayGuiTu">Gửi từ ngày</label><input class="form-control" type="date" id="ngayGuiTu" name="ngayGuiTu" value="@ViewBag.NgayGuiTu" /></div>
@@ -169,19 +172,23 @@
     @* Phân trang *@
     @if (tongSoTrang > 1)
     {
-        <nav aria-label="Phân trang yêu cầu sửa chữa">
-            <ul class="pagination justify-content-center">
-
+        int dauTrang = Math.Max(1, trangHienTai - 1);
+        int cuoiTrang = Math.Min(tongSoTrang, dauTrang + 2);
+        dauTrang = Math.Max(1, cuoiTrang - 2);
+        <nav class="qt-list-pagination" aria-label="Phân trang yêu cầu sửa chữa">
+            <ul class="pagination qt-pagination justify-content-center">
+                <li class="page-item @(trangHienTai <= 1 ? "disabled" : "")"><a class="page-link" asp-action="Index" asp-route-trang="1" asp-route-tenNguoiYeuCau="@ViewBag.TenNguoiYeuCau" asp-route-tenThietBi="@ViewBag.TenThietBi" asp-route-donViQuanLy="@ViewBag.DonViQuanLy" asp-route-maLoaiThietBi="@ViewBag.MaLoaiThietBi" asp-route-trangThai="@ViewBag.TrangThaiLoc" asp-route-mucDoUuTien="@ViewBag.MucDoUuTienLoc" asp-route-ngayGuiTu="@ViewBag.NgayGuiTu" asp-route-ngayGuiDen="@ViewBag.NgayGuiDen" asp-route-sortOrder="@ViewBag.SortOrder" aria-label="Trang đầu">&laquo;</a></li>
                 <li class="page-item @(trangHienTai <= 1 ? "disabled" : "")">
                     <a class="page-link"
                        asp-action="Index"
                        asp-route-tenNguoiYeuCau="@ViewBag.TenNguoiYeuCau" asp-route-tenThietBi="@ViewBag.TenThietBi" asp-route-donViQuanLy="@ViewBag.DonViQuanLy" asp-route-maLoaiThietBi="@ViewBag.MaLoaiThietBi" asp-route-trangThai="@ViewBag.TrangThaiLoc" asp-route-mucDoUuTien="@ViewBag.MucDoUuTienLoc" asp-route-ngayGuiTu="@ViewBag.NgayGuiTu" asp-route-ngayGuiDen="@ViewBag.NgayGuiDen" asp-route-sortOrder="@ViewBag.SortOrder"
-                       asp-route-trang="@(trangHienTai - 1)">
-                        Trước
+                       asp-route-trang="@(Math.Max(1, trangHienTai - 1))">
+                        &lsaquo; Trước
                     </a>
                 </li>
-
-                @for (int i = 1; i <= tongSoTrang; i++)
+                @if (dauTrang > 1) { <li class="page-item"><a class="page-link" asp-action="Index" asp-route-trang="1" asp-route-tenNguoiYeuCau="@ViewBag.TenNguoiYeuCau" asp-route-tenThietBi="@ViewBag.TenThietBi" asp-route-donViQuanLy="@ViewBag.DonViQuanLy" asp-route-maLoaiThietBi="@ViewBag.MaLoaiThietBi" asp-route-trangThai="@ViewBag.TrangThaiLoc" asp-route-mucDoUuTien="@ViewBag.MucDoUuTienLoc" asp-route-ngayGuiTu="@ViewBag.NgayGuiTu" asp-route-ngayGuiDen="@ViewBag.NgayGuiDen" asp-route-sortOrder="@ViewBag.SortOrder">1</a></li> }
+                @if (dauTrang > 2) { <li class="page-item disabled"><span class="page-link">…</span></li> }
+                @for (int i = dauTrang; i <= cuoiTrang; i++)
                 {
                     <li class="page-item @(i == trangHienTai ? "active" : "")">
                         <a class="page-link"
@@ -193,21 +200,22 @@
                     </li>
                 }
 
-<style>
-    .request-list-page { max-width: 1500px; margin-left:auto; margin-right:auto; }
-    .request-list-page h2.mb-3 { color:var(--qt-primary-dark); font-weight:750; }
-</style>
-
+                @if (cuoiTrang < tongSoTrang - 1) { <li class="page-item disabled"><span class="page-link">…</span></li> }
+                @if (cuoiTrang < tongSoTrang) { <li class="page-item"><a class="page-link" asp-action="Index" asp-route-trang="@tongSoTrang" asp-route-tenNguoiYeuCau="@ViewBag.TenNguoiYeuCau" asp-route-tenThietBi="@ViewBag.TenThietBi" asp-route-donViQuanLy="@ViewBag.DonViQuanLy" asp-route-maLoaiThietBi="@ViewBag.MaLoaiThietBi" asp-route-trangThai="@ViewBag.TrangThaiLoc" asp-route-mucDoUuTien="@ViewBag.MucDoUuTienLoc" asp-route-ngayGuiTu="@ViewBag.NgayGuiTu" asp-route-ngayGuiDen="@ViewBag.NgayGuiDen" asp-route-sortOrder="@ViewBag.SortOrder">@tongSoTrang</a></li> }
                 <li class="page-item @(trangHienTai >= tongSoTrang ? "disabled" : "")">
                     <a class="page-link"
                        asp-action="Index"
                        asp-route-tenNguoiYeuCau="@ViewBag.TenNguoiYeuCau" asp-route-tenThietBi="@ViewBag.TenThietBi" asp-route-donViQuanLy="@ViewBag.DonViQuanLy" asp-route-maLoaiThietBi="@ViewBag.MaLoaiThietBi" asp-route-trangThai="@ViewBag.TrangThaiLoc" asp-route-mucDoUuTien="@ViewBag.MucDoUuTienLoc" asp-route-ngayGuiTu="@ViewBag.NgayGuiTu" asp-route-ngayGuiDen="@ViewBag.NgayGuiDen" asp-route-sortOrder="@ViewBag.SortOrder"
-                       asp-route-trang="@(trangHienTai + 1)">
-                        Sau
+                       asp-route-trang="@(Math.Min(tongSoTrang, trangHienTai + 1))">
+                        Sau &rsaquo;
                     </a>
                 </li>
-
+                <li class="page-item @(trangHienTai >= tongSoTrang ? "disabled" : "")"><a class="page-link" asp-action="Index" asp-route-trang="@tongSoTrang" asp-route-tenNguoiYeuCau="@ViewBag.TenNguoiYeuCau" asp-route-tenThietBi="@ViewBag.TenThietBi" asp-route-donViQuanLy="@ViewBag.DonViQuanLy" asp-route-maLoaiThietBi="@ViewBag.MaLoaiThietBi" asp-route-trangThai="@ViewBag.TrangThaiLoc" asp-route-mucDoUuTien="@ViewBag.MucDoUuTienLoc" asp-route-ngayGuiTu="@ViewBag.NgayGuiTu" asp-route-ngayGuiDen="@ViewBag.NgayGuiDen" asp-route-sortOrder="@ViewBag.SortOrder" aria-label="Trang cuối">&raquo;</a></li>
             </ul>
         </nav>
     }
 </div>
+<style>
+    .request-list-page { max-width: 1500px; margin-left: auto; margin-right: auto; }
+    .request-list-page h2.mb-3 { color: var(--qt-primary-dark); font-weight: 750; }
+</style>

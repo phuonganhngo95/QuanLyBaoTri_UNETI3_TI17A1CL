@@ -14,6 +14,21 @@
 <div class="people-page mt-3">
     <header class="people-heading"><div><span><i class="bi bi-people"></i> Hồ sơ người dùng</span><h1>Quản lý người yêu cầu</h1><p class="text-muted mb-0">Tìm kiếm và quản lý thông tin người yêu cầu.</p></div><span class="people-count">@tongSoBanGhi hồ sơ</span></header>
 
+    @if (TempData["ThongBao"] is string thongBao)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2" aria-hidden="true"></i>@thongBao
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+    }
+    @if (TempData["Loi"] is string loi)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-circle me-2" aria-hidden="true"></i>@loi
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+    }
+
     <div class="qt-panel-head"><h2 class="qt-section-title">Tìm kiếm</h2></div>
     <div class="qt-panel people-filter mb-3">
             <form asp-action="Index" method="get" class="row g-3 align-items-end">
@@ -102,19 +117,24 @@
 
     @if (tongSoTrang > 1)
     {
-        <nav aria-label="Phân trang">
-            <ul class="pagination justify-content-center">
-
+        int dauTrang = Math.Max(1, trangHienTai - 1);
+        int cuoiTrang = Math.Min(tongSoTrang, dauTrang + 2);
+        dauTrang = Math.Max(1, cuoiTrang - 2);
+        <nav class="qt-list-pagination" aria-label="Phân trang">
+            <ul class="pagination qt-pagination justify-content-center">
+                <li class="page-item @(trangHienTai <= 1 ? "disabled" : "")"><a class="page-link" asp-action="Index" asp-route-trang="1" asp-route-hoTen="@ViewBag.HoTen" asp-route-donVi="@ViewBag.DonVi" asp-route-chucVu="@ViewBag.ChucVu" asp-route-lienHe="@ViewBag.LienHe" asp-route-trangThai="@ViewBag.TrangThaiLoc" aria-label="Trang đầu">&laquo;</a></li>
                 <li class="page-item @(trangHienTai <= 1 ? "disabled" : "")">
                     <a class="page-link"
                        asp-action="Index"
                        asp-route-trang="@(trangHienTai - 1)"
                        asp-route-hoTen="@ViewBag.HoTen" asp-route-donVi="@ViewBag.DonVi" asp-route-chucVu="@ViewBag.ChucVu" asp-route-lienHe="@ViewBag.LienHe" asp-route-trangThai="@ViewBag.TrangThaiLoc">
-                        Trước
+                        &lsaquo; Trước
                     </a>
                 </li>
 
-                @for (int i = 1; i <= tongSoTrang; i++)
+                @if (dauTrang > 1) { <li class="page-item"><a class="page-link" asp-action="Index" asp-route-trang="1" asp-route-hoTen="@ViewBag.HoTen" asp-route-donVi="@ViewBag.DonVi" asp-route-chucVu="@ViewBag.ChucVu" asp-route-lienHe="@ViewBag.LienHe" asp-route-trangThai="@ViewBag.TrangThaiLoc">1</a></li> }
+                @if (dauTrang > 2) { <li class="page-item disabled"><span class="page-link">…</span></li> }
+                @for (int i = dauTrang; i <= cuoiTrang; i++)
                 {
                     <li class="page-item @(i == trangHienTai ? "active" : "")">
                         <a class="page-link"
@@ -126,14 +146,17 @@
                     </li>
                 }
 
+                @if (cuoiTrang < tongSoTrang - 1) { <li class="page-item disabled"><span class="page-link">…</span></li> }
+                @if (cuoiTrang < tongSoTrang) { <li class="page-item"><a class="page-link" asp-action="Index" asp-route-trang="@tongSoTrang" asp-route-hoTen="@ViewBag.HoTen" asp-route-donVi="@ViewBag.DonVi" asp-route-chucVu="@ViewBag.ChucVu" asp-route-lienHe="@ViewBag.LienHe" asp-route-trangThai="@ViewBag.TrangThaiLoc">@tongSoTrang</a></li> }
                 <li class="page-item @(trangHienTai >= tongSoTrang ? "disabled" : "")">
                     <a class="page-link"
                        asp-action="Index"
                        asp-route-trang="@(trangHienTai + 1)"
                        asp-route-hoTen="@ViewBag.HoTen" asp-route-donVi="@ViewBag.DonVi" asp-route-chucVu="@ViewBag.ChucVu" asp-route-lienHe="@ViewBag.LienHe" asp-route-trangThai="@ViewBag.TrangThaiLoc">
-                        Sau
+                        Sau &rsaquo;
                     </a>
                 </li>
+                <li class="page-item @(trangHienTai >= tongSoTrang ? "disabled" : "")"><a class="page-link" asp-action="Index" asp-route-trang="@tongSoTrang" asp-route-hoTen="@ViewBag.HoTen" asp-route-donVi="@ViewBag.DonVi" asp-route-chucVu="@ViewBag.ChucVu" asp-route-lienHe="@ViewBag.LienHe" asp-route-trangThai="@ViewBag.TrangThaiLoc" aria-label="Trang cuối">&raquo;</a></li>
 
             </ul>
         </nav>

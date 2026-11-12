@@ -4,117 +4,95 @@
     ViewData["Title"] = "Tạo yêu cầu sửa chữa";
 }
 
-<h1>Tạo yêu cầu sửa chữa</h1>
-<hr />
+<link rel="stylesheet" href="~/css/ket-qua-sua-chua.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/yeu-cau-create.css" asp-append-version="true" />
 
-<div class="row">
-    <div class="col-md-6">
-        <form asp-action="Create" method="post">
+<main class="repair-results-page repair-create-page request-create-page">
+    <header class="repair-details-header repair-create-header">
+        <div class="repair-details-heading">
+            <div class="repair-details-breadcrumb"><a asp-action="Index">Yêu cầu sửa chữa</a><i class="bi bi-chevron-right" aria-hidden="true"></i> Tạo yêu cầu</div>
+            <h1>Tạo yêu cầu sửa chữa</h1>
+            <p>Chọn thiết bị, mô tả vấn đề và cung cấp mức độ ưu tiên để gửi yêu cầu.</p>
+        </div>
+        <a class="btn btn-outline-secondary repair-details-back" asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại danh sách</a>
+    </header>
+
+    <section class="repair-create-card request-create-card">
+        <form asp-action="Create" method="post" class="repair-create-form">
             @Html.AntiForgeryToken()
+            <div asp-validation-summary="All" class="repair-create-validation text-danger"></div>
 
-            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+            <div class="request-create-workspace">
+                <div class="request-create-main">
+                    <section class="repair-create-section-card request-create-section">
+                        <div class="repair-create-section-heading">
+                            <div><h2 class="repair-create-section-title"><span class="repair-details-title-icon"><i class="bi bi-pc-display" aria-hidden="true"></i></span>Thông tin thiết bị</h2><p class="repair-create-section-description">Chọn thiết bị cần bảo trì hoặc sửa chữa.</p></div>
+                        </div>
+                        <div class="repair-create-field">
+                            <label asp-for="MaThietBi" class="form-label">Thiết bị</label>
+                            <select asp-for="MaThietBi" asp-items="ViewBag.DanhSachThietBi" class="form-select" id="MaThietBi"><option value="">-- Chọn thiết bị --</option></select>
+                            <small class="repair-create-help">Danh sách chỉ gồm thiết bị phù hợp với tài khoản của bạn.</small>
+                            <span asp-validation-for="MaThietBi" class="text-danger"></span>
+                        </div>
+                    </section>
 
-            <div class="form-group mb-3">
-                <label asp-for="MaThietBi" class="control-label">
-                    Mã thiết bị
-                </label>
+                    <section class="repair-create-section-card request-create-section">
+                        <div class="repair-create-section-heading">
+                            <div><h2 class="repair-create-section-title"><span class="repair-details-title-icon"><i class="bi bi-clipboard-pulse" aria-hidden="true"></i></span>Nội dung yêu cầu</h2><p class="repair-create-section-description">Nêu rõ loại yêu cầu và tình trạng thiết bị.</p></div>
+                        </div>
+                        <div class="repair-create-grid">
+                            <div class="repair-create-field">
+                                <label asp-for="LoaiYeuCau" class="form-label">Loại yêu cầu</label>
+                                <select asp-for="LoaiYeuCau" class="form-select" id="LoaiYeuCau">
+                                    <option value="">-- Chọn loại yêu cầu --</option><option value="Bảo hành">Bảo hành</option><option value="Sửa chữa">Sửa chữa</option><option value="Bảo trì định kỳ">Bảo trì định kỳ</option>
+                                </select>
+                                <small id="thongBaoBaoHanh" class="request-create-warranty-note" role="status"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Thiết bị đã hết hạn bảo hành hoặc không có hạn bảo hành.</small>
+                                <span asp-validation-for="LoaiYeuCau" class="text-danger"></span>
+                            </div>
+                            <div class="repair-create-field">
+                                <label asp-for="MoTaSuCo" class="form-label">Mô tả sự cố</label>
+                                <textarea asp-for="MoTaSuCo" id="MoTaSuCo" class="form-control" rows="5" placeholder="Mô tả tình trạng thiết bị, tối thiểu 10 ký tự"></textarea>
+                                <small class="repair-create-help">Nêu dấu hiệu, thời điểm phát sinh và ảnh hưởng đến công việc.</small>
+                                <span asp-validation-for="MoTaSuCo" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </section>
+                </div>
 
-                <select asp-for="MaThietBi"
-                        asp-items="ViewBag.DanhSachThietBi"
-                        class="form-select"
-                        id="MaThietBi">
-                    <option value="">-- Chọn thiết bị --</option>
-                </select>
-
-                <span asp-validation-for="MaThietBi"
-                      class="text-danger"></span>
-            </div>
-
-            <div class="form-group mb-3">
-                <label asp-for="LoaiYeuCau" class="control-label">
-                    Loại yêu cầu
-                </label>
-
-                <select asp-for="LoaiYeuCau"
-                        class="form-select"
-                        id="LoaiYeuCau">
-                    <option value="">-- Chọn loại yêu cầu --</option>
-                    <option value="Bảo hành">Bảo hành</option>
-                    <option value="Sửa chữa">Sửa chữa</option>
-                    <option value="Bảo trì định kỳ">Bảo trì định kỳ</option>
-                </select>
-
-                <span asp-validation-for="LoaiYeuCau"
-                      class="text-danger"></span>
-
-                <small id="thongBaoBaoHanh"
-                       class="text-danger"
-                       style="display:none;">
-                    Thiết bị đã hết hạn bảo hành hoặc không có hạn bảo hành.
-                </small>
-            </div>
-
-            <div class="form-group mb-3">
-                <label asp-for="MoTaSuCo" class="control-label">
-                    Mô tả sự cố
-                </label>
-
-                <textarea asp-for="MoTaSuCo"
-                          id="MoTaSuCo"
-                          class="form-control"
-                          rows="2"
-                          placeholder="Mô tả sự cố, tối thiểu 10 ký tự"
-                          style="resize:none; overflow:hidden;"></textarea>
-
-                <span asp-validation-for="MoTaSuCo"
-                      class="text-danger"></span>
-            </div>
-
-            <div class="form-group mb-3">
-                <label asp-for="MucDoUuTien" class="control-label">
-                    Mức độ ưu tiên
-                </label>
-
-                <select asp-for="MucDoUuTien" class="form-select">
-                    <option value="">-- Chọn mức độ ưu tiên --</option>
-                    <option value="Thấp">Thấp</option>
-                    <option value="Trung bình">Trung bình</option>
-                    <option value="Cao">Cao</option>
-                    <option value="Khẩn cấp">Khẩn cấp</option>
-                </select>
-
-                <span asp-validation-for="MucDoUuTien"
-                      class="text-danger"></span>
-            </div>
-
-            <div class="form-group mb-3">
-                <button type="submit" class="btn btn-primary">
-                    Gửi yêu cầu
-                </button>
-
-                <a asp-action="Index" class="btn btn-secondary">
-                    Quay lại danh sách
-                </a>
+                <aside class="request-create-side">
+                    <section class="repair-create-section-card request-create-section request-create-priority">
+                        <div class="repair-create-section-heading">
+                            <div><h2 class="repair-create-section-title"><span class="repair-details-title-icon"><i class="bi bi-flag" aria-hidden="true"></i></span>Mức độ ưu tiên</h2><p class="repair-create-section-description">Chọn mức độ phù hợp với ảnh hưởng thực tế.</p></div>
+                        </div>
+                        <div class="repair-create-field">
+                            <label asp-for="MucDoUuTien" class="form-label">Mức độ ưu tiên</label>
+                            <select asp-for="MucDoUuTien" class="form-select"><option value="">-- Chọn mức độ ưu tiên --</option><option value="Thấp">Thấp</option><option value="Trung bình">Trung bình</option><option value="Cao">Cao</option><option value="Khẩn cấp">Khẩn cấp</option></select>
+                            <span asp-validation-for="MucDoUuTien" class="text-danger"></span>
+                        </div>
+                        <div class="request-create-priority-hint"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Yêu cầu sẽ được tiếp nhận và xử lý theo quy trình sau khi gửi.</span></div>
+                    </section>
+                    <div class="repair-create-actions request-create-actions">
+                        <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại</a>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-send" aria-hidden="true"></i> Gửi yêu cầu</button>
+                    </div>
+                </aside>
             </div>
         </form>
-    </div>
-</div>
+    </section>
+</main>
 
 @section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
-
+    <partial name="_ValidationScriptsPartial" />
     <script>
-        // Tự động tăng chiều cao ô mô tả, không cho kéo giãn bằng chuột.
-        const moTa = document.getElementById("MoTaSuCo");
-
-        function dieuChinhChieuCao() {
-            moTa.style.height = "auto";
-            moTa.style.height = moTa.scrollHeight + "px";
-        }
-
-        moTa.addEventListener("input", dieuChinhChieuCao);
-        dieuChinhChieuCao();
+        (() => {
+            const moTa = document.getElementById("MoTaSuCo");
+            if (!moTa) return;
+            const dieuChinhChieuCao = () => {
+                moTa.style.height = "auto";
+                moTa.style.height = `${moTa.scrollHeight}px`;
+            };
+            moTa.addEventListener("input", dieuChinhChieuCao);
+            dieuChinhChieuCao();
+        })();
     </script>
 }

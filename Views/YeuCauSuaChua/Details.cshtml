@@ -4,6 +4,8 @@
     ViewData["Title"] = "Chi tiết yêu cầu";
 }
 
+<link rel="stylesheet" href="~/css/yeu-cau-sua-chua.css" asp-append-version="true" />
+
 <div class="request-details-page">
     <header class="request-details-heading">
         <div>
@@ -40,27 +42,3 @@
         </div>
     </section>
 </div>
-
-<style>
-    .request-details-page { width: min(100%, 1100px); margin-inline: auto; }
-    .request-details-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; padding:4px 0 20px; margin-bottom:20px; border-bottom:1px solid #dce3ef; }
-    .request-details-eyebrow { color:var(--qt-primary); text-transform:uppercase; letter-spacing:.07em; font-size:.76rem; font-weight:700; margin-bottom:6px; }
-    .request-details-heading h1 { color:var(--qt-primary-dark); font-size:clamp(1.6rem, 2.4vw, 2.15rem); font-weight:750; margin:0 0 5px; }
-    .request-details-id { color:#64748b; font-size:.9rem; white-space:nowrap; }
-    .request-details-id strong { color:var(--qt-primary-dark); }
-    .request-details-card { padding:0; overflow:hidden; }
-    .request-details-card-head { display:flex; align-items:center; gap:16px; padding:24px; border-bottom:1px solid #e8edf5; }
-    .request-details-symbol { width:52px; height:52px; flex:0 0 52px; display:grid; place-items:center; border-radius:14px; background:#e8eefc; color:var(--qt-primary); font-size:1.5rem; }
-    .request-details-title { min-width:0; flex:1; }
-    .request-details-title h2 { color:#172554; font-size:1.2rem; font-weight:700; margin:0 0 5px; overflow-wrap:anywhere; }
-    .request-details-title span,.request-detail-label { color:#64748b; font-size:.85rem; }
-    .request-status-badge { border-radius:999px; padding:6px 12px; font-size:.82rem; font-weight:650; }
-    .request-details-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); padding:8px 24px; column-gap:36px; }
-    .request-detail-item { min-height:68px; display:flex; flex-direction:column; justify-content:center; gap:5px; border-bottom:1px solid #eef1f6; }
-    .request-detail-label { font-weight:600; }
-    .request-detail-value { color:#172554; font-size:.96rem; overflow-wrap:anywhere; white-space:pre-line; margin:0; }
-    .request-details-note { margin:14px 24px 0; padding:14px 16px; border-radius:10px; background:#f7f9fc; }
-    .request-details-note p { margin:5px 0 0; }
-    .request-details-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:10px; padding:20px 24px; margin-top:16px; border-top:1px solid #e8edf5; }
-    @@media (max-width:575.98px) { .request-details-heading { align-items:flex-start; flex-direction:column; } .request-details-card-head { align-items:flex-start; flex-wrap:wrap; padding:18px; } .request-details-grid { grid-template-columns:1fr; padding:4px 18px; } .request-details-note { margin-left:18px; margin-right:18px; } .request-details-actions { padding:16px 18px; } .request-details-actions .btn { flex:1 1 100%; } }
-</style>

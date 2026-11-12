@@ -1,40 +1,67 @@
-﻿@model QuanLyBaoTri_UNETI3_TI17A1CL.Models.YeuCauSuaChua
+@model QuanLyBaoTri_UNETI3_TI17A1CL.Models.YeuCauSuaChua
 
 @{
     ViewData["Title"] = "Xác nhận hủy yêu cầu";
 }
 
-<h1>Xác nhận hủy yêu cầu</h1>
+<link rel="stylesheet" href="~/css/yeu-cau-sua-chua.css" asp-append-version="true" />
 
-<div class="alert alert-warning">
-    Bạn có chắc chắn muốn hủy yêu cầu này không?
+<div class="request-details-page request-cancel-page">
+    <header class="request-details-heading">
+        <div>
+            <div class="request-details-eyebrow"><i class="bi bi-clipboard-check"></i> Yêu cầu sửa chữa</div>
+            <h1>Xác nhận hủy yêu cầu</h1>
+            <p class="text-muted mb-0">Kiểm tra thông tin trước khi hủy yêu cầu sửa chữa.</p>
+        </div>
+        <span class="request-details-id">Mã yêu cầu <strong>#@Model.MaYeuCau</strong></span>
+    </header>
+
+    <section class="qt-panel request-details-card request-cancel-card">
+        <div class="request-details-card-head">
+            <div class="request-details-symbol request-cancel-symbol"><i class="bi bi-exclamation-triangle"></i></div>
+            <div class="request-details-title">
+                <h2>Bạn có chắc chắn muốn hủy yêu cầu này?</h2>
+                <span>Yêu cầu đã hủy sẽ không tiếp tục được xử lý.</span>
+            </div>
+            <span class="request-status-badge request-cancel-status">@Model.TrangThai</span>
+        </div>
+
+        <div class="request-cancel-warning" role="note">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+            <p>Chỉ xác nhận nếu bạn không còn cần sửa chữa thiết bị này.</p>
+        </div>
+
+        <div class="request-details-grid">
+            <div class="request-detail-item">
+                <span class="request-detail-label">Thiết bị</span>
+                <span class="request-detail-value">@(Model.ThietBi?.TenThietBi ?? $"Mã thiết bị {Model.MaThietBi}")</span>
+            </div>
+            <div class="request-detail-item">
+                <span class="request-detail-label">Loại yêu cầu</span>
+                <span class="request-detail-value">@Model.LoaiYeuCau</span>
+            </div>
+            <div class="request-detail-item">
+                <span class="request-detail-label">Trạng thái hiện tại</span>
+                <span class="request-detail-value">@Model.TrangThai</span>
+            </div>
+        </div>
+
+        <div class="request-details-note">
+            <span class="request-detail-label">Mô tả sự cố</span>
+            <p class="request-detail-value">@Model.MoTaSuCo</p>
+        </div>
+
+        <div class="request-details-actions request-cancel-actions">
+            <a asp-action="Details" asp-route-id="@Model.MaYeuCau" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại chi tiết
+            </a>
+            <form asp-action="XacNhanHuy" method="post" class="request-cancel-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.MaYeuCau" />
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-x-circle" aria-hidden="true"></i> Xác nhận hủy yêu cầu
+                </button>
+            </form>
+        </div>
+    </section>
 </div>
-
-<dl class="row">
-    <dt class="col-sm-3">Mã yêu cầu</dt>
-    <dd class="col-sm-9">@Model.MaYeuCau</dd>
-
-    <dt class="col-sm-3">Thiết bị</dt>
-    <dd class="col-sm-9">
-        @(Model.ThietBi?.TenThietBi ?? $"Mã thiết bị {Model.MaThietBi}")
-    </dd>
-
-    <dt class="col-sm-3">Mô tả sự cố</dt>
-    <dd class="col-sm-9">@Model.MoTaSuCo</dd>
-
-    <dt class="col-sm-3">Trạng thái hiện tại</dt>
-    <dd class="col-sm-9">@Model.TrangThai</dd>
-</dl>
-
-<form asp-action="XacNhanHuy" method="post">
-    @Html.AntiForgeryToken()
-    <input type="hidden" name="id" value="@Model.MaYeuCau" />
-
-    <button type="submit" class="btn btn-danger">
-        Xác nhận hủy
-    </button>
-
-    <a asp-action="Index" class="btn btn-secondary">
-        Quay lại
-    </a>
-</form>
