@@ -1,4 +1,4 @@
-.device-create-page { width: min(100%, 1240px); }
+.device-create-page { width: min(100%, 1240px); margin-inline: auto; }
 .device-create-card { padding: 1rem; }
 .device-create-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(270px, .75fr); align-items: start; gap: 1rem; }
 .device-create-main, .device-create-side { display: grid; min-width: 0; gap: 1rem; }

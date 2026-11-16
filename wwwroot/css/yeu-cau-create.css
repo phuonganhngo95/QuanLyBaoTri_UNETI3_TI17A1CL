@@ -1,4 +1,4 @@
-.request-create-page { width: min(100%, 1180px); }
+.request-create-page { width: min(100%, 1180px); margin-inline: auto; }
 .request-create-card { padding: 1rem; }
 .request-create-workspace { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, .75fr); align-items: start; gap: 1rem; }
 .request-create-main, .request-create-side { display: grid; min-width: 0; gap: 1rem; }
