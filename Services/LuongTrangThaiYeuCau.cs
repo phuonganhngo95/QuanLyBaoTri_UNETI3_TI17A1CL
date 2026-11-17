@@ -12,7 +12,8 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services
             {
                 [TrangThaiYeuCau.ChoTiepNhan] = new[] { TrangThaiYeuCau.DaTiepNhan, TrangThaiYeuCau.TuChoi, TrangThaiYeuCau.DaHuy },
                 [TrangThaiYeuCau.DaTiepNhan] = new[] { TrangThaiYeuCau.ChoSuaChua, TrangThaiYeuCau.DaHuy },
-                [TrangThaiYeuCau.ChoSuaChua] = new[] { TrangThaiYeuCau.DaSuaChua, TrangThaiYeuCau.DaTiepNhan },
+                // Kỹ thuật viên nhập kết quả: Hoàn thành -> Hoàn thành ngay; Không sửa được -> Đã sửa chữa (chờ Điều phối xác nhận)
+                [TrangThaiYeuCau.ChoSuaChua] = new[] { TrangThaiYeuCau.DaSuaChua, TrangThaiYeuCau.HoanThanh, TrangThaiYeuCau.KhongSuaDuoc, TrangThaiYeuCau.DaTiepNhan },
                 [TrangThaiYeuCau.DaSuaChua] = new[] { TrangThaiYeuCau.HoanThanh, TrangThaiYeuCau.KhongSuaDuoc },
                 // Trạng thái: không chuyển tiếp được nữa
                 [TrangThaiYeuCau.TuChoi] = Array.Empty<string>(),

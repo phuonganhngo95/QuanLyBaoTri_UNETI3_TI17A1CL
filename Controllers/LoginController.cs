@@ -19,6 +19,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
             return View();
         }
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(string tenDangNhap, string matKhau)
         {
             if (string.IsNullOrWhiteSpace(tenDangNhap) ||
@@ -81,6 +82,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult Logout()
         {
             HttpContext.Session.Clear();

@@ -101,7 +101,7 @@ public class KetQuaSuaChuaController : Controller
                 return StatusCode(403);
         }
         else if (!CoQuyenQuanLy && result.YeuCauSuaChua?.NguoiYeuCau?.MaTaiKhoan != MaTaiKhoan) return StatusCode(403);
-        ViewBag.CoTheSua = CoQuyenQuanLy || LaKyThuatVien;
+        ViewBag.CoTheSua = CoQuyenQuanLy || (LaKyThuatVien && result.YeuCauSuaChua?.TrangThai != "Không sửa được");
         ViewBag.ChoXacNhan = VaiTro == "Điều phối kỹ thuật" && result.KetQua == "Không sửa được" && result.YeuCauSuaChua?.TrangThai == "Đã sửa chữa";
         return View(result);
     }
@@ -141,8 +141,12 @@ public class KetQuaSuaChuaController : Controller
             .FirstOrDefaultAsync(k => k.MaKetQua == id);
         if (result == null) return NotFound();
         if (!await CoTheSua(result)) return StatusCode(403);
-        var previousMaThietBi = result.YeuCauSuaChua?.MaThietBi;
-
+        var request = result.YeuCauSuaChua;
+        // Đổi kết luận (Hoàn thành <-> Không sửa được) kéo theo trạng thái yêu cầu và thiết bị,
+        // nên chỉ Admin/Điều phối được đổi. Kỹ thuật viên chỉ sửa nội dung chi tiết, chi phí.
+        bool doiKetLuan = input.KetQua != result.KetQua;
+        if (doiKetLuan && !CoQuyenQuanLy)
+            ModelState.AddModelError(nameof(input.KetQua), "Chỉ Admin hoặc Điều phối kỹ thuật được đổi kết luận sửa chữa.");
         ViewBag.MaKetQua = result.MaKetQua;
         ViewBag.MaYeuCau = result.MaYeuCau;
         ViewBag.TenThietBi = result.YeuCauSuaChua?.ThietBi?.TenThietBi;
@@ -163,11 +167,21 @@ public class KetQuaSuaChuaController : Controller
         result.ChiPhiNhanCong = input.ChiPhiNhanCong;
         result.KetQua = input.KetQua;
 
-        await using var transaction = await _context.Database.BeginTransactionAsync();
+        // Đồng bộ trạng thái yêu cầu + thiết bị khi đổi kết luận (cùng một lần SaveChanges nên atomic)
+        if (doiKetLuan && request != null)
+        {
+            if (input.KetQua == "Hoàn thành")
+            {
+                request.TrangThai = "Hoàn thành";
+                await CapNhatThietBiSauKetThucAsync(request, "Đang sử dụng");
+            }
+            else
+            {
+                request.TrangThai = "Không sửa được";
+                await CapNhatThietBiSauKetThucAsync(request, "Ngừng sử dụng");
+            }
+        }
         await _context.SaveChangesAsync();
-        await DongBoTrangThaiThietBi(previousMaThietBi, result.YeuCauSuaChua?.MaThietBi);
-        await _context.SaveChangesAsync();
-        await transaction.CommitAsync();
 
         TempData["SuccessMessage"] = "Đã cập nhật kết quả sửa chữa.";
         return RedirectToAction(nameof(Details), new { id = result.MaKetQua });
@@ -177,7 +191,8 @@ public class KetQuaSuaChuaController : Controller
     {
         if (CoQuyenQuanLy) return true;
         if (MaTaiKhoan is null) return false;
-
+        // Điều phối đã xác nhận "Không sửa được" thì kỹ thuật viên không được sửa nữa
+        if (result.YeuCauSuaChua?.TrangThai == "Không sửa được") return false;
         var maKyThuatVien = await _context.KyThuatVien.AsNoTracking()
             .Where(k => k.MaTaiKhoan == MaTaiKhoan.Value)
             .Select(k => (int?)k.MaKyThuatVien)
@@ -186,38 +201,21 @@ public class KetQuaSuaChuaController : Controller
             .Any(l => l.MaKyThuatVien == maKyThuatVien.Value) == true;
     }
 
-    private async Task DongBoTrangThaiThietBi(params int?[] maThietBiValues)
+    // Đặt trạng thái thiết bị sau khi yêu cầu kết thúc,
+    // chỉ khi thiết bị không còn yêu cầu/lịch sửa chữa khác đang xử lý.
+    private async Task CapNhatThietBiSauKetThucAsync(YeuCauSuaChua request, string trangThaiThietBi)
     {
-        var maThietBi = maThietBiValues
-            .Where(id => id.HasValue)
-            .Select(id => id!.Value)
-            .Distinct()
-            .ToList();
-        if (maThietBi.Count == 0) return;
-
-        var thietBis = await _context.ThietBi
-            .Where(t => maThietBi.Contains(t.MaThietBi))
-            .ToListAsync();
-        var latestResults = await _context.KetQuaSuaChua
-            .Where(k => k.YeuCauSuaChua != null && maThietBi.Contains(k.YeuCauSuaChua.MaThietBi))
-            .OrderByDescending(k => k.NgayCapNhat)
-            .ThenByDescending(k => k.MaKetQua)
-            .Select(k => new { k.YeuCauSuaChua!.MaThietBi, k.KetQua })
-            .ToListAsync();
-
-        foreach (var thietBi in thietBis)
-        {
-            var latest = latestResults.FirstOrDefault(k => k.MaThietBi == thietBi.MaThietBi);
-            if (latest == null) continue;
-
-            thietBi.TrangThai = latest.KetQua == "Hoàn thành"
-                ? "Đang sử dụng"
-                : "Ngừng sử dụng";
-        }
+        var thietBi = request.ThietBi
+            ?? await _context.ThietBi.FirstOrDefaultAsync(t => t.MaThietBi == request.MaThietBi);
+        if (thietBi == null) return;
+        var otherRequests = await _context.YeuCauSuaChua.AnyAsync(y => y.MaThietBi == request.MaThietBi && y.MaYeuCau != request.MaYeuCau &&
+            (y.TrangThai == "Chờ tiếp nhận" || y.TrangThai == "Đã tiếp nhận" || y.TrangThai == "Chờ sửa chữa" || y.TrangThai == "Đã sửa chữa"));
+        var otherSchedules = await _context.LichSuaChua.AnyAsync(l => l.MaYeuCau != request.MaYeuCau && l.YeuCauSuaChua!.MaThietBi == request.MaThietBi && l.TrangThai == "Đã lên lịch");
+        if (!otherRequests && !otherSchedules) thietBi.TrangThai = trangThaiThietBi;
     }
 
     [PhanQuyen("Admin", "Điều phối kỹ thuật", "Kỹ thuật viên")]
-    public async Task<IActionResult> Create(int? maLich)
+    public async Task<IActionResult> Create(int? maLich, int? maYeuCau)
     {
         if (LaKyThuatVien)
         {
@@ -245,8 +243,17 @@ public class KetQuaSuaChuaController : Controller
             return View(new KetQuaSuaChuaCreateViewModel { MaYeuCau = schedule.MaYeuCau, MaLich = schedule.MaLich });
         }
 
-        await NapLuaChon(null, maLich);
-        return View(new KetQuaSuaChuaCreateViewModel { MaLich = maLich ?? 0 });
+        // Đi từ trang chi tiết yêu cầu (chỉ có mã yêu cầu): tự chọn lịch đã hoàn thành gần nhất của yêu cầu đó
+        if (maLich is null && maYeuCau.HasValue)
+        {
+            maLich = await _context.LichSuaChua
+                .Where(l => l.MaYeuCau == maYeuCau.Value && l.TrangThai == "Đã hoàn thành")
+                .OrderByDescending(l => l.ThoiGianKetThuc)
+                .Select(l => (int?)l.MaLich)
+                .FirstOrDefaultAsync();
+        }
+        await NapLuaChon(maYeuCau, maLich);
+        return View(new KetQuaSuaChuaCreateViewModel { MaYeuCau = maYeuCau ?? 0, MaLich = maLich ?? 0 });
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -315,18 +322,20 @@ public class KetQuaSuaChuaController : Controller
         if (result.KetQua == "Hoàn thành")
         {
             request.TrangThai = "Hoàn thành";
-            var otherRequests = await _context.YeuCauSuaChua.AnyAsync(y => y.MaThietBi == request.MaThietBi && y.MaYeuCau != request.MaYeuCau &&
-                (y.TrangThai == "Chờ tiếp nhận" || y.TrangThai == "Đã tiếp nhận" || y.TrangThai == "Chờ sửa chữa" || y.TrangThai == "Đã sửa chữa"));
-            var otherSchedules = await _context.LichSuaChua.AnyAsync(l => l.MaYeuCau != request.MaYeuCau && l.YeuCauSuaChua!.MaThietBi == request.MaThietBi && l.TrangThai == "Đã lên lịch");
-            if (!otherRequests && !otherSchedules) request.ThietBi.TrangThai = "Đang sử dụng";
+            await CapNhatThietBiSauKetThucAsync(request, "Đang sử dụng");
         }
         else if (LaKyThuatVien)
         {
-            // Điều phối xác nhận kết quả Không sửa được trước khi ngừng sử dụng thiết bị.
-            request!.TrangThai = "Đã sửa chữa";
+            // Điều phối xác nhận kết quả Không sửa được trước khi ngừng sử dụng thiết bị:
+            // lúc này yêu cầu chờ xác nhận, thiết bị giữ nguyên "Đang sửa chữa".
+            request.TrangThai = "Đã sửa chữa";
         }
-        await _context.SaveChangesAsync();
-        await DongBoTrangThaiThietBi(request.MaThietBi);
+        else
+        {
+            // Admin/Điều phối tự nhập kết quả nên có thẩm quyền xác nhận luôn
+            request.TrangThai = "Không sửa được";
+            await CapNhatThietBiSauKetThucAsync(request, "Ngừng sử dụng");
+        }
         await _context.SaveChangesAsync();
         await transaction.CommitAsync();
         TempData["SuccessMessage"] = result.KetQua == "Không sửa được"
