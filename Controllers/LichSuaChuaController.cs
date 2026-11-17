@@ -10,11 +10,22 @@ public class LichSuaChuaController : Controller
 {
     private readonly AppDbContext _context;
     private readonly ILichSuaChuaService _service;
-
-    public LichSuaChuaController(AppDbContext context, ILichSuaChuaService service)
+    private readonly ITiepNhanYeuCauService _tiepNhanService;
+    public LichSuaChuaController(AppDbContext context, ILichSuaChuaService service, ITiepNhanYeuCauService tiepNhanService)
     {
         _context = context;
         _service = service;
+        _tiepNhanService = tiepNhanService;
+    }
+
+    // Cảnh báo tải công việc của kỹ thuật viên khi lập/sửa lịch (JSON).
+    // Đặt tại đây để cả Admin lẫn Điều phối (hai vai trò được lập lịch) đều gọi được.
+    [HttpGet]
+    [PhanQuyen("Admin", "Điều phối kỹ thuật")]
+    public async Task<IActionResult> KiemTraTai(int maKyThuatVien)
+    {
+        if (maKyThuatVien <= 0) return BadRequest();
+        return Json(await _tiepNhanService.KiemTraTaiKyThuatVienAsync(maKyThuatVien));
     }
 
     private string? VaiTro => HttpContext.Session.GetString("VaiTro");

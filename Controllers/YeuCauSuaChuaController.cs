@@ -545,6 +545,7 @@ public class YeuCauSuaChuaController : Controller
 
 
     // GET: YEUCAUSUACHUAS/Edit/5
+    // Chỉ sửa được yêu cầu còn "Chờ tiếp nhận"; trạng thái do luồng nghiệp vụ quyết định, không sửa tay.
     [PhanQuyen("Admin", "Điều phối kỹ thuật")]
     public async Task<IActionResult> Edit(int? mayeucau)
     {
@@ -553,48 +554,75 @@ public class YeuCauSuaChuaController : Controller
             return NotFound();
         }
 
-        var yeucausuachua = await _context.YeuCauSuaChua.FindAsync(mayeucau);
+        var yeucausuachua = await _context.YeuCauSuaChua
+            .Include(y => y.ThietBi)
+            .FirstOrDefaultAsync(y => y.MaYeuCau == mayeucau);
         if (yeucausuachua == null)
         {
             return NotFound();
         }
+
+        if (yeucausuachua.TrangThai != "Chờ tiếp nhận")
+        {
+            TempData["ThongBao"] = "Chỉ được sửa yêu cầu đang ở trạng thái Chờ tiếp nhận.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        ViewBag.ThongTinThietBi = $"{yeucausuachua.ThietBi?.TenThietBi} ({yeucausuachua.ThietBi?.SoSeri})";
         return View(yeucausuachua);
     }
 
     // POST: YEUCAUSUACHUAS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
     [PhanQuyen("Admin", "Điều phối kỹ thuật")]
-    public async Task<IActionResult> Edit(int? mayeucau, [Bind("MaYeuCau,MaNguoiYeuCau,MaThietBi,LoaiYeuCau,MoTaSuCo,MucDoUuTien,NgayGui,TrangThai,NgayXuLy,NhanXetTiepNhan,NguoiYeuCau,ThietBi,LichSuaChuas,KetQuaSuaChua")] YeuCauSuaChua yeucausuachua)
+    public async Task<IActionResult> Edit(int? mayeucau, [Bind("MaYeuCau,LoaiYeuCau,MoTaSuCo,MucDoUuTien")] YeuCauSuaChua yeucausuachua)
     {
         if (mayeucau != yeucausuachua.MaYeuCau)
         {
             return NotFound();
         }
 
-        if (ModelState.IsValid)
+        var entity = await _context.YeuCauSuaChua
+            .Include(y => y.ThietBi)
+            .FirstOrDefaultAsync(y => y.MaYeuCau == mayeucau);
+        if (entity == null)
         {
-            try
-            {
-                _context.Update(yeucausuachua);
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!YeuCauSuaChuaExists(yeucausuachua.MaYeuCau))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
+            return NotFound();
+        }
+
+        if (entity.TrangThai != "Chờ tiếp nhận")
+        {
+            TempData["ThongBao"] = "Yêu cầu đã được xử lý nên không thể sửa nữa.";
             return RedirectToAction(nameof(Index));
         }
-        return View(yeucausuachua);
+
+        var cacLoai = new[] { "Bảo hành", "Sửa chữa", "Bảo trì định kỳ" };
+        var cacMuc = new[] { "Thấp", "Trung bình", "Cao", "Khẩn cấp" };
+        if (!cacLoai.Contains(yeucausuachua.LoaiYeuCau))
+            ModelState.AddModelError(nameof(yeucausuachua.LoaiYeuCau), "Vui lòng chọn loại yêu cầu hợp lệ.");
+        if (!cacMuc.Contains(yeucausuachua.MucDoUuTien))
+            ModelState.AddModelError(nameof(yeucausuachua.MucDoUuTien), "Vui lòng chọn mức độ ưu tiên hợp lệ.");
+        if (string.IsNullOrWhiteSpace(yeucausuachua.MoTaSuCo) || yeucausuachua.MoTaSuCo.Trim().Length < 10)
+            ModelState.AddModelError(nameof(yeucausuachua.MoTaSuCo), "Mô tả sự cố phải có ít nhất 10 ký tự.");
+        if (yeucausuachua.LoaiYeuCau == "Bảo hành" &&
+            (entity.ThietBi == null || !entity.ThietBi.HanBaoHanh.HasValue || entity.ThietBi.HanBaoHanh.Value.Date < DateTime.Today))
+            ModelState.AddModelError(nameof(yeucausuachua.LoaiYeuCau), "Thiết bị đã hết hạn bảo hành hoặc không có hạn bảo hành.");
+
+        if (!ModelState.IsValid)
+        {
+            ViewBag.ThongTinThietBi = $"{entity.ThietBi?.TenThietBi} ({entity.ThietBi?.SoSeri})";
+            return View(yeucausuachua);
+        }
+
+        // Chỉ cập nhật đúng các trường được phép, giữ nguyên người tạo, thiết bị, ngày gửi, trạng thái
+        entity.LoaiYeuCau = yeucausuachua.LoaiYeuCau;
+        entity.MucDoUuTien = yeucausuachua.MucDoUuTien;
+        entity.MoTaSuCo = yeucausuachua.MoTaSuCo.Trim();
+        await _context.SaveChangesAsync();
+
+        TempData["ThongBao"] = "Đã cập nhật yêu cầu sửa chữa.";
+        return RedirectToAction(nameof(Index));
     }
 
     // GET: YEUCAUSUACHUAS/Delete/5
@@ -617,18 +645,35 @@ public class YeuCauSuaChuaController : Controller
     }
 
     // POST: YEUCAUSUACHUAS/Delete/5
+    // Chỉ xóa yêu cầu đã kết thúc không xử lý (Đã hủy / Từ chối); các yêu cầu khác phải giữ để bảo toàn lịch sử.
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     [PhanQuyen("Admin")]
     public async Task<IActionResult> DeleteConfirmed(int? mayeucau)
     {
         var yeucausuachua = await _context.YeuCauSuaChua.FindAsync(mayeucau);
-        if (yeucausuachua != null)
+        if (yeucausuachua == null)
         {
-            _context.YeuCauSuaChua.Remove(yeucausuachua);
+            return RedirectToAction(nameof(Index));
         }
 
-        await _context.SaveChangesAsync();
+        if (yeucausuachua.TrangThai != "Đã hủy" && yeucausuachua.TrangThai != "Từ chối")
+        {
+            TempData["ThongBao"] = "Chỉ được xóa yêu cầu đã hủy hoặc bị từ chối. Các yêu cầu khác cần giữ lại để bảo toàn lịch sử sửa chữa.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        try
+        {
+            _context.YeuCauSuaChua.Remove(yeucausuachua);
+            await _context.SaveChangesAsync();
+            TempData["ThongBao"] = "Đã xóa yêu cầu sửa chữa.";
+        }
+        catch (DbUpdateException)
+        {
+            TempData["ThongBao"] = "Không thể xóa yêu cầu vì đã có dữ liệu liên quan.";
+        }
+
         return RedirectToAction(nameof(Index));
     }
 

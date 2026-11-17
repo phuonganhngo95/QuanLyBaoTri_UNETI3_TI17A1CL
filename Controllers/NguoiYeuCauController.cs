@@ -369,6 +369,10 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
                 return NotFound();
 
             ModelState.Remove(nameof(NguoiYeuCau.TaiKhoan));
+            // Đơn vị quyết định phạm vi thiết bị được xem/gửi yêu cầu nên người dùng không tự đổi;
+            // cần đổi đơn vị thì nhờ Admin sửa hồ sơ.
+            ModelState.Remove(nameof(NguoiYeuCau.DonVi));
+            model.DonVi = nguoiYeuCau.DonVi;
             // Nếu dữ liệu không hợp lệ, hiển thị lại lỗi trên biểu mẫu.
             if (!ModelState.IsValid)
             {
@@ -381,13 +385,14 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
 
             // Cập nhật hồ sơ đang thuộc tài khoản đăng nhập.
             nguoiYeuCau.HoTen = model.HoTen?.Trim() ?? "";
-            nguoiYeuCau.DonVi = model.DonVi?.Trim() ?? "";
             nguoiYeuCau.ChucVu = model.ChucVu?.Trim();
             nguoiYeuCau.SoDienThoai = model.SoDienThoai?.Trim();
             // Email tài khoản là nguồn chuẩn, đồng bộ sang hồ sơ.
             var emailMoi = model.Email?.Trim();
-
-            nguoiYeuCau.TaiKhoan.Email = emailMoi ?? "";
+            if (!string.IsNullOrEmpty(emailMoi))
+            {
+                nguoiYeuCau.TaiKhoan.Email = emailMoi;
+            }
             nguoiYeuCau.Email = emailMoi;
             nguoiYeuCau.ViTriLamViec = model.ViTriLamViec?.Trim();
 

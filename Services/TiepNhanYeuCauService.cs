@@ -29,6 +29,11 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services
         private static DateTime MocBaoCao12Thang()
             => DateTime.Now.AddMonths(-HangSoNghiepVu.QuyDinh.SoThangXetHongLap);
 
+        // Yêu cầu do Admin tạo hộ không có hồ sơ người yêu cầu (NguoiYeuCau == null) -> hiển thị người tạo.
+        private static string TenNguoiGui(YeuCauSuaChua y)
+            => y.NguoiYeuCau?.HoTen
+               ?? (y.TaiKhoanTao != null ? $"{y.TaiKhoanTao.HoTen} (Admin tạo hộ)" : "Không rõ");
+
         private static bool ConBaoHanh(DateTime? hanBaoHanh)
             => hanBaoHanh.HasValue && hanBaoHanh.Value.Date >= DateTime.Today;   // hết hạn sau hết ngày HanBaoHanh
 
@@ -50,7 +55,8 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services
             if (!string.IsNullOrWhiteSpace(filter.TenNguoiYeuCau))
             {
                 var tuKhoa = filter.TenNguoiYeuCau.Trim();
-                query = query.Where(y => y.NguoiYeuCau.HoTen.Contains(tuKhoa));
+                query = query.Where(y => (y.NguoiYeuCau != null && y.NguoiYeuCau.HoTen.Contains(tuKhoa))
+                                      || (y.NguoiYeuCau == null && y.TaiKhoanTao != null && y.TaiKhoanTao.HoTen.Contains(tuKhoa)));
             }
             if (!string.IsNullOrWhiteSpace(filter.TenThietBi))
             {
@@ -108,7 +114,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services
             filter.DanhSachYeuCau = pagedData.Select(item => new YeuCauSuaChuaItemViewModel
             {
                 MaYeuCau = item.MaYeuCau,
-                HoTenNguoiYeuCau = item.NguoiYeuCau.HoTen,
+                HoTenNguoiYeuCau = TenNguoiGui(item),
                 TenThietBi = item.ThietBi.TenThietBi,
                 TenLoaiThietBi = item.ThietBi.LoaiThietBi?.TenLoaiThietBi ?? string.Empty,
                 LoaiYeuCau = item.LoaiYeuCau,
@@ -160,12 +166,12 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services
                 NgayXuLy = yc.NgayXuLy,
                 NhanXetTiepNhan = yc.NhanXetTiepNhan,
 
-                HoTenNguoiYeuCau = yc.NguoiYeuCau.HoTen,
-                DonVi = yc.NguoiYeuCau.DonVi,
-                ChucVu = yc.NguoiYeuCau.ChucVu,
-                SoDienThoai = yc.NguoiYeuCau.SoDienThoai,
-                Email = yc.NguoiYeuCau.Email,
-                TrangThaiNguoiYeuCau = yc.NguoiYeuCau.TrangThai,
+                HoTenNguoiYeuCau = TenNguoiGui(yc),
+                DonVi = yc.NguoiYeuCau?.DonVi ?? "Quản trị hệ thống (không có hồ sơ người yêu cầu)",
+                ChucVu = yc.NguoiYeuCau?.ChucVu,
+                SoDienThoai = yc.NguoiYeuCau?.SoDienThoai,
+                Email = yc.NguoiYeuCau?.Email ?? yc.TaiKhoanTao?.Email,
+                TrangThaiNguoiYeuCau = yc.NguoiYeuCau?.TrangThai ?? yc.TaiKhoanTao?.TrangThai ?? string.Empty,
 
                 MaThietBi = tb.MaThietBi,
                 TenThietBi = tb.TenThietBi,
@@ -228,8 +234,8 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services
             return new XetDuyetYeuCauViewModel
             {
                 MaYeuCau = yc.MaYeuCau,
-                HoTenNguoiYeuCau = yc.NguoiYeuCau.HoTen,
-                DonViNguoiYeuCau = yc.NguoiYeuCau.DonVi,
+                HoTenNguoiYeuCau = TenNguoiGui(yc),
+                DonViNguoiYeuCau = yc.NguoiYeuCau?.DonVi ?? "Quản trị hệ thống (không có hồ sơ người yêu cầu)",
                 TenThietBi = yc.ThietBi.TenThietBi,
                 SoSeri = yc.ThietBi.SoSeri,
                 TrangThaiThietBi = yc.ThietBi.TrangThai,
@@ -283,9 +289,15 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services
             });
 
             // 4. Người yêu cầu còn hoạt động 
-            string ttNguoi = yc.NguoiYeuCau?.TrangThai ?? string.Empty;
+            // Có hồ sơ: xét hồ sơ + tài khoản của người yêu cầu.
+            // Admin tạo hộ (không có hồ sơ): xét tài khoản Admin đã tạo yêu cầu.
+            string ttNguoi = yc.NguoiYeuCau != null
+                ? yc.NguoiYeuCau.TrangThai
+                : (yc.TaiKhoanTao != null ? HangSoNghiepVu.TrangThaiHoatDong.HoatDong : string.Empty);
             // Thiếu hồ sơ/tài khoản phải được coi là không hợp lệ
-            string ttTaiKhoan = yc.NguoiYeuCau?.TaiKhoan?.TrangThai ?? string.Empty;
+            string ttTaiKhoan = yc.NguoiYeuCau != null
+                ? yc.NguoiYeuCau.TaiKhoan?.TrangThai ?? string.Empty
+                : yc.TaiKhoanTao?.TrangThai ?? string.Empty;
             bool nguoiOk = ttNguoi == HangSoNghiepVu.TrangThaiHoatDong.HoatDong && ttTaiKhoan == HangSoNghiepVu.TrangThaiHoatDong.HoatDong;
             ds.Add(new DieuKienTiepNhanItem
             {

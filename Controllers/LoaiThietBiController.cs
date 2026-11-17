@@ -53,7 +53,7 @@ public class LoaiThietBiController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("MaLoaiThietBi,TenLoaiThietBi,MoTa,ChuKyBaoTriThang,TrangThai")] LoaiThietBi loaithietbi)
+    public async Task<IActionResult> Create([Bind("TenLoaiThietBi,MoTa,ChuKyBaoTriThang,TrangThai")] LoaiThietBi loaithietbi)
     {
         loaithietbi.TenLoaiThietBi = loaithietbi.TenLoaiThietBi?.Trim() ?? string.Empty;
         KiemTraTrangThai(loaithietbi);

@@ -173,7 +173,9 @@
             {
                 y.MaYeuCau,
                 TenThietBi = y.ThietBi.TenThietBi,
-                HoTenNguoiYeuCau = y.NguoiYeuCau.HoTen,
+                HoTenNguoiYeuCau = y.NguoiYeuCau != null
+                    ? y.NguoiYeuCau.HoTen
+                    : (y.TaiKhoanTao != null ? y.TaiKhoanTao.HoTen + " (Admin tạo hộ)" : "Không rõ"),
                 y.MucDoUuTien,
                 y.NgayGui,
                 y.TrangThai
