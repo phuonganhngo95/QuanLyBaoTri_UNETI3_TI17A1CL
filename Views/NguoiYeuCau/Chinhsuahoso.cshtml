@@ -36,8 +36,9 @@
                             <label asp-for="DonVi" class="form-label">Đơn vị</label>
                             <input asp-for="DonVi"
                                    class="form-control"
-                                   list="danhSachDonVi"
-                                   placeholder="Chọn hoặc nhập đơn vị" />
+                                   readonly
+                                   title="Đơn vị do Admin quản lý, vui lòng liên hệ Admin nếu cần thay đổi" />
+                            <div class="form-text">Đơn vị do Admin quản lý, liên hệ Admin nếu cần thay đổi.</div>
                             <datalist id="danhSachDonVi">
                                 <option value="Phòng Công nghệ thông tin"></option>
                                 <option value="Phòng Hành chính"></option>

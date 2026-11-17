@@ -8,6 +8,7 @@ public interface ITaiKhoanRepository
     Task<TaiKhoan?> FindAsync(int id);
     Task<bool> UsernameExistsAsync(string username, int? excludeId = null);
     Task<bool> IsTechnicianAccountAsync(int id);
+    Task<int> SyncTechnicianProfileAsync(int maTaiKhoan, string hoTen, string email);
     Task<bool> ExistsAsync(int? id);
     void Add(TaiKhoan taiKhoan);
     void Update(TaiKhoan taiKhoan);

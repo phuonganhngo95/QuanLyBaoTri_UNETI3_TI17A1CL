@@ -15,6 +15,14 @@ public sealed class TaiKhoanRepository(AppDbContext context) : ITaiKhoanReposito
     public Task<bool> IsTechnicianAccountAsync(int id) =>
         context.KyThuatVien.AnyAsync(k => k.MaTaiKhoan == id);
 
+    // Đồng bộ họ tên/email sang hồ sơ kỹ thuật viên (nếu tài khoản có hồ sơ KTV).
+    public Task<int> SyncTechnicianProfileAsync(int maTaiKhoan, string hoTen, string email) =>
+        context.KyThuatVien
+            .Where(k => k.MaTaiKhoan == maTaiKhoan)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(k => k.HoTen, hoTen)
+                .SetProperty(k => k.Email, email));
+
     public Task<bool> ExistsAsync(int? id) => context.TaiKhoan.AnyAsync(x => x.MaTaiKhoan == id);
 
     public void Add(TaiKhoan taiKhoan) => context.TaiKhoan.Add(taiKhoan);

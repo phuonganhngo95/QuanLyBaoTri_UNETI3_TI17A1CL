@@ -25,6 +25,38 @@
             <div class="request-create-workspace">
                 <div class="request-create-main">
                     <section class="repair-create-section-card request-create-section">
+                        @if (Context.Session.GetString("VaiTro") == "Admin")
+                        {
+                            <div class="repair-create-field mb-3">
+                                <label class="form-label">Hồ sơ Admin tạo yêu cầu</label>
+                                <input class="form-control" value="@ViewBag.AdminHoTen" readonly />
+                                <small class="repair-create-help">Yêu cầu sẽ gắn với hồ sơ của tài khoản Admin đang đăng nhập.</small>
+                            </div>
+                            <div class="repair-create-grid mb-3">
+                                <div class="repair-create-field">
+                                    <label class="form-label" for="donViAdmin">Đơn vị <span class="text-danger">*</span></label>
+                                    <input class="form-control" id="donViAdmin" name="donViAdmin" value="@ViewBag.AdminDonVi" maxlength="150" required />
+                                    <span class="text-danger">@Html.ValidationMessage("donViAdmin")</span>
+                                </div>
+                                <div class="repair-create-field">
+                                    <label class="form-label" for="chucVuAdmin">Chức vụ</label>
+                                    <input class="form-control" id="chucVuAdmin" name="chucVuAdmin" value="@ViewBag.AdminChucVu" />
+                                </div>
+                                <div class="repair-create-field">
+                                    <label class="form-label" for="soDienThoaiAdmin">Số điện thoại <span class="text-danger">*</span></label>
+                                    <input class="form-control" id="soDienThoaiAdmin" name="soDienThoaiAdmin" value="@ViewBag.AdminSoDienThoai" inputmode="numeric" maxlength="10" required />
+                                    <span class="text-danger">@Html.ValidationMessage("soDienThoaiAdmin")</span>
+                                </div>
+                                <div class="repair-create-field">
+                                    <label class="form-label">Email</label>
+                                    <input class="form-control" value="@ViewBag.AdminEmail" readonly />
+                                </div>
+                                <div class="repair-create-field">
+                                    <label class="form-label" for="viTriLamViecAdmin">Vị trí làm việc</label>
+                                    <input class="form-control" id="viTriLamViecAdmin" name="viTriLamViecAdmin" value="@ViewBag.AdminViTriLamViec" />
+                                </div>
+                            </div>
+                        }
                         <div class="repair-create-section-heading">
                             <div><h2 class="repair-create-section-title"><span class="repair-details-title-icon"><i class="bi bi-pc-display" aria-hidden="true"></i></span>Thông tin thiết bị</h2><p class="repair-create-section-description">Chọn thiết bị cần bảo trì hoặc sửa chữa.</p></div>
                         </div>

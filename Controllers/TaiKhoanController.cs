@@ -54,7 +54,7 @@ public class TaiKhoanController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("MaTaiKhoan,TenDangNhap,MatKhau,HoTen,Email,VaiTro,TrangThai")] TaiKhoan taikhoan)
+    public async Task<IActionResult> Create([Bind("TenDangNhap,MatKhau,HoTen,Email,VaiTro,TrangThai")] TaiKhoan taikhoan)
     {
         taikhoan.TenDangNhap = taikhoan.TenDangNhap?.Trim() ?? string.Empty;
         KiemTraVaiTroVaTrangThai(taikhoan);
@@ -77,6 +77,16 @@ public class TaiKhoanController : Controller
         {
             try
             {
+                // Tài khoản vai trò Kỹ thuật viên phải có hồ sơ KTV thì mới được phân công lịch
+                if (taikhoan.VaiTro == "Kỹ thuật viên")
+                {
+                    taikhoan.KyThuatVien = new KyThuatVien
+                    {
+                        HoTen = taikhoan.HoTen,
+                        Email = taikhoan.Email,
+                        TrangThai = "Hoạt động"
+                    };
+                }
                 _repository.Add(taikhoan);
                 await _repository.SaveChangesAsync();
                 TempData["Success"] = $"Đã thêm tài khoản \"{taikhoan.TenDangNhap}\".";
@@ -130,6 +140,16 @@ public class TaiKhoanController : Controller
             ModelState.AddModelError(nameof(taikhoan.VaiTro), "Tài khoản đã liên kết với hồ sơ kỹ thuật viên phải giữ vai trò Kỹ thuật viên.");
         }
 
+        // Đổi sang vai trò Kỹ thuật viên mà chưa có hồ sơ KTV -> tự tạo hồ sơ
+        if (taikhoan.VaiTro == "Kỹ thuật viên" && !laTaiKhoanKyThuatVien)
+        {
+            taikhoan.KyThuatVien = new KyThuatVien
+            {
+                HoTen = taikhoan.HoTen,
+                Email = taikhoan.Email,
+                TrangThai = "Hoạt động"
+            };
+        }
         // Tên đăng nhập không được trùng, loại trừ chính tài khoản đang sửa
         if (!string.IsNullOrEmpty(taikhoan.TenDangNhap))
         {
@@ -162,6 +182,11 @@ public class TaiKhoanController : Controller
             {
                 _repository.Update(taikhoan);
                 await _repository.SaveChangesAsync();
+                // Tài khoản đã có hồ sơ KTV: đồng bộ họ tên/email để màn lịch, tải công việc hiển thị đúng
+                if (laTaiKhoanKyThuatVien)
+                {
+                    await _repository.SyncTechnicianProfileAsync(taikhoan.MaTaiKhoan, taikhoan.HoTen, taikhoan.Email);
+                }
             }
             catch (DbUpdateConcurrencyException)
             {

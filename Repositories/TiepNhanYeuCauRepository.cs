@@ -24,6 +24,7 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Repositories
         {
             return _context.YeuCauSuaChua
                 .Include(y => y.NguoiYeuCau)
+                .Include(y => y.TaiKhoanTao)
                 .Include(y => y.ThietBi)
                     .ThenInclude(t => t.LoaiThietBi)
                 .AsNoTracking();
@@ -34,7 +35,8 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Repositories
         {
             return await _context.YeuCauSuaChua
                 .AsNoTracking()
-                .Include(y => y.NguoiYeuCau).ThenInclude(n => n.TaiKhoan)
+                .Include(y => y.NguoiYeuCau).ThenInclude(n => n!.TaiKhoan)
+                .Include(y => y.TaiKhoanTao)
                 .Include(y => y.ThietBi).ThenInclude(t => t.LoaiThietBi)
                 .FirstOrDefaultAsync(y => y.MaYeuCau == maYeuCau);
         }
@@ -43,7 +45,8 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Repositories
         {
             return await _context.YeuCauSuaChua
                 .AsNoTracking()
-                .Include(y => y.NguoiYeuCau).ThenInclude(n => n.TaiKhoan)
+                .Include(y => y.NguoiYeuCau).ThenInclude(n => n!.TaiKhoan)
+                .Include(y => y.TaiKhoanTao)
                 .Include(y => y.ThietBi).ThenInclude(t => t.LoaiThietBi)
                 .Include(y => y.LichSuaChuas).ThenInclude(l => l.KyThuatVien)
                 .Include(y => y.KetQuaSuaChua)
@@ -248,9 +251,15 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Repositories
                 var homNay = DateTime.Today;
                 q = q.Where(y =>
                     y.ThietBi != null && y.ThietBi.TrangThai == HangSoNghiepVu.TrangThaiThietBi.DangSuDung &&
-                    y.NguoiYeuCau != null && y.NguoiYeuCau.TrangThai == HangSoNghiepVu.TrangThaiHoatDong.HoatDong &&
-                    y.NguoiYeuCau.TaiKhoan != null &&
-                    y.NguoiYeuCau.TaiKhoan.TrangThai == HangSoNghiepVu.TrangThaiHoatDong.HoatDong &&
+                    // Có hồ sơ người yêu cầu: hồ sơ + tài khoản phải hoạt động.
+                    // Yêu cầu do Admin tạo hộ (không có hồ sơ): tài khoản người tạo phải hoạt động.
+                    ((y.NguoiYeuCau != null &&
+                      y.NguoiYeuCau.TrangThai == HangSoNghiepVu.TrangThaiHoatDong.HoatDong &&
+                      y.NguoiYeuCau.TaiKhoan != null &&
+                      y.NguoiYeuCau.TaiKhoan.TrangThai == HangSoNghiepVu.TrangThaiHoatDong.HoatDong) ||
+                     (y.NguoiYeuCau == null &&
+                      y.TaiKhoanTao != null &&
+                      y.TaiKhoanTao.TrangThai == HangSoNghiepVu.TrangThaiHoatDong.HoatDong)) &&
                     (y.LoaiYeuCau != HangSoNghiepVu.LoaiYeuCau.BaoHanh ||
                      (y.ThietBi.HanBaoHanh.HasValue && y.ThietBi.HanBaoHanh.Value >= homNay)));
             }

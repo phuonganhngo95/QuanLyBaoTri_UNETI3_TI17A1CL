@@ -26,8 +26,8 @@ public sealed class ThongKeRepository(AppDbContext context) : IThongKeRepository
         var completed = await (from r in context.YeuCauSuaChua.AsNoTracking() join d in context.ThietBi.AsNoTracking() on r.MaThietBi equals d.MaThietBi join t in context.LoaiThietBi.AsNoTracking() on d.MaLoaiThietBi equals t.MaLoaiThietBi where r.TrangThai == "Hoàn thành" && r.NgayGui.Year == selectedYear group r.MaYeuCau by new { t.MaLoaiThietBi } into g select new { g.Key.MaLoaiThietBi, Count = g.Count() }).ToListAsync();
         var lookup = completed.ToDictionary(x => x.MaLoaiThietBi, x => x.Count);
         model.CacNhom.Add(new ThongKeNhomViewModel { TieuDe = "6. Yêu cầu hoàn thành theo loại thiết bị", TenCotGiaTri = "Yêu cầu hoàn thành", KieuGiaTri = "so", DuLieu = types.Select(x => new ThongKeMucViewModel { Nhan = x.TenLoaiThietBi, GiaTri = lookup.TryGetValue(x.MaLoaiThietBi, out var c) ? c : 0 }).ToList() });
-        model.CacNhom.Add(await MonthlyAsync("7. Yêu cầu gửi theo tháng", "Số yêu cầu", context.YeuCauSuaChua.AsNoTracking().Where(y => y.NgayGui.Year == selectedYear).GroupBy(y => new { y.NgayGui.Year, y.NgayGui.Month }).Select(g => new MonthlyCount(g.Key.Year, g.Key.Month, g.Count()))));
-        model.CacNhom.Add(await MonthlyAsync("8. Lịch theo tháng hoạt động dự kiến (tháng bắt đầu; không gồm lịch hủy)", "Số lịch", context.LichSuaChua.AsNoTracking().Where(l => l.TrangThai != "Đã hủy" && l.ThoiGianBatDau.Year == selectedYear).GroupBy(l => new { l.ThoiGianBatDau.Year, l.ThoiGianBatDau.Month }).Select(g => new MonthlyCount(g.Key.Year, g.Key.Month, g.Count()))));
+        model.CacNhom.Add(await MonthlyAsync(selectedYear, "7. Yêu cầu gửi theo tháng", "Số yêu cầu", context.YeuCauSuaChua.AsNoTracking().Where(y => y.NgayGui.Year == selectedYear).GroupBy(y => new { y.NgayGui.Year, y.NgayGui.Month }).Select(g => new MonthlyCount(g.Key.Year, g.Key.Month, g.Count()))));
+        model.CacNhom.Add(await MonthlyAsync(selectedYear, "8. Lịch theo tháng hoạt động dự kiến (tháng bắt đầu; không gồm lịch hủy)", "Số lịch", context.LichSuaChua.AsNoTracking().Where(l => l.TrangThai != "Đã hủy" && l.ThoiGianBatDau.Year == selectedYear).GroupBy(l => new { l.ThoiGianBatDau.Year, l.ThoiGianBatDau.Month }).Select(g => new MonthlyCount(g.Key.Year, g.Key.Month, g.Count()))));
         var costs = await (from r in context.KetQuaSuaChua.AsNoTracking() join q in context.YeuCauSuaChua.AsNoTracking() on r.MaYeuCau equals q.MaYeuCau join d in context.ThietBi.AsNoTracking() on q.MaThietBi equals d.MaThietBi where q.NgayGui.Year == selectedYear group new { d.MaLoaiThietBi, r.ChiPhiLinhKien, r.ChiPhiNhanCong } by d.MaLoaiThietBi into g select new { MaLoaiThietBi = g.Key, Total = g.Sum(x => x.ChiPhiLinhKien + x.ChiPhiNhanCong) }).ToListAsync();
         var costLookup = costs.ToDictionary(x => x.MaLoaiThietBi, x => x.Total);
         model.CacNhom.Add(new ThongKeNhomViewModel { TieuDe = "9. Chi phí sửa chữa theo loại thiết bị", TenCotGiaTri = "Tổng chi phí", KieuGiaTri = "tien", DuLieu = types.Select(x => new ThongKeMucViewModel { Nhan = x.TenLoaiThietBi, GiaTri = costLookup.TryGetValue(x.MaLoaiThietBi, out var c) ? c : 0 }).ToList() });
@@ -40,10 +40,9 @@ public sealed class ThongKeRepository(AppDbContext context) : IThongKeRepository
     }
 
     private static async Task<ThongKeNhomViewModel> GroupAsync(string title, string label, IQueryable<ThongKeMucViewModel> query) => new() { TieuDe = title, TenCotGiaTri = label, DuLieu = await query.ToListAsync() };
-    private static async Task<ThongKeNhomViewModel> MonthlyAsync(string title, string label, IQueryable<MonthlyCount> query)
+    private static async Task<ThongKeNhomViewModel> MonthlyAsync(int year, string title, string label, IQueryable<MonthlyCount> query)
     {
         var rows = await query.ToListAsync();
-        var year = rows.FirstOrDefault()?.Year ?? DateTime.Now.Year;
         return new ThongKeNhomViewModel
         {
             TieuDe = title,

@@ -1,7 +1,6 @@
 //Họ và tên : Đinh Xuân Hoàng
 //Mã sinh viên : 23103100297
 //Nội dung thực hiện : Module 2 - Controller thiết bị
-using Humanizer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -260,7 +259,7 @@ public class ThietBiController : Controller
     [PhanQuyen("Admin", "Điều phối kỹ thuật")]
     public async Task<IActionResult> Create()
     {
-        await NapDanhSachLoaiThietBi();
+        await NapDanhSachLoaiThietBi(null, chiLayDangSuDung: true);
         await NapDanhSachGoiYAsync();
 
         return View();
@@ -277,21 +276,33 @@ public class ThietBiController : Controller
           "HanBaoHanh,DonViQuanLy,ViTriLapDat,MoTaThongSo,GhiChu,TrangThai")]
     ThietBi thietbi)
     {
-        if (await _context.ThietBi.AnyAsync(t => t.SoSeri == thietbi.SoSeri))
+        thietbi.SoSeri = thietbi.SoSeri?.Trim() ?? string.Empty;
+        if (!string.IsNullOrEmpty(thietbi.SoSeri) &&
+            await _context.ThietBi.AnyAsync(t => t.SoSeri == thietbi.SoSeri))
         {
             ModelState.AddModelError(nameof(thietbi.SoSeri),
                 "Số seri này đã tồn tại. Vui lòng nhập số seri khác.");
         }
+        // Chỉ cho chọn loại thiết bị đang sử dụng
+        if (!await _context.LoaiThietBi.AnyAsync(l => l.MaLoaiThietBi == thietbi.MaLoaiThietBi && l.TrangThai == "Đang sử dụng"))
+        {
+            ModelState.AddModelError(nameof(thietbi.MaLoaiThietBi), "Vui lòng chọn loại thiết bị đang sử dụng.");
+        }
         if (ModelState.IsValid)
         {
-            _context.Add(thietbi);
-            await _context.SaveChangesAsync();
-
-            TempData["Success"] = "Thêm thiết bị thành công.";
-
-            return RedirectToAction(nameof(Index));
+            try
+            {
+                _context.Add(thietbi);
+                await _context.SaveChangesAsync();
+                TempData["Success"] = "Thêm thiết bị thành công.";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError(nameof(thietbi.SoSeri), "Không thể lưu thiết bị. Số seri có thể đã được sử dụng.");
+            }
         }
-        await NapDanhSachLoaiThietBi(thietbi.MaLoaiThietBi);
+        await NapDanhSachLoaiThietBi(thietbi.MaLoaiThietBi, chiLayDangSuDung: true);
         await NapDanhSachGoiYAsync();
         return View(thietbi);
     }
@@ -343,9 +354,9 @@ public class ThietBiController : Controller
             // Kiểm tra nghiệp vụ trạng thái thiết bị khi chuyển sang Ngừng sử dụng hoặc Đã thanh lý
             if (thietbi.TrangThai == "Ngừng sử dụng" || thietbi.TrangThai == "Đã thanh lý")
             {
+                var dangXuLy = QuanLyBaoTri_UNETI3_TI17A1CL.Constants.HangSoNghiepVu.TrangThaiYeuCau.DangXuLy;
                 var coYeuCauDangXuLy = await _context.YeuCauSuaChua
-                    .AnyAsync(y => y.MaThietBi == thietbi.MaThietBi
-                    && (y.TrangThai == "Chờ tiếp nhận" || y.TrangThai == "Đã tiếp nhận"));
+                    .AnyAsync(y => y.MaThietBi == thietbi.MaThietBi && dangXuLy.Contains(y.TrangThai));
 
                 if (coYeuCauDangXuLy)
                 {
