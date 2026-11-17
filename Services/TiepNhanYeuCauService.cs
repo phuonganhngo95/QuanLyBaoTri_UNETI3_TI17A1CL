@@ -105,18 +105,28 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Services
             var soLanTheoThietBi = await _repository.CountSoLanSuaThanhCongTheoThietBiAsync(
                 pagedData.Select(y => y.MaThietBi), MocBaoCao12Thang());
 
-            filter.DanhSachYeuCau = pagedData.Select(item => new YeuCauSuaChuaItemViewModel
+            filter.DanhSachYeuCau = pagedData.Select(item =>
             {
-                MaYeuCau = item.MaYeuCau,
-                HoTenNguoiYeuCau = item.NguoiYeuCau.HoTen,
-                TenThietBi = item.ThietBi.TenThietBi,
-                TenLoaiThietBi = item.ThietBi.LoaiThietBi?.TenLoaiThietBi ?? string.Empty,
-                LoaiYeuCau = item.LoaiYeuCau,
-                MucDoUuTien = item.MucDoUuTien,
-                NgayGui = item.NgayGui,
-                TrangThai = item.TrangThai,
-                IsBaoHanhHopLe = item.LoaiYeuCau != HangSoNghiepVu.LoaiYeuCau.BaoHanh || ConBaoHanh(item.ThietBi.HanBaoHanh),
-                SoLanSuaTrong12Thang = soLanTheoThietBi.TryGetValue(item.MaThietBi, out var n) ? n : 0
+                if (item.ThietBi is null)
+                {
+                    throw new InvalidOperationException(
+                        $"Yêu cầu sửa chữa #{item.MaYeuCau} tham chiếu đến thiết bị #{item.MaThietBi} không tồn tại.");
+                }
+
+                var thietBi = item.ThietBi;
+                return new YeuCauSuaChuaItemViewModel
+                {
+                    MaYeuCau = item.MaYeuCau,
+                    HoTenNguoiYeuCau = item.NguoiYeuCau?.HoTen ?? "Không xác định",
+                    TenThietBi = thietBi.TenThietBi,
+                    TenLoaiThietBi = thietBi.LoaiThietBi?.TenLoaiThietBi ?? string.Empty,
+                    LoaiYeuCau = item.LoaiYeuCau,
+                    MucDoUuTien = item.MucDoUuTien,
+                    NgayGui = item.NgayGui,
+                    TrangThai = item.TrangThai,
+                    IsBaoHanhHopLe = item.LoaiYeuCau != HangSoNghiepVu.LoaiYeuCau.BaoHanh || ConBaoHanh(thietBi.HanBaoHanh),
+                    SoLanSuaTrong12Thang = soLanTheoThietBi.TryGetValue(item.MaThietBi, out var n) ? n : 0
+                };
             }).ToList();
 
             filter.DanhSachLoaiThietBi = includeDanhSachLoaiThietBi
