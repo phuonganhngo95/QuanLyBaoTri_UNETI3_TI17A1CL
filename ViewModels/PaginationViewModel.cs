@@ -9,4 +9,5 @@ public sealed class PaginationViewModel
     public string Action { get; init; } = "Index";
     public string Controller { get; init; } = "";
     public string? Sort { get; init; }
+    public string? Status { get; init; }
 }

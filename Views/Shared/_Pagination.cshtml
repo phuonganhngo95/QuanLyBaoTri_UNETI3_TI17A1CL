@@ -25,11 +25,11 @@
             <ul class="pagination pagination-sm qt-pagination mb-0">
                 @if (compactPagination)
                 {
-                    <li class="page-item @(Model.CurrentPage <= 1 ? "disabled" : "")"><a class="page-link" aria-label="Trang đầu" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="1" asp-route-sort="@Model.Sort">«</a></li>
-                    <li class="page-item @(Model.CurrentPage <= 1 ? "disabled" : "")"><a class="page-link" aria-label="Trang trước" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="@(Math.Max(1, Model.CurrentPage - 1))" asp-route-sort="@Model.Sort">‹ Trước</a></li>
+                    <li class="page-item @(Model.CurrentPage <= 1 ? "disabled" : "")"><a class="page-link" aria-label="Trang đầu" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="1" asp-route-sort="@Model.Sort" asp-route-status="@Model.Status">«</a></li>
+                    <li class="page-item @(Model.CurrentPage <= 1 ? "disabled" : "")"><a class="page-link" aria-label="Trang trước" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="@(Math.Max(1, Model.CurrentPage - 1))" asp-route-sort="@Model.Sort" asp-route-status="@Model.Status">‹ Trước</a></li>
                     @if (start > 1)
                     {
-                        <li class="page-item"><a class="page-link" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="1" asp-route-sort="@Model.Sort">1</a></li>
+                        <li class="page-item"><a class="page-link" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="1" asp-route-sort="@Model.Sort" asp-route-status="@Model.Status">1</a></li>
                         @if (start > 2)
                         {
                             <li class="page-item disabled"><span class="page-link" aria-hidden="true">...</span></li>
@@ -37,25 +37,25 @@
                     }
                     @for (var pageNumber = start; pageNumber <= end; pageNumber++)
                     {
-                        <li class="page-item @(pageNumber == Model.CurrentPage ? "active" : "")"><a class="page-link" aria-current="@(pageNumber == Model.CurrentPage ? "page" : null)" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="@pageNumber" asp-route-sort="@Model.Sort">@pageNumber</a></li>
+                        <li class="page-item @(pageNumber == Model.CurrentPage ? "active" : "")"><a class="page-link" aria-current="@(pageNumber == Model.CurrentPage ? "page" : null)" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="@pageNumber" asp-route-sort="@Model.Sort" asp-route-status="@Model.Status">@pageNumber</a></li>
                     }
                     @if (end < totalPages)
                     {
                         <li class="page-item disabled"><span class="page-link" aria-hidden="true">...</span></li>
                     }
-                    <li class="page-item @(Model.CurrentPage >= totalPages ? "disabled" : "")"><a class="page-link" aria-label="Trang sau" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="@(Math.Min(totalPages, Model.CurrentPage + 1))" asp-route-sort="@Model.Sort">Sau ›</a></li>
-                    <li class="page-item @(Model.CurrentPage >= totalPages ? "disabled" : "")"><a class="page-link" aria-label="Trang cuối" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="@totalPages" asp-route-sort="@Model.Sort">»</a></li>
+                    <li class="page-item @(Model.CurrentPage >= totalPages ? "disabled" : "")"><a class="page-link" aria-label="Trang sau" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="@(Math.Min(totalPages, Model.CurrentPage + 1))" asp-route-sort="@Model.Sort" asp-route-status="@Model.Status">Sau ›</a></li>
+                    <li class="page-item @(Model.CurrentPage >= totalPages ? "disabled" : "")"><a class="page-link" aria-label="Trang cuối" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="@totalPages" asp-route-sort="@Model.Sort" asp-route-status="@Model.Status">»</a></li>
                 }
                 else
                 {
-                    <li class="page-item @(Model.CurrentPage <= 1 ? "disabled" : "")"><a class="page-link" aria-label="Trang đầu" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="1" asp-route-sort="@Model.Sort">Đầu</a></li>
-                    <li class="page-item @(Model.CurrentPage <= 1 ? "disabled" : "")"><a class="page-link" aria-label="Trang trước" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="@(Math.Max(1, Model.CurrentPage - 1))" asp-route-sort="@Model.Sort">Trước</a></li>
+                    <li class="page-item @(Model.CurrentPage <= 1 ? "disabled" : "")"><a class="page-link" aria-label="Trang đầu" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="1" asp-route-sort="@Model.Sort" asp-route-status="@Model.Status">Đầu</a></li>
+                    <li class="page-item @(Model.CurrentPage <= 1 ? "disabled" : "")"><a class="page-link" aria-label="Trang trước" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="@(Math.Max(1, Model.CurrentPage - 1))" asp-route-sort="@Model.Sort" asp-route-status="@Model.Status">Trước</a></li>
                     @for (var pageNumber = start; pageNumber <= end; pageNumber++)
                     {
-                        <li class="page-item @(pageNumber == Model.CurrentPage ? "active" : "")"><a class="page-link" aria-current="@(pageNumber == Model.CurrentPage ? "page" : null)" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="@pageNumber" asp-route-sort="@Model.Sort">@pageNumber</a></li>
+                        <li class="page-item @(pageNumber == Model.CurrentPage ? "active" : "")"><a class="page-link" aria-current="@(pageNumber == Model.CurrentPage ? "page" : null)" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="@pageNumber" asp-route-sort="@Model.Sort" asp-route-status="@Model.Status">@pageNumber</a></li>
                     }
-                    <li class="page-item @(Model.CurrentPage >= totalPages ? "disabled" : "")"><a class="page-link" aria-label="Trang sau" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="@(Math.Min(totalPages, Model.CurrentPage + 1))" asp-route-sort="@Model.Sort">Sau</a></li>
-                    <li class="page-item @(Model.CurrentPage >= totalPages ? "disabled" : "")"><a class="page-link" aria-label="Trang cuối" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="@totalPages" asp-route-sort="@Model.Sort">Cuối</a></li>
+                    <li class="page-item @(Model.CurrentPage >= totalPages ? "disabled" : "")"><a class="page-link" aria-label="Trang sau" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="@(Math.Min(totalPages, Model.CurrentPage + 1))" asp-route-sort="@Model.Sort" asp-route-status="@Model.Status">Sau</a></li>
+                    <li class="page-item @(Model.CurrentPage >= totalPages ? "disabled" : "")"><a class="page-link" aria-label="Trang cuối" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="@totalPages" asp-route-sort="@Model.Sort" asp-route-status="@Model.Status">Cuối</a></li>
                 }
             </ul>
         </nav>

@@ -14,7 +14,7 @@ public sealed class LichSuaChuaRepository(AppDbContext context) : ILichSuaChuaRe
 
     public IQueryable<YeuCauSuaChua> YeuCauQuery() => context.YeuCauSuaChua;
     public IQueryable<KyThuatVien> KyThuatVienQuery() => context.KyThuatVien;
-    public async Task<PaginatedViewModel<LichSuaChua>> GetPagedAsync(string? role, int? accountId, int page)
+    public async Task<PaginatedViewModel<LichSuaChua>> GetPagedAsync(string? role, int? accountId, int page, string? status = null, string sort = "newest")
     {
         var query = Query();
         if (role == "Kỹ thuật viên")
@@ -22,8 +22,14 @@ public sealed class LichSuaChuaRepository(AppDbContext context) : ILichSuaChuaRe
         else if (role is not ("Admin" or "Điều phối kỹ thuật"))
             query = query.Where(l => l.YeuCauSuaChua!.NguoiYeuCau.MaTaiKhoan == accountId);
 
+        if (status is "Đã lên lịch" or "Đã hoàn thành" or "Đã hủy")
+            query = query.Where(l => l.TrangThai == status);
+
         var total = await query.CountAsync();
-        var items = await query.OrderByDescending(l => l.ThoiGianBatDau)
+        var orderedQuery = sort == "oldest"
+            ? query.OrderBy(l => l.ThoiGianBatDau)
+            : query.OrderByDescending(l => l.ThoiGianBatDau);
+        var items = await orderedQuery
             .Skip((page - 1) * 6).Take(6).ToListAsync();
         return new PaginatedViewModel<LichSuaChua>
         {

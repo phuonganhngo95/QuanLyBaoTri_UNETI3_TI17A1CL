@@ -2,6 +2,8 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels
 {
     public class DashboardViewModel
     {
+        public string UserName { get; set; } = string.Empty;
+        public string UserRole { get; set; } = string.Empty;
         public int TongLoaiThietBi { get; set; }
         public int TongThietBi { get; set; }
         public int ThietBiDangSuDung { get; set; }
@@ -21,6 +23,34 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels
         public List<DashboardRequestStatusViewModel> RequestStatuses { get; set; } = new();
         public string? SearchQuery { get; set; }
         public List<DashboardSearchResultViewModel> SearchResults { get; set; } = new();
+        public int KtvTongLich { get; set; }
+        public int KtvLichChoThucHien { get; set; }
+        public int KtvKetQuaChoXacNhan { get; set; }
+        public int KtvLichDaHoanThanh { get; set; }
+        public List<DashboardTechnicianScheduleViewModel> KtvLichSapToi { get; set; } = new();
+        public List<DashboardTechnicianActivityViewModel> KtvHoatDongGanDay { get; set; } = new();
+    }
+
+    public class DashboardTechnicianScheduleViewModel
+    {
+        public int MaLich { get; set; }
+        public int MaYeuCau { get; set; }
+        public string TenThietBi { get; set; } = string.Empty;
+        public DateTime ThoiGianBatDau { get; set; }
+        public DateTime ThoiGianKetThuc { get; set; }
+        public string TrangThai { get; set; } = string.Empty;
+        public string? DiaDiem { get; set; }
+    }
+
+    public class DashboardTechnicianActivityViewModel
+    {
+        public string TieuDe { get; set; } = string.Empty;
+        public string MoTa { get; set; } = string.Empty;
+        public DateTime ThoiGian { get; set; }
+        public string Icon { get; set; } = "bi-clock-history";
+        public int MaLich { get; set; }
+        public int MaKetQua { get; set; }
+        public int MaYeuCau { get; set; }
     }
 
     public class DashboardRequestStatusViewModel

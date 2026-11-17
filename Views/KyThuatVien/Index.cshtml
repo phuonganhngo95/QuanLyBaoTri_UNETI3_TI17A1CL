@@ -15,6 +15,25 @@
         <span class="schedule-status status-completed">@Model.KyThuatVien.TrangThai</span>
     </header>
 
+    <form class="schedule-filter-toolbar" method="get" asp-controller="LichSuaChua" asp-action="Index">
+        <div class="schedule-filter-field">
+            <label for="schedule-status-filter"><i class="bi bi-funnel me-1" aria-hidden="true"></i>Trạng thái</label>
+            <select id="schedule-status-filter" name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="" selected="@(ViewBag.ScheduleStatus is null)">Tất cả trạng thái</option>
+                <option value="Đã lên lịch" selected="@(ViewBag.ScheduleStatus == "Đã lên lịch")">Đã lên lịch</option>
+                <option value="Đã hoàn thành" selected="@(ViewBag.ScheduleStatus == "Đã hoàn thành")">Đã hoàn thành</option>
+                <option value="Đã hủy" selected="@(ViewBag.ScheduleStatus == "Đã hủy")">Đã hủy</option>
+            </select>
+        </div>
+        <div class="schedule-filter-field">
+            <label for="schedule-sort-filter"><i class="bi bi-sort-down me-1" aria-hidden="true"></i>Sắp xếp</label>
+            <select id="schedule-sort-filter" name="sort" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="newest" selected="@(ViewBag.ScheduleSort != "oldest")">Mới nhất trước</option>
+                <option value="oldest" selected="@(ViewBag.ScheduleSort == "oldest")">Cũ nhất trước</option>
+            </select>
+        </div>
+    </form>
+
     @if (TempData["SuccessMessage"] is string success)
     {
         <div class="schedule-alerts alert alert-success" role="alert">@success</div>
@@ -110,7 +129,9 @@
             TotalRecords = Model.TotalRecords,
             TotalPages = Model.TotalPages,
             Action = "Index",
-            Controller = "LichSuaChua"
+            Controller = "LichSuaChua",
+            Sort = ViewBag.ScheduleSort as string,
+            Status = ViewBag.ScheduleStatus as string
         })
     </section>
 </main>

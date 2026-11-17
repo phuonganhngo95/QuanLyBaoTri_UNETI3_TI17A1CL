@@ -5,14 +5,16 @@ using QuanLyBaoTri_UNETI3_TI17A1CL.ViewModels;
 
 public class DashboardController(IDashboardService service) : Controller
 {
-    [PhanQuyen("Admin", "Điều phối kỹ thuật")]
+    [PhanQuyen("Admin", "Điều phối kỹ thuật", "Kỹ thuật viên")]
     public async Task<IActionResult> Index(int? year, int? month, string? query)
     {
         var role = HttpContext.Session.GetString("VaiTro");
-        if (role is not ("Admin" or "Điều phối kỹ thuật")) return StatusCode(403);
+        if (role is not ("Admin" or "Điều phối kỹ thuật" or "Kỹ thuật viên")) return StatusCode(403);
+        var accountId = HttpContext.Session.GetInt32("MaTaiKhoan");
+        if (accountId is null) return StatusCode(403);
         var now = DateTime.Now;
         if (!service.IsValidPeriod(year, month, now)) return BadRequest("Kỳ báo cáo không hợp lệ.");
-        var model = await service.GetDashboardAsync(year ?? now.Year, month ?? now.Month, query, role);
+        var model = await service.GetDashboardAsync(year ?? now.Year, month ?? now.Month, query, role, accountId, HttpContext.Session.GetString("HoTen") ?? string.Empty);
         return View(model);
     }
 

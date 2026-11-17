@@ -78,7 +78,9 @@ namespace QuanLyBaoTri_UNETI3_TI17A1CL.Controllers
                 taiKhoan.VaiTro
             );
 
-            return RedirectToAction("Index", "Home");
+            return taiKhoan.VaiTro is "Admin" or "Điều phối kỹ thuật" or "Kỹ thuật viên"
+                ? RedirectToAction("Index", "Dashboard")
+                : RedirectToAction("Index", "Home");
         }
 
         [HttpPost]

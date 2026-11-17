@@ -9,7 +9,7 @@ public interface ILichSuaChuaRepository
     IQueryable<LichSuaChua> Query();
     IQueryable<YeuCauSuaChua> YeuCauQuery();
     IQueryable<KyThuatVien> KyThuatVienQuery();
-    Task<PaginatedViewModel<LichSuaChua>> GetPagedAsync(string? role, int? accountId, int page);
+    Task<PaginatedViewModel<LichSuaChua>> GetPagedAsync(string? role, int? accountId, int page, string? status = null, string sort = "newest");
     Task<KyThuatVien?> GetTechnicianByAccountAsync(int accountId);
     Task<LichSuaChua?> FindAsync(int id);
     Task<LichSuaChua?> GetWithRequestAsync(int id);

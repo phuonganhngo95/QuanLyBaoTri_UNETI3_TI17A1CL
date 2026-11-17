@@ -68,10 +68,14 @@ public class LichSuaChuaController : Controller
             (x.MaKyThuatVien == lich.MaKyThuatVien || x.YeuCauSuaChua!.MaThietBi == maThietBi));
 
     [PhanQuyen("Admin", "Điều phối kỹ thuật", "Kỹ thuật viên", "Người dùng")]
-    public async Task<IActionResult> Index(int page = 1)
+    public async Task<IActionResult> Index(int page = 1, string? status = null, string sort = "newest")
     {
+        status = status is "Đã lên lịch" or "Đã hoàn thành" or "Đã hủy" ? status : null;
+        sort = sort == "oldest" ? "oldest" : "newest";
         ViewBag.CoQuyenQuanLy = CoQuyenQuanLy;
         ViewBag.LaKyThuatVien = VaiTro == "Kỹ thuật viên";
+        ViewBag.ScheduleStatus = status;
+        ViewBag.ScheduleSort = sort;
 
         if (VaiTro == "Kỹ thuật viên")
         {
@@ -80,8 +84,11 @@ public class LichSuaChuaController : Controller
 
             var kyThuatVien = await _service.GetTechnicianByAccountAsync(maTaiKhoan.Value);
             if (kyThuatVien == null) return NotFound("Tài khoản chưa được liên kết với hồ sơ kỹ thuật viên.");
-            var paged = await _service.GetSchedulesAsync(VaiTro, maTaiKhoan, page);
+            var paged = await _service.GetSchedulesAsync(VaiTro, maTaiKhoan, page, status, sort);
 
+            ViewBag.CurrentPage = paged.CurrentPage;
+            ViewBag.TotalRecords = paged.TotalRecords;
+            ViewBag.TotalPages = paged.TotalPages;
             return View("~/Views/KyThuatVien/Index.cshtml", new KyThuatVienViewModel
             {
                 KyThuatVien = kyThuatVien,
@@ -90,7 +97,7 @@ public class LichSuaChuaController : Controller
                 TotalRecords = paged.TotalRecords
             });
         }
-        var result = await _service.GetSchedulesAsync(VaiTro, HttpContext.Session.GetInt32("MaTaiKhoan"), page);
+        var result = await _service.GetSchedulesAsync(VaiTro, HttpContext.Session.GetInt32("MaTaiKhoan"), page, status, sort);
         ViewBag.CurrentPage = result.CurrentPage;
         ViewBag.TotalRecords = result.TotalRecords;
         ViewBag.TotalPages = result.TotalPages;
@@ -235,11 +242,18 @@ public class LichSuaChuaController : Controller
     {
         var schedule = await _context.LichSuaChua.Include(l => l.YeuCauSuaChua).ThenInclude(y => y!.ThietBi)
             .FirstOrDefaultAsync(l => l.MaLich == id);
-        if (schedule == null) return NotFound();
+        if (schedule == null)
+        {
+            TempData["ErrorMessage"] = "Không tìm thấy lịch sửa chữa cần hủy.";
+            return RedirectToAction(nameof(Index));
+        }
         var request = schedule.YeuCauSuaChua;
         var hasResult = request != null && await _context.KetQuaSuaChua.AnyAsync(k => k.MaYeuCau == request.MaYeuCau);
         if (schedule.TrangThai != "Đã lên lịch" || request == null || request.TrangThai != "Chờ sửa chữa" || hasResult)
-            return BadRequest("Không thể hủy lịch đã hoàn thành hoặc đã ghi nhận kết quả.");
+        {
+            TempData["ErrorMessage"] = "Không thể hủy lịch đã hoàn thành hoặc đã ghi nhận kết quả.";
+            return RedirectToAction(nameof(Index));
+        }
 
         await using var transaction = await _context.Database.BeginTransactionAsync();
         schedule.TrangThai = "Đã hủy";

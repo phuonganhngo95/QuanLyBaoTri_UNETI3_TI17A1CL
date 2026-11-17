@@ -2,19 +2,29 @@
 
 @{
     ViewData["Title"] = "Dashboard";
-    var metrics = new (string Ten, decimal GiaTri, string DonVi, string Icon)[]
-    {
-        ("Tổng loại thiết bị", Model.TongLoaiThietBi, "loại", "bi-boxes"),
-        ("Tổng thiết bị", Model.TongThietBi, "thiết bị", "bi-pc-display"),
-        ("Thiết bị đang sử dụng", Model.ThietBiDangSuDung, "thiết bị", "bi-check-circle"),
-        ("Tổng người yêu cầu", Model.TongNguoiYeuCau, "người", "bi-people"),
-        ("Tổng yêu cầu sửa chữa", Model.TongYeuCau, "yêu cầu", "bi-clipboard-check"),
-        ("Chờ tiếp nhận", Model.YeuCauChoTiepNhan, "yêu cầu", "bi-hourglass-split"),
-        ("Đã tiếp nhận", Model.YeuCauDaTiepNhan, "yêu cầu", "bi-inbox"),
-        ("Lịch sửa chữa sắp tới", Model.LichSapToi, "lịch", "bi-calendar-event"),
-        ("Yêu cầu đã hoàn thành", Model.YeuCauHoanThanh, "yêu cầu", "bi-check2-circle"),
-        ("Chi phí sửa chữa tháng này", Model.ChiPhiThangNay, "₫", "bi-currency-exchange")
-    };
+    var isKtv = Model.UserRole == "Kỹ thuật viên";
+    var metrics = isKtv
+        ? new (string Ten, decimal GiaTri, string DonVi, string Icon)[]
+        {
+            ("Tổng lịch được giao", Model.KtvTongLich, "lịch", "bi-calendar-check"),
+            ("Chờ thực hiện", Model.KtvLichChoThucHien, "lịch", "bi-hourglass-split"),
+            ("Kết quả chờ xác nhận", Model.KtvKetQuaChoXacNhan, "kết quả", "bi-clipboard-check"),
+            ("Lịch đã hoàn thành", Model.KtvLichDaHoanThanh, "lịch", "bi-check2-circle"),
+            ("Yêu cầu phụ trách", Model.RequestStatuses.Sum(x => x.Count), "yêu cầu", "bi-tools")
+        }
+        : new (string Ten, decimal GiaTri, string DonVi, string Icon)[]
+        {
+            ("Tổng loại thiết bị", Model.TongLoaiThietBi, "loại", "bi-boxes"),
+            ("Tổng thiết bị", Model.TongThietBi, "thiết bị", "bi-pc-display"),
+            ("Thiết bị đang sử dụng", Model.ThietBiDangSuDung, "thiết bị", "bi-check-circle"),
+            ("Tổng người yêu cầu", Model.TongNguoiYeuCau, "người", "bi-people"),
+            ("Tổng yêu cầu sửa chữa", Model.TongYeuCau, "yêu cầu", "bi-clipboard-check"),
+            ("Chờ tiếp nhận", Model.YeuCauChoTiepNhan, "yêu cầu", "bi-hourglass-split"),
+            ("Đã tiếp nhận", Model.YeuCauDaTiepNhan, "yêu cầu", "bi-inbox"),
+            ("Lịch sửa chữa sắp tới", Model.LichSapToi, "lịch", "bi-calendar-event"),
+            ("Yêu cầu đã hoàn thành", Model.YeuCauHoanThanh, "yêu cầu", "bi-check2-circle"),
+            ("Chi phí sửa chữa tháng này", Model.ChiPhiThangNay, "₫", "bi-currency-exchange")
+        };
 }
 
 @if (Model.SearchResults.Count > 0)
@@ -68,6 +78,16 @@
     .dash-status-legend li { align-items: flex-start; color: #334155; display: flex; font-size: .88rem; gap: .5rem; margin: .45rem 0; }
     .dash-legend-swatch { border-radius: 3px; flex: 0 0 12px; height: 12px; margin-top: .2rem; }
     .dash-empty { color: var(--qt-muted); font-size: .85rem; margin: .5rem 0 0; }
+    .dash-ktv-panel { background: #fff; border: 1px solid #dbe3ef; border-radius: 12px; box-shadow: 0 2px 8px rgba(31, 41, 55, .07); height: auto; padding: 1rem; }
+    .dash-ktv-chart-stack { display: flex; flex-direction: column; gap: 1rem; }
+    .dash-ktv-chart-stack .dash-chart-panel { height: auto; }
+    .dash-ktv-title { color: #172b4d; font-size: 1.05rem; font-weight: 700; margin: 0; }
+    .dash-ktv-table { min-width: 620px; }
+    .dash-ktv-table th { background: #f5f8fd; color: #49658e; font-size: .78rem; font-weight: 700; text-transform: uppercase; }
+    .dash-ktv-table td { color: #334155; font-size: .88rem; vertical-align: middle; }
+    .dash-ktv-table td, .dash-ktv-table th { border-color: #e8eef7; padding: .65rem .6rem; }
+    .dash-ktv-scroll { overflow-x: auto; }
+    .dash-ktv-empty { align-items: center; display: flex; justify-content: center; min-height: 76px; padding: .35rem 0; text-align: center; }
 
     @@media (max-width: 1199.98px) {
         .dash-metrics-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -91,24 +111,27 @@
 </style>
 
 <div class="dash-page">
-    <section class="dash-panel dash-search" aria-label="Tìm kiếm thiết bị và loại thiết bị">
-        <form id="dash-search-form" method="get" action="@Url.Action("Index", "Dashboard")" autocomplete="off">
-            <input type="hidden" name="year" value="@Model.SelectedYear" />
-            <input type="hidden" name="month" value="@Model.SelectedMonth" />
-            <div class="dash-search-wrap">
-                <div class="input-group">
-                    <span class="input-group-text bg-white dash-search-icon"><i class="bi bi-search" aria-hidden="true"></i></span>
-                    <input id="dash-search-input" name="query" type="search" class="form-control dash-search-control" placeholder="Tìm theo tên thiết bị, số seri hoặc loại thiết bị..." aria-label="Tìm kiếm thiết bị và loại thiết bị" aria-autocomplete="list" aria-controls="dash-search-results" aria-expanded="false" aria-activedescendant="" value="@Model.SearchQuery" />
-                    <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+    @if (!isKtv)
+    {
+        <section class="dash-panel dash-search" aria-label="Tìm kiếm thiết bị và loại thiết bị">
+            <form id="dash-search-form" method="get" action="@Url.Action("Index", "Dashboard")" autocomplete="off">
+                <input type="hidden" name="year" value="@Model.SelectedYear" />
+                <input type="hidden" name="month" value="@Model.SelectedMonth" />
+                <div class="dash-search-wrap">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white dash-search-icon"><i class="bi bi-search" aria-hidden="true"></i></span>
+                        <input id="dash-search-input" name="query" type="search" class="form-control dash-search-control" placeholder="Tìm theo tên thiết bị, số seri hoặc loại thiết bị..." aria-label="Tìm kiếm thiết bị và loại thiết bị" aria-autocomplete="list" aria-controls="dash-search-results" aria-expanded="false" aria-activedescendant="" value="@Model.SearchQuery" />
+                        <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+                    </div>
+                    <div id="dash-search-results" class="dash-search-results" role="listbox" aria-label="Gợi ý tìm kiếm" aria-live="polite"></div>
                 </div>
-                <div id="dash-search-results" class="dash-search-results" role="listbox" aria-label="Gợi ý tìm kiếm" aria-live="polite"></div>
-            </div>
-        </form>
-        @if (!string.IsNullOrWhiteSpace(Model.SearchQuery) && Model.SearchResults.Count == 0)
-        {
-            <div class="dash-search-message" role="status">Không tìm thấy kết quả cho “@Model.SearchQuery”.</div>
-        }
-    </section>
+            </form>
+            @if (!string.IsNullOrWhiteSpace(Model.SearchQuery) && Model.SearchResults.Count == 0)
+            {
+                <div class="dash-search-message" role="status">Không tìm thấy kết quả cho “@Model.SearchQuery”.</div>
+            }
+        </section>
+    }
 
     <section aria-label="10 chỉ số Dashboard">
         <div class="dash-metrics-grid">
@@ -152,15 +175,51 @@
             </article>
         </div>
         <div class="col-12 col-xl-4">
-            <article class="dash-chart-panel">
-                <h2 class="dash-chart-title">Yêu cầu sửa chữa theo trạng thái</h2>
-                <p id="dash-donut-caption" class="dash-chart-caption">Trạng thái yêu cầu được gửi trong năm @Model.SelectedYear</p>
-                <div class="dash-donut-wrap">
-                    <svg id="dash-status-chart" class="dash-donut" viewBox="0 0 240 240" role="img" aria-label="Biểu đồ vòng trạng thái yêu cầu sửa chữa"></svg>
-                    <ul id="dash-status-legend" class="dash-status-legend" aria-label="Chú giải trạng thái"></ul>
-                </div>
-                <p id="dash-year-empty" class="dash-empty" hidden>Năm này chưa có yêu cầu.</p>
-            </article>
+            <div class="@(isKtv ? "dash-ktv-chart-stack" : string.Empty)">
+                <article class="dash-chart-panel">
+                    <h2 class="dash-chart-title">Yêu cầu sửa chữa theo trạng thái</h2>
+                    <p id="dash-donut-caption" class="dash-chart-caption">Trạng thái yêu cầu được gửi trong năm @Model.SelectedYear</p>
+                    <div class="dash-donut-wrap">
+                        <svg id="dash-status-chart" class="dash-donut" viewBox="0 0 240 240" role="img" aria-label="Biểu đồ vòng trạng thái yêu cầu sửa chữa"></svg>
+                        <ul id="dash-status-legend" class="dash-status-legend" aria-label="Chú giải trạng thái"></ul>
+                    </div>
+                    <p id="dash-year-empty" class="dash-empty" hidden>Năm này chưa có yêu cầu.</p>
+                </article>
+
+                @if (isKtv)
+                {
+                    <article class="dash-ktv-panel">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <h2 class="dash-ktv-title">Lịch được giao sắp tới</h2>
+                            <a class="btn btn-sm btn-outline-primary" asp-controller="LichSuaChua" asp-action="Index"><i class="bi bi-calendar-check me-1"></i>Xem lịch của tôi</a>
+                        </div>
+                        @if (Model.KtvLichSapToi.Count == 0)
+                        {
+                            <p class="dash-empty dash-ktv-empty mb-0"><i class="bi bi-calendar-x me-1"></i>Chưa có lịch sửa chữa sắp tới</p>
+                        }
+                        else
+                        {
+                            <div class="dash-ktv-scroll">
+                                <table class="table table-sm mb-0 dash-ktv-table">
+                                    <thead><tr><th>Lịch</th><th>Thiết bị</th><th>Thời gian</th><th>Địa điểm</th><th></th></tr></thead>
+                                    <tbody>
+                                        @foreach (var schedule in Model.KtvLichSapToi)
+                                        {
+                                            <tr>
+                                                <td>#@schedule.MaLich</td>
+                                                <td>@schedule.TenThietBi</td>
+                                                <td>@schedule.ThoiGianBatDau.ToString("dd/MM/yyyy HH:mm") – @schedule.ThoiGianKetThuc.ToString("HH:mm")</td>
+                                                <td>@(string.IsNullOrWhiteSpace(schedule.DiaDiem) ? "—" : schedule.DiaDiem)</td>
+                                                <td><a asp-controller="LichSuaChua" asp-action="Details" asp-route-id="@schedule.MaLich" aria-label="Xem lịch #@schedule.MaLich"><i class="bi bi-arrow-up-right-square"></i></a></td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </article>
+                }
+            </div>
         </div>
     </section>
 </div>
@@ -177,6 +236,7 @@
             let debounceTimer;
             let requestController;
 
+            if (searchForm) {
             const closeSuggestions = () => {
                 searchResults.classList.remove('is-open');
                 searchResults.replaceChildren();
@@ -332,6 +392,7 @@
                 });
                 searchResults.classList.add('is-open');
                 searchInput.setAttribute('aria-expanded', 'true');
+            }
             }
 
             const periodStatusCounts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.RequestStatusPeriods));

@@ -21,6 +21,25 @@
         }
     </header>
 
+    <form class="schedule-filter-toolbar" method="get" asp-action="Index">
+        <div class="schedule-filter-field">
+            <label for="schedule-status-filter"><i class="bi bi-funnel me-1" aria-hidden="true"></i>Trạng thái</label>
+            <select id="schedule-status-filter" name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="" selected="@(ViewBag.ScheduleStatus is null)">Tất cả trạng thái</option>
+                <option value="Đã lên lịch" selected="@(ViewBag.ScheduleStatus == "Đã lên lịch")">Đã lên lịch</option>
+                <option value="Đã hoàn thành" selected="@(ViewBag.ScheduleStatus == "Đã hoàn thành")">Đã hoàn thành</option>
+                <option value="Đã hủy" selected="@(ViewBag.ScheduleStatus == "Đã hủy")">Đã hủy</option>
+            </select>
+        </div>
+        <div class="schedule-filter-field">
+            <label for="schedule-sort-filter"><i class="bi bi-sort-down me-1" aria-hidden="true"></i>Sắp xếp</label>
+            <select id="schedule-sort-filter" name="sort" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="newest" selected="@(ViewBag.ScheduleSort != "oldest")">Mới nhất trước</option>
+                <option value="oldest" selected="@(ViewBag.ScheduleSort == "oldest")">Cũ nhất trước</option>
+            </select>
+        </div>
+    </form>
+
     @if (TempData["SuccessMessage"] is string success)
     {
         <div class="schedule-alerts alert alert-success" role="alert">@success</div>
@@ -101,9 +120,9 @@
                                             <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.MaLich">
                                                 <span>Sửa</span>
                                             </a>
-                                            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.MaLich">
+                                            <button type="button" class="btn btn-sm btn-outline-danger schedule-cancel-trigger" data-schedule-id="@item.MaLich">
                                                 <span>Hủy lịch</span>
-                                            </a>
+                                            </button>
                                         }
                                     </div>
                                 </td>
@@ -120,7 +139,66 @@
             TotalRecords = ViewBag.TotalRecords is int totalRecords ? totalRecords : Model.Count(),
             TotalPages = ViewBag.TotalPages is int totalPages ? totalPages : 1,
             Action = "Index",
-            Controller = "LichSuaChua"
+            Controller = "LichSuaChua",
+            Sort = ViewBag.ScheduleSort as string,
+            Status = ViewBag.ScheduleStatus as string
         })
     </section>
 </main>
+
+<div id="schedule-cancel-modal" class="schedule-cancel-modal" hidden role="dialog" aria-modal="true" aria-labelledby="schedule-cancel-title">
+    <div class="schedule-cancel-backdrop" data-cancel-close></div>
+    <div class="schedule-cancel-dialog" role="document">
+        <div class="schedule-cancel-icon" aria-hidden="true"><i class="bi bi-exclamation-triangle"></i></div>
+        <h2 id="schedule-cancel-title">Xác nhận hủy lịch</h2>
+        <p>Bạn có chắc chắn muốn hủy lịch sửa chữa này không?</p>
+        <form id="schedule-cancel-form" asp-action="Delete" method="post">
+            @Html.AntiForgeryToken()
+            <input id="schedule-cancel-id" type="hidden" name="id" />
+            <div class="schedule-cancel-actions">
+                <button type="submit" class="btn btn-danger" id="schedule-cancel-submit">Hủy lịch</button>
+                <button type="button" class="btn btn-outline-secondary" data-cancel-close>Không</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const modal = document.getElementById('schedule-cancel-modal');
+            const form = document.getElementById('schedule-cancel-form');
+            const idInput = document.getElementById('schedule-cancel-id');
+            const submitButton = document.getElementById('schedule-cancel-submit');
+            let lastFocusedElement;
+
+            const closeModal = () => {
+                if (!modal) return;
+                modal.hidden = true;
+                document.body.classList.remove('schedule-modal-open');
+                lastFocusedElement?.focus();
+            };
+
+            document.querySelectorAll('.schedule-cancel-trigger').forEach(trigger => {
+                trigger.addEventListener('click', () => {
+                    lastFocusedElement = trigger;
+                    idInput.value = trigger.dataset.scheduleId;
+                    modal.hidden = false;
+                    document.body.classList.add('schedule-modal-open');
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'Hủy lịch';
+                    submitButton.focus();
+                });
+            });
+
+            modal?.querySelectorAll('[data-cancel-close]').forEach(control => control.addEventListener('click', closeModal));
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && modal && !modal.hidden) closeModal();
+            });
+            form?.addEventListener('submit', () => {
+                submitButton.disabled = true;
+                submitButton.textContent = 'Đang hủy...';
+            });
+        })();
+    </script>
+}
